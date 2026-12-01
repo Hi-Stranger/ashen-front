@@ -1,0 +1,19 @@
+{
+  "damagePerLevel": 0.33,
+  "radiusPerLevel": 0.09,
+  "cooldownPerLevel": 0.064,
+  "maxCooldownReductionPerSkill": 0.32,
+  "evolution": { "damage": 1.4, "cooldown": 0.83, "count": 1, "duration": 1 },
+  "focused": { "damage": 1.27, "label": "高载", "description": "本局该技能额外获得 27% 伤害。" },
+  "wide": {
+    "radius": 0.27, "count": 1, "duration": 1, "label": "扩散",
+    "description": "提高范围，范围技延长持续时间，部分技能增加命中数。",
+    "salvoDescription": "本局每次额外发射一枚投射物。"
+  },
+  "reserves": [
+    { "type": "repair", "name": "应急修补", "icon": "heart-pulse", "text": "回复防线最大生命的 24%。", "value": 0.24 },
+    { "type": "power", "name": "战地整备", "icon": "crosshair", "text": "本局全技能伤害提高 9%。", "value": 0.09 },
+    { "type": "cooldown", "name": "电容过载", "icon": "battery-charging", "text": "本局提高技能频率。", "value": 0.04 }
+  ],
+  "synergy": { "thermalShock": 1.23, "conductive": 1.15 }
+}

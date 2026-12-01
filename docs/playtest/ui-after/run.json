@@ -1,0 +1,310 @@
+{
+  "url": "http://127.0.0.1:4360/",
+  "browser": "158.0.8127.38",
+  "actions": [
+    {
+      "label": "desktop",
+      "startupMs": 104
+    },
+    {
+      "label": "desktop",
+      "launchMs": 186,
+      "seed": "1050923446",
+      "renderer": "webgl"
+    },
+    {
+      "label": "desktop",
+      "frameStats": {
+        "p50": 6,
+        "p95": 6.300000000000182,
+        "samples": 60
+      }
+    },
+    {
+      "label": "desktop",
+      "upgrade": 1,
+      "selection": "新技能烈焰地带生成火区，持续灼伤踏入的敌人。1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 2,
+      "selection": "新技能磁轨长钉长钉直线贯穿多个目标。3"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 3,
+      "selection": "新技能余烬榴弹命中时引爆，点燃范围内的感染者。2"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 4,
+      "selection": "新技能烈光切线以热光束贯穿一条直线。1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 5,
+      "selection": "新技能电弧跳跃电弧在相邻感染者之间多次跳跃。1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 6,
+      "selection": "等级强化烈焰地带升至 Lv.2 · 提高伤害与攻速3"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 7,
+      "selection": "等级强化磁轨长钉升至 Lv.2 · 提高伤害与攻速1"
+    },
+    {
+      "label": "desktop",
+      "result": "防线守住了",
+      "inputs": 7
+    },
+    {
+      "label": "desktop",
+      "verified": "胜利、入库、装备、镶嵌、成就领取、刷新恢复进度"
+    },
+    {
+      "label": "mobile",
+      "seed": "3046070598",
+      "renderer": "webgl",
+      "precondition": "解锁第 30 关的空白装备存档"
+    },
+    {
+      "label": "mobile",
+      "result": "防线失守",
+      "inputs": 0
+    },
+    {
+      "label": "mobile",
+      "verified": "触控进入、失败结算、重试、暂停后退出、未结算行动"
+    },
+    {
+      "label": "sectors",
+      "region": "01",
+      "terrain": 200,
+      "seed": "2267050502"
+    },
+    {
+      "label": "sectors",
+      "region": "02",
+      "terrain": 200,
+      "seed": "1107076332"
+    },
+    {
+      "label": "sectors",
+      "region": "03",
+      "terrain": 200,
+      "seed": "144769214"
+    },
+    {
+      "label": "sectors",
+      "region": "04",
+      "terrain": 200,
+      "seed": "1322248897"
+    },
+    {
+      "label": "sectors",
+      "region": "05",
+      "terrain": 200,
+      "seed": "1149045744"
+    },
+    {
+      "label": "inventory",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "verified": "四个菜单、五档晶体、预览切换、镶嵌与拆卸、焦点恢复"
+    },
+    {
+      "label": "inventory",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "verified": "四个菜单、五档晶体、预览切换、镶嵌与拆卸、焦点恢复"
+    },
+    {
+      "label": "inventory",
+      "viewport": {
+        "width": 320,
+        "height": 660
+      },
+      "verified": "四个菜单、五档晶体、预览切换、镶嵌与拆卸、焦点恢复"
+    }
+  ],
+  "frames": [
+    {
+      "file": "campaign-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "facilities-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "settings-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "battle-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "upgrade-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "boss-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "victory-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "item-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "inventory-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "archive-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "achievements-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "campaign-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "inventory-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "battle-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "defeat-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "sector-1.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-2.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-3.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-4.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-5.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "inventory-all-tiers.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fullPage": true
+    },
+    {
+      "file": "inventory-loaded-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": true
+    },
+    {
+      "file": "item-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  ],
+  "errors": [],
+  "resources": [],
+  "pass": true
+}

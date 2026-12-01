@@ -1,0 +1,301 @@
+[
+  {
+    "id": "drifter",
+    "name": "游荡者",
+    "hp": 43,
+    "speed": 78,
+    "damage": 7,
+    "xp": 2,
+    "color": "#9baf78",
+    "trait": "步行",
+    "resist": {},
+    "power": null,
+    "rank": "normal"
+  },
+  {
+    "id": "runner",
+    "name": "裂足者",
+    "hp": 31,
+    "speed": 133,
+    "damage": 5,
+    "xp": 2,
+    "color": "#bea972",
+    "trait": "疾跑",
+    "resist": {},
+    "power": null,
+    "rank": "normal"
+  },
+  {
+    "id": "bulwark",
+    "name": "覆甲者",
+    "hp": 117,
+    "speed": 54,
+    "damage": 13,
+    "xp": 4,
+    "color": "#879f9d",
+    "trait": "抗弹",
+    "resist": {
+      "kinetic": 0.55
+    },
+    "power": null,
+    "rank": "normal"
+  },
+  {
+    "id": "cinder",
+    "name": "焦尸",
+    "hp": 91,
+    "speed": 71,
+    "damage": 11,
+    "xp": 4,
+    "color": "#d88c60",
+    "trait": "耐火",
+    "resist": {
+      "fire": 0.18
+    },
+    "power": null,
+    "rank": "normal"
+  },
+  {
+    "id": "frost",
+    "name": "寒壳",
+    "hp": 91,
+    "speed": 69,
+    "damage": 12,
+    "xp": 4,
+    "color": "#8ab7cb",
+    "trait": "免冻",
+    "resist": {
+      "ice": 0.35
+    },
+    "power": "freeze",
+    "rank": "normal"
+  },
+  {
+    "id": "spitter",
+    "name": "腐雾者",
+    "hp": 74,
+    "speed": 75,
+    "damage": 8,
+    "xp": 4,
+    "color": "#b8cc6a",
+    "trait": "远程",
+    "resist": {},
+    "power": "ranged",
+    "rank": "normal"
+  },
+  {
+    "id": "split",
+    "name": "孳生体",
+    "hp": 95,
+    "speed": 68,
+    "damage": 9,
+    "xp": 5,
+    "color": "#b894b0",
+    "trait": "分裂",
+    "resist": {},
+    "power": "split",
+    "rank": "normal"
+  },
+  {
+    "id": "static",
+    "name": "感电体",
+    "hp": 87,
+    "speed": 94,
+    "damage": 13,
+    "xp": 4,
+    "color": "#b7a0e2",
+    "trait": "绝缘",
+    "resist": {
+      "shock": 0.11
+    },
+    "power": null,
+    "rank": "normal"
+  },
+  {
+    "id": "shield",
+    "name": "脊盾",
+    "hp": 143,
+    "speed": 59,
+    "damage": 14,
+    "xp": 5,
+    "color": "#a5af83",
+    "trait": "抗风",
+    "resist": {
+      "wind": 0.28
+    },
+    "power": null,
+    "rank": "normal"
+  },
+  {
+    "id": "lurker",
+    "name": "伏袭者",
+    "hp": 104,
+    "speed": 100,
+    "damage": 14,
+    "xp": 5,
+    "color": "#bd9b8b",
+    "trait": "突进",
+    "resist": {},
+    "power": "charge",
+    "rank": "normal"
+  },
+  {
+    "id": "leech",
+    "name": "反刍者",
+    "hp": 145,
+    "speed": 64,
+    "damage": 15,
+    "xp": 6,
+    "color": "#c08292",
+    "trait": "回复",
+    "resist": {},
+    "power": "heal",
+    "rank": "normal"
+  },
+  {
+    "id": "husk",
+    "name": "空壳",
+    "hp": 176,
+    "speed": 74,
+    "damage": 17,
+    "xp": 6,
+    "color": "#a8b3b1",
+    "trait": "硬化",
+    "resist": {
+      "kinetic": 0.64,
+      "fire": 0.56
+    },
+    "power": null,
+    "rank": "normal"
+  },
+  {
+    "id": "alpha",
+    "name": "裂群先锋",
+    "hp": 360,
+    "speed": 98,
+    "damage": 20,
+    "xp": 10,
+    "color": "#e29166",
+    "trait": "精英突进",
+    "resist": {},
+    "power": "charge",
+    "rank": "elite"
+  },
+  {
+    "id": "warden",
+    "name": "铁壳执事",
+    "hp": 540,
+    "speed": 58,
+    "damage": 29,
+    "xp": 13,
+    "color": "#9db7ae",
+    "trait": "精英护甲",
+    "resist": {
+      "kinetic": 0.53
+    },
+    "power": null,
+    "rank": "elite"
+  },
+  {
+    "id": "oracle",
+    "name": "孵雾主母",
+    "hp": 425,
+    "speed": 70,
+    "damage": 19,
+    "xp": 12,
+    "color": "#c4ac8b",
+    "trait": "精英分裂",
+    "resist": {},
+    "power": "split",
+    "rank": "elite"
+  },
+  {
+    "id": "gate",
+    "name": "锈骨巨骸",
+    "hp": 730,
+    "speed": 56,
+    "damage": 32,
+    "xp": 24,
+    "color": "#d19b66",
+    "trait": "巨型突进",
+    "resist": {
+      "kinetic": 0.83
+    },
+    "power": "charge",
+    "rank": "boss"
+  },
+  {
+    "id": "furnace",
+    "name": "炉心巨臂",
+    "hp": 950,
+    "speed": 55,
+    "damage": 39,
+    "xp": 24,
+    "color": "#ed916b",
+    "trait": "熔壳",
+    "resist": {
+      "fire": 0.24
+    },
+    "power": "charge",
+    "rank": "boss"
+  },
+  {
+    "id": "mire",
+    "name": "苔穴孢王",
+    "hp": 1020,
+    "speed": 61,
+    "damage": 29,
+    "xp": 25,
+    "color": "#b6cf75",
+    "trait": "孵化",
+    "resist": {},
+    "power": "split",
+    "rank": "boss"
+  },
+  {
+    "id": "signal",
+    "name": "静电高塔",
+    "hp": 1100,
+    "speed": 53,
+    "damage": 32,
+    "xp": 25,
+    "color": "#c7a7ef",
+    "trait": "远程放电",
+    "resist": {
+      "shock": 0.2
+    },
+    "power": "ranged",
+    "rank": "boss"
+  },
+  {
+    "id": "winter",
+    "name": "冻原守卫",
+    "hp": 1300,
+    "speed": 50,
+    "damage": 36,
+    "xp": 27,
+    "color": "#9ed1e8",
+    "trait": "冰冻免疫",
+    "resist": {
+      "ice": 0.24
+    },
+    "power": "freeze",
+    "rank": "boss"
+  },
+  {
+    "id": "zero",
+    "name": "灰烬之种",
+    "hp": 1550,
+    "speed": 61,
+    "damage": 41,
+    "xp": 29,
+    "color": "#e7a99d",
+    "trait": "再生",
+    "resist": {
+      "kinetic": 0.8,
+      "fire": 0.72
+    },
+    "power": "heal",
+    "rank": "boss"
+  }
+]

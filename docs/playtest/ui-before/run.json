@@ -1,0 +1,214 @@
+{
+  "url": "http://127.0.0.1:4360/",
+  "browser": "158.0.8127.38",
+  "actions": [
+    {
+      "label": "desktop",
+      "startupMs": 104
+    },
+    {
+      "label": "desktop",
+      "launchMs": 145,
+      "seed": "1050923446",
+      "renderer": "webgl"
+    },
+    {
+      "label": "desktop",
+      "frameStats": {
+        "p50": 6.099999999999909,
+        "p95": 6.299999999999727,
+        "samples": 60
+      }
+    },
+    {
+      "label": "desktop",
+      "upgrade": 1,
+      "selection": "新技能烈焰地带生成火区，持续灼伤踏入的敌人。1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 2,
+      "selection": "新技能磁轨长钉长钉直线贯穿多个目标。3"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 3,
+      "selection": "新技能余烬榴弹命中时引爆，点燃范围内的感染者。2"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 4,
+      "selection": "新技能烈光切线以热光束贯穿一条直线。1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 5,
+      "selection": "新技能电弧跳跃电弧在相邻感染者之间多次跳跃。1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 6,
+      "selection": "等级强化烈焰地带升至 Lv.2 · 提高伤害与攻速3"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 7,
+      "selection": "等级强化磁轨长钉升至 Lv.2 · 提高伤害与攻速1"
+    },
+    {
+      "label": "desktop",
+      "result": "防线守住了",
+      "inputs": 7
+    },
+    {
+      "label": "desktop",
+      "verified": "胜利、入库、装备、镶嵌、成就领取、刷新恢复进度"
+    },
+    {
+      "label": "mobile",
+      "seed": "1643470975",
+      "renderer": "webgl",
+      "precondition": "解锁第 30 关的空白装备存档"
+    },
+    {
+      "label": "mobile",
+      "result": "防线失守",
+      "inputs": 0
+    },
+    {
+      "label": "mobile",
+      "verified": "触控进入、失败结算、重试、暂停后退出、未结算行动"
+    },
+    {
+      "label": "sectors",
+      "region": "01",
+      "terrain": 200,
+      "seed": "1106852383"
+    },
+    {
+      "label": "sectors",
+      "region": "02",
+      "terrain": 200,
+      "seed": "3464523854"
+    },
+    {
+      "label": "sectors",
+      "region": "03",
+      "terrain": 200,
+      "seed": "603332512"
+    },
+    {
+      "label": "sectors",
+      "region": "04",
+      "terrain": 200,
+      "seed": "1429840760"
+    },
+    {
+      "label": "sectors",
+      "region": "05",
+      "terrain": 200,
+      "seed": "3778716540"
+    }
+  ],
+  "frames": [
+    {
+      "file": "campaign-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "battle-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "upgrade-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "boss-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "victory-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "campaign-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "battle-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "defeat-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "sector-1.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-2.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-3.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-4.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-5.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    }
+  ],
+  "errors": [],
+  "resources": [],
+  "pass": true
+}

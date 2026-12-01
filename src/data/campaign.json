@@ -10,7 +10,7 @@
       {
         "id": 1,
         "name": "边境检查站",
-        "waves": [
+        "phases": [
           {
             "count": 10,
             "interval": 0.82,
@@ -50,7 +50,7 @@
       {
         "id": 2,
         "name": "废弃收费口",
-        "waves": [
+        "phases": [
           {
             "count": 13,
             "interval": 0.74,
@@ -90,7 +90,7 @@
       {
         "id": 3,
         "name": "断桥入口",
-        "waves": [
+        "phases": [
           {
             "count": 14,
             "interval": 0.74,
@@ -133,7 +133,7 @@
       {
         "id": 4,
         "name": "沿线哨塔",
-        "waves": [
+        "phases": [
           {
             "count": 15,
             "interval": 0.74,
@@ -173,7 +173,7 @@
       {
         "id": 5,
         "name": "撤离车道",
-        "waves": [
+        "phases": [
           {
             "count": 16,
             "interval": 0.74,
@@ -216,7 +216,7 @@
       {
         "id": 6,
         "name": "北门封锁线",
-        "waves": [
+        "phases": [
           {
             "count": 17,
             "interval": 0.74,
@@ -269,7 +269,7 @@
       {
         "id": 7,
         "name": "沉灰仓库",
-        "waves": [
+        "phases": [
           {
             "count": 14,
             "interval": 0.7,
@@ -312,7 +312,7 @@
       {
         "id": 8,
         "name": "锈蚀管廊",
-        "waves": [
+        "phases": [
           {
             "count": 15,
             "interval": 0.7,
@@ -355,7 +355,7 @@
       {
         "id": 9,
         "name": "废热锅炉",
-        "waves": [
+        "phases": [
           {
             "count": 16,
             "interval": 0.7,
@@ -398,7 +398,7 @@
       {
         "id": 10,
         "name": "旧货运线",
-        "waves": [
+        "phases": [
           {
             "count": 17,
             "interval": 0.7,
@@ -441,7 +441,7 @@
       {
         "id": 11,
         "name": "灰港炼炉",
-        "waves": [
+        "phases": [
           {
             "count": 18,
             "interval": 0.7,
@@ -484,7 +484,7 @@
       {
         "id": 12,
         "name": "沉船船坞",
-        "waves": [
+        "phases": [
           {
             "count": 19,
             "interval": 0.7,
@@ -537,7 +537,7 @@
       {
         "id": 13,
         "name": "雨水峡道",
-        "waves": [
+        "phases": [
           {
             "count": 16,
             "interval": 0.66,
@@ -591,7 +591,7 @@
       {
         "id": 14,
         "name": "下沉广场",
-        "waves": [
+        "phases": [
           {
             "count": 17,
             "interval": 0.66,
@@ -645,7 +645,7 @@
       {
         "id": 15,
         "name": "旧运河堤",
-        "waves": [
+        "phases": [
           {
             "count": 18,
             "interval": 0.66,
@@ -699,7 +699,7 @@
       {
         "id": 16,
         "name": "没顶车站",
-        "waves": [
+        "phases": [
           {
             "count": 19,
             "interval": 0.66,
@@ -753,7 +753,7 @@
       {
         "id": 17,
         "name": "防潮闸室",
-        "waves": [
+        "phases": [
           {
             "count": 20,
             "interval": 0.66,
@@ -807,7 +807,7 @@
       {
         "id": 18,
         "name": "孢群腹地",
-        "waves": [
+        "phases": [
           {
             "count": 21,
             "interval": 0.66,
@@ -871,7 +871,7 @@
       {
         "id": 19,
         "name": "孤峰中继",
-        "waves": [
+        "phases": [
           {
             "count": 18,
             "interval": 0.61,
@@ -925,7 +925,7 @@
       {
         "id": 20,
         "name": "弃守哨位",
-        "waves": [
+        "phases": [
           {
             "count": 19,
             "interval": 0.61,
@@ -979,7 +979,7 @@
       {
         "id": 21,
         "name": "风蚀小径",
-        "waves": [
+        "phases": [
           {
             "count": 20,
             "interval": 0.61,
@@ -1033,7 +1033,7 @@
       {
         "id": 22,
         "name": "信号阵地",
-        "waves": [
+        "phases": [
           {
             "count": 21,
             "interval": 0.61,
@@ -1087,7 +1087,7 @@
       {
         "id": 23,
         "name": "接收机房",
-        "waves": [
+        "phases": [
           {
             "count": 22,
             "interval": 0.61,
@@ -1141,7 +1141,7 @@
       {
         "id": 24,
         "name": "山脊主塔",
-        "waves": [
+        "phases": [
           {
             "count": 23,
             "interval": 0.61,
@@ -1205,7 +1205,7 @@
       {
         "id": 25,
         "name": "冻土边线",
-        "waves": [
+        "phases": [
           {
             "count": 20,
             "interval": 0.57,
@@ -1270,7 +1270,7 @@
       {
         "id": 26,
         "name": "极光营地",
-        "waves": [
+        "phases": [
           {
             "count": 21,
             "interval": 0.57,
@@ -1335,7 +1335,7 @@
       {
         "id": 27,
         "name": "遗留隔离舱",
-        "waves": [
+        "phases": [
           {
             "count": 22,
             "interval": 0.57,
@@ -1400,7 +1400,7 @@
       {
         "id": 28,
         "name": "深井隧道",
-        "waves": [
+        "phases": [
           {
             "count": 23,
             "interval": 0.57,
@@ -1465,7 +1465,7 @@
       {
         "id": 29,
         "name": "灰烬巢壳",
-        "waves": [
+        "phases": [
           {
             "count": 24,
             "interval": 0.57,
@@ -1530,7 +1530,7 @@
       {
         "id": 30,
         "name": "最后的防线",
-        "waves": [
+        "phases": [
           {
             "count": 25,
             "interval": 0.57,

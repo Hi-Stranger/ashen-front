@@ -1,10 +1,10 @@
 import './style.css';
-import { stages, campaign, progression, skillById, elements } from './config.js';
+import { stages, campaign, progression } from './config.js';
 import { activeSkin, equipmentAction, openProfile, rank, recordBattle, research, stats } from './profile.js';
 import { Battle } from './battle.js';
 import { gameAudio } from './audio.js';
-import { archiveView, battlefield, campaignView, choicesView, clock, commandBackdrop, equipmentView, header, icon,
-  itemView, modal, researchView, resultView } from './views.js';
+import { archiveView, battlefield, campaignView, choicesView, clock, commandBackdrop, damageView, equipmentView, header, icon,
+  itemView, loadoutView, modal, overviewView, researchView, resultView } from './views.js';
 
 const app = document.querySelector('#app');
 const profile = openProfile();
@@ -22,6 +22,8 @@ let modalInvoker;
 let toastTimer;
 let noticeTimer;
 let accumulator = 0;
+let damageFilter = 'all';
+let damageMarkup = '';
 
 function renderHome(focusAction, focusId) {
   const p = profile.data;
@@ -91,15 +93,15 @@ function changePage(next) {
 }
 
 const hudIds = ['side-kills', 'wave', 'timer', 'wave-bar', 'hp-value', 'hp-bar', 'lv-value', 'xp-value', 'xp-bar',
-  'boss-hud', 'boss-name', 'boss-hp', 'run-skills', 'mobile-skills', 'battle-notice', 'speed-button'];
+  'boss-hud', 'boss-name', 'boss-hp', 'run-skills', 'battle-notice', 'speed-button', 'damage-button', 'damage-panel', 'damage-values'];
 
 function syncHUD(full = false) {
   if (!hud) return;
   hud['side-kills'].textContent = run.kills;
   hud.wave.textContent = `波次 ${run.wave + 1} / ${run.stage.waves.length}`;
-  hud.timer.textContent = clock(run.time);
   hud['wave-bar'].max = run.currentWave.count + Number(Boolean(run.currentWave.elite)) + Number(Boolean(run.currentWave.boss));
   hud['wave-bar'].value = run.spawnIndex;
+  hud.timer.textContent = clock(run.time);
   hud['hp-value'].textContent = `${run.hp} / ${run.maxHP}`;
   hud['hp-bar'].max = run.maxHP;
   hud['hp-bar'].value = run.hp;
@@ -114,16 +116,37 @@ function syncHUD(full = false) {
     hud['boss-hp'].max = boss.maxHP;
     hud['boss-hp'].value = boss.hp;
   }
-  if (full) {
-    hud['run-skills'].innerHTML = Object.entries(run.loadout).map(([id, skill]) => {
-      const spec = skillById[id];
-      return `<div class="run-skill" style="--rarity:${elements[spec.element].color}"><span class="little-icon">${icon(spec.icon)}</span><strong>${spec.name}</strong><small>Lv.${skill.level}</small></div>`;
-    }).join('');
-    hud['mobile-skills'].innerHTML = Object.entries(run.loadout).map(([id, skill]) => {
-      const spec = skillById[id];
-      return `<span title="${spec.name} Lv.${skill.level}" aria-label="${spec.name} Lv.${skill.level}" style="--rarity:${elements[spec.element].color}">${icon(spec.icon)}<small>${skill.level}</small></span>`;
-    }).join('');
+  if (full) hud['run-skills'].innerHTML = loadoutView(run);
+  for (const socket of hud['run-skills'].querySelectorAll('button')) {
+    const { cooldown, cycle } = run.loadout[socket.dataset.id];
+    socket.style.setProperty('--charge', 1 - Math.min(1, cooldown / (cycle || 1)));
   }
+  if (!hud['damage-panel'].hidden) syncDamage();
+}
+
+function syncDamage() {
+  const markup = damageView(run, damageFilter);
+  if (damageMarkup !== markup) {
+    damageMarkup = markup;
+    hud['damage-values'].innerHTML = markup;
+  }
+}
+
+function toggleDamage() {
+  const panel = hud['damage-panel'];
+  panel.hidden = !panel.hidden;
+  hud['damage-button'].setAttribute('aria-expanded', String(!panel.hidden));
+  if (panel.hidden) hud['damage-button'].focus({ preventScroll: true });
+  else syncDamage();
+}
+
+function showOverview(tab, skill) {
+  if (loading || !run || (run.state !== 'playing' && screen !== 'overview')) return;
+  run.pause();
+  showDialog(overviewView(run, tab, skill), 'overview');
+  const dialog = document.querySelector('dialog[open]');
+  dialog.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+  if (skill) dialog.querySelector(`[data-skill="${skill}"]`)?.scrollIntoView({ block: 'nearest' });
 }
 
 function notice(message) {
@@ -144,7 +167,10 @@ function tick(dt, updateHUD) {
   } else accumulator = 0;
   if (updateHUD) syncHUD();
   for (const event of run.events) {
-    if (event.kind === 'wave') notice(`第 ${event.wave} 波感染潮`);
+    if (event.kind === 'wave') {
+      const wave = run.stage.waves[event.wave - 1];
+      notice(wave.boss ? `第 ${event.wave} 波 · 首领来袭` : `第 ${event.wave} 波感染潮`);
+    }
     if (event.kind === 'boss') notice(`首领出现 · ${event.name}`);
   }
   if (run.state === 'selecting' && screen !== 'choices') {
@@ -172,6 +198,8 @@ async function launch(stage) {
   run = new Battle(stage, stats(profile.data), seed[0]);
   outcome = undefined;
   accumulator = 0;
+  damageFilter = 'all';
+  damageMarkup = '';
   app.innerHTML = `<main class="combat-main">${battlefield(stage, profile.data)}</main>
     <div id="dialog-host"></div><div class="toast" role="status" hidden></div>`;
   window.scrollTo(0, 0);
@@ -238,7 +266,7 @@ function guide() {
     <div>${icon('target')}<p><strong>守住防线</strong><span>哨枪会自动攻击，清理所有波次与首领即获胜。</span></p></div>
     <div>${icon('zap')}<p><strong>战中强化</strong><span>升级时点击强化或按 1、2、3。热能对减速目标、电弧对灼烧目标造成额外伤害。</span></p></div>
     <div>${icon('shield')}<p><strong>整备基地</strong><span>回收的装备和晶体可在仓库使用，合金可用于提升基地设施。</span></p></div>
-    <div>${icon('pause')}<p><strong>控制战斗</strong><span>按 Esc 暂停或继续。使用右上角倍率按钮切换 1×、1.5×、2×。</span></p></div></div>
+    <div>${icon('pause')}<p><strong>控制战斗</strong><span>按 Esc 暂停或继续。使用左侧倍率按钮切换 1×、1.5×、2×。</span></p></div></div>
     <div class="modal-actions"><button class="primary" data-action="close">明白</button></div>`), 'guide');
 }
 
@@ -280,6 +308,16 @@ app.addEventListener('click', (event) => {
   if (action === 'retry') return void launch(run.stage);
   if (action === 'pause') return pause();
   if (action === 'resume') return resume();
+  if (action === 'overview') return showOverview(id);
+  if (action === 'skill-detail') return showOverview('skills', id);
+  if (action === 'damage-panel') return toggleDamage();
+  if (action === 'damage-filter') {
+    damageFilter = id;
+    for (const filter of hud['damage-panel'].querySelectorAll('[data-action="damage-filter"]')) {
+      filter.setAttribute('aria-pressed', String(filter === button));
+    }
+    return syncDamage();
+  }
   if (action === 'choose') return choose(id);
   if (action === 'return' || action === 'confirm-exit') return endBattle();
   if (action === 'abandon') return showDialog(modal('退出当前行动？', `<p class="modal-note">本局的经验和战利品会丢失。</p>
@@ -326,7 +364,7 @@ app.addEventListener('click', (event) => {
 app.addEventListener('cancel', (event) => {
   event.preventDefault();
   if (screen === 'choices' || screen === 'result') return;
-  if (screen === 'pause' || screen === 'exit') return resume();
+  if (screen === 'pause' || screen === 'exit' || screen === 'overview') return resume();
   closeDialog();
 }, true);
 

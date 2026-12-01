@@ -33,21 +33,74 @@ const button = (page, name) => page.getByRole('button', { name, exact: true });
 const readSave = (page) => page.evaluate((storageKey) => JSON.parse(localStorage.getItem(storageKey)), key);
 const opened = (page) => page.locator('dialog[open]');
 
+async function checkCombatControls(page, mobile = false) {
+  const action = (locator) => mobile ? locator.tap() : locator.click();
+  const battlefield = await page.locator('.battlefield').boundingBox();
+  const speed = button(page, '切换战斗速度');
+  const damage = button(page, '伤害统计');
+  const enemies = button(page, '怪物介绍');
+  const rifle = button(page, '哨戒步枪 Lv.1');
+  const [speedBox, damageBox, enemiesBox, rifleBox] = await Promise.all([speed, damage, enemies, rifle].map((node) => node.boundingBox()));
+  assert.ok(speedBox.x < battlefield.x + battlefield.width / 4);
+  assert.ok(speedBox.y < damageBox.y && damageBox.y < enemiesBox.y);
+  assert.ok(rifleBox.x > battlefield.x + battlefield.width * .75);
+  assert.equal(await page.locator('#run-skills .empty-slot').count(), 5);
+  await action(speed);
+  assert.equal(await speed.textContent(), '1×');
+  await action(speed);
+  assert.equal(await speed.textContent(), '1.5×');
+  await action(speed);
+  assert.equal(await speed.textContent(), '2×');
+  await action(damage);
+  assert.equal(await damage.getAttribute('aria-expanded'), 'true');
+  await page.waitForFunction(() => Number(document.querySelector('#damage-values .damage-total strong')?.textContent) > 0);
+  if (mobile) await shot(page, 'damage-mobile');
+  await action(button(page, '首领'));
+  assert.equal(await page.locator('#damage-values .damage-total strong').textContent(), '0');
+  await action(button(page, '其他'));
+  assert.ok(Number(await page.locator('#damage-values .damage-total strong').textContent()) > 0);
+  await action(button(page, '关闭伤害统计'));
+  assert.equal(await damage.getAttribute('aria-expanded'), 'false');
+  await action(enemies);
+  const overview = opened(page);
+  await overview.getByRole('heading', { name: '战场情报' }).waitFor();
+  const time = await page.locator('#timer').textContent();
+  assert.ok(await overview.locator('.overview-card img').count() > 0);
+  if (mobile) await shot(page, 'enemy-overview-mobile');
+  await action(overview.getByRole('button', { name: '技能详情' }));
+  assert.equal(await overview.locator('.overview-card').count(), 1);
+  await page.waitForTimeout(600);
+  assert.equal(await page.locator('#timer').textContent(), time);
+  await action(overview.getByRole('button', { name: '继续防守' }));
+  await action(rifle);
+  assert.equal(await overview.locator('.overview-card.inspected').getAttribute('data-skill'), 'rifle');
+  await page.keyboard.press('Escape');
+  await overview.waitFor({ state: 'hidden' });
+  log.actions.push({ label: mobile ? 'mobile' : 'desktop', verified: '倍率循环、开局五个空槽、实时伤害和筛选、怪物与技能详情、暂停与恢复' });
+}
+
 async function waitForResult(page, label, capture) {
-  const deadline = Date.now() + 80_000;
+  const deadline = Date.now() + (capture ? 155_000 : 80_000);
   let inputs = 0;
-  let bossCaptured = false;
+  const bossWaves = new Set();
   while (Date.now() < deadline) {
     if (!await opened(page).isVisible()) {
-      if (capture && !bossCaptured && await page.locator('#boss-hud').isVisible()) {
-        await shot(page, 'boss-desktop');
-        bossCaptured = true;
+      if (capture && await page.locator('#boss-hud').isVisible()) {
+        const wave = Number((await page.locator('#wave').textContent()).match(/波次 (\d+) \/ 20/)?.[1]);
+        assert.ok([10, 15, 20].includes(wave), `首领出现于第 ${wave} 波`);
+        if (!bossWaves.has(wave)) {
+          bossWaves.add(wave);
+          const level = await page.locator('#lv-value').textContent();
+          log.actions.push({ label, bossWave: wave, level, timer: await page.locator('#timer').textContent() });
+          await shot(page, wave === 10 ? 'boss-desktop' : `boss-${wave}-desktop`);
+        }
       }
       await page.waitForTimeout(115);
       continue;
     }
     const title = await opened(page).locator('h2').textContent();
     if (title !== '选择战术强化') {
+      if (capture) assert.deepEqual([...bossWaves], [10, 15, 20]);
       log.actions.push({ label, result: title, inputs });
       return title;
     }
@@ -56,9 +109,16 @@ async function waitForResult(page, label, capture) {
     if (!inputs && capture) await shot(page, 'upgrade-desktop');
     const priority = label === 'mobile' ? 0 : options.findIndex((entry) => /烈焰地带|白霜阵列|旋涡炮|磁轨长钉|余烬榴弹/.test(entry));
     const choice = Math.max(0, priority);
+    const learning = options[choice].includes('新技能');
+    const emptySlots = page.locator('#run-skills .empty-slot');
+    const previousSlots = learning ? await emptySlots.count() : 0;
     log.actions.push({ label, upgrade: inputs + 1, selection: options[choice].replace(/\s+/g, ' ').trim() });
     if (label === 'mobile') await page.locator('.choice').nth(choice).tap();
     else await page.keyboard.press(String(choice + 1));
+    if (learning) {
+      assert.equal(await emptySlots.count(), previousSlots - 1);
+      if (capture && previousSlots === 5) await shot(page, 'learned-skill-desktop');
+    }
     inputs++;
     await page.waitForTimeout(110);
   }
@@ -71,6 +131,7 @@ try {
   const boot = Date.now();
   await desktop.goto(url);
   await button(desktop, '开始战斗').waitFor();
+  assert.equal(await desktop.locator('.boss-schedule').textContent(), '10 / 15 / 20 波');
   log.actions.push({ label: 'desktop', startupMs: Date.now() - boot });
   await shot(desktop, 'campaign-desktop');
   await button(desktop, '灰港工业带 ASH HARBOR').click();
@@ -100,6 +161,7 @@ try {
   const deploy = Date.now();
   await button(desktop, '开始战斗').click();
   await desktop.locator('#arena[data-renderer]').waitFor();
+  assert.equal(await desktop.locator('#wave').textContent(), '波次 1 / 20');
   assert.equal(await desktop.locator('#arena').getAttribute('data-renderer'), 'webgl');
   log.actions.push({ label: 'desktop', launchMs: Date.now() - deploy, seed: await desktop.locator('#arena').getAttribute('data-seed'), renderer: 'webgl' });
   await desktop.waitForTimeout(600);
@@ -112,6 +174,7 @@ try {
   await opened(desktop).waitFor({ state: 'hidden' });
   await desktop.waitForTimeout(950);
   await shot(desktop, 'battle-desktop');
+  await checkCombatControls(desktop);
   const frameStats = await desktop.evaluate(() => new Promise((done) => {
     let previous;
     const samples = [];
@@ -183,6 +246,7 @@ try {
   log.actions.push({ label: 'mobile', seed: await mobile.locator('#arena').getAttribute('data-seed'), renderer: await mobile.locator('#arena').getAttribute('data-renderer'), precondition: '解锁第 30 关的空白装备存档' });
   await mobile.waitForTimeout(1750);
   await shot(mobile, 'battle-mobile');
+  await checkCombatControls(mobile, true);
   assert.equal(await waitForResult(mobile, 'mobile', false), '防线失守');
   await shot(mobile, 'defeat-mobile');
   const lost = await readSave(mobile);

@@ -1,24 +1,37 @@
 import { Application, Assets, Container, Graphics, Sprite, Text } from 'pixi.js';
-import { elements, WIDTH, HEIGHT, TURRET } from './config.js';
+import { elements, flightHeight, skillById, WIDTH, HEIGHT, TURRET } from './config.js';
+import { burstLifetime, drawBurst, drawZone } from './combat-effects.js';
+import { drawDrop, drawProjectile } from './combat-projectiles.js';
 
 const asset = (name) => import.meta.env.BASE_URL + 'art/' + name;
-const MUZZLE_DISTANCE = 89;
 
 function actor(enemy, art) {
   const sprite = new Container();
+  const footing = new Container();
+  const foreground = new Container();
   const frames = art.animations[enemy.spec.id];
+  const visual = art.data.enemyVisuals?.[enemy.spec.id];
+  const airborne = Boolean(enemy.spec.airborne);
+  const timed = airborne || visual?.timed;
   const body = new Sprite({ texture: frames[0], anchor: .5 });
-  const shadow = new Sprite({ texture: art.textures['contact-shadow'], anchor: .5, y: 22 });
-  sprite.addChild(shadow);
+  const shadow = new Sprite({ texture: art.textures['contact-shadow'], anchor: .5, y: 22,
+    width: visual?.shadowWidth ?? 64, alpha: airborne ? .72 : timed ? .68 : 1 });
+  footing.addChild(shadow);
   if (enemy.spec.rank !== 'normal') {
-    sprite.addChild(new Graphics().ellipse(0, 23, 30, 13)
+    footing.addChild(new Graphics().ellipse(0, 23, 30, 13)
       .stroke({ color: enemy.spec.color, width: 1.6, alpha: .82 }));
   }
   const health = new Graphics().roundRect(0, 0, 38, 4, 1).fill('#d38f69');
-  health.position.set(-19, -37);
-  sprite.addChild(body, new Graphics().roundRect(-20, -38, 40, 6, 1).fill('#242929'), health);
+  const barY = (visual?.top ?? -31) - 7;
+  health.position.set(-19, barY + 1);
+  foreground.addChild(body, new Graphics().roundRect(-20, barY, 40, 6, 1).fill('#242929'), health);
+  if (airborne) {
+    foreground.addChild(new Graphics().poly([22, barY + 5, 28, barY - 1, 34, barY + 5]).fill('#bcf3f9'));
+    footing.scale.set(enemy.size);
+  } else sprite.addChild(footing);
+  sprite.addChild(foreground);
   sprite.scale.set(enemy.size);
-  return { sprite, body, health, frames, travel: enemy.phase * 8, previousY: enemy.y };
+  return { sprite, footing, foreground, body, health, frames, airborne, timed, travel: enemy.phase * 8, previousY: enemy.y };
 }
 
 function turret(color, { textures }) {
@@ -55,17 +68,21 @@ export async function createArena(host, run, skin, onFrame, onSound) {
     throw error;
   }
   const ground = new Graphics();
+  const airShadows = new Container();
   const actors = new Container({ sortableChildren: true });
+  const flyers = new Container({ sortableChildren: true });
   const artillery = turret(skin[2], art);
+  const groundProjectiles = new Graphics();
   const effects = new Graphics();
   const labels = new Container();
-  app.stage.addChild(ground, actors, artillery.container, effects, labels);
+  app.stage.addChild(ground, airShadows, actors, artillery.container, groundProjectiles, flyers, effects, labels);
   app.canvas.setAttribute('aria-label', '俯视角战场');
   host.replaceChildren(app.canvas);
   const sprites = new Map();
   const floaters = [];
   let bursts = [];
   let recoil = 0;
+  let aim = run.angle;
   let frame = 0;
 
   function present(dt) {
@@ -77,37 +94,43 @@ export async function createArena(host, run, skin, onFrame, onSound) {
       if (!view) {
         view = actor(enemy, art);
         sprites.set(enemy.id, view);
-        actors.addChild(view.sprite);
+        if (view.airborne) {
+          airShadows.addChild(view.footing);
+          flyers.addChild(view.sprite);
+        } else actors.addChild(view.sprite);
       }
       view.travel += Math.max(0, enemy.y - view.previousY);
       view.previousY = enemy.y;
-      const pose = Math.floor(view.travel / (7 * enemy.size)) % view.frames.length;
+      const pose = Math.floor(view.timed ? run.time * 13 + enemy.phase : view.travel / (7 * enemy.size)) % view.frames.length;
       view.body.texture = view.frames[pose];
       view.sprite.position.set(enemy.x, enemy.y);
       view.sprite.zIndex = enemy.y;
+      if (view.airborne) {
+        view.footing.position.set(enemy.x, enemy.y);
+        view.foreground.y = -flightHeight(enemy) / enemy.size + Math.sin(run.time * 6 + enemy.phase) * 3;
+      }
       view.body.tint = enemy.flash > 0 ? 0xffdfba : enemy.freeze > 0 || enemy.slow > 0 ? 0xaeefff : enemy.burn > 0 ? 0xffa881 : 0xffffff;
       view.health.scale.x = Math.max(0, enemy.hp / enemy.maxHP);
     }
     for (const [id, view] of sprites) {
       if (alive.has(id)) continue;
       view.sprite.destroy({ children: true });
+      if (view.airborne) view.footing.destroy({ children: true });
       sprites.delete(id);
     }
-    artillery.swivel.rotation = run.angle;
     ground.clear();
-    for (const zone of run.zones) {
-      const color = elements[zone.shot.skill.element].color;
-      ground.circle(zone.x, zone.y, zone.shot.radius).fill({ color, alpha: .08 })
-        .circle(zone.x, zone.y, zone.shot.radius).stroke({ color, width: 2.5, alpha: .42 });
-    }
+    groundProjectiles.clear();
     effects.clear();
-    for (const shot of run.projectiles) {
-      const color = elements[shot.shot.skill.element].color;
-      const fast = shot.shot.skill.mode === 'pierce';
-      effects.moveTo(shot.x - shot.vx * .023, shot.y - shot.vy * .023).lineTo(shot.x, shot.y)
-        .stroke({ width: fast ? 11 : 5, color, alpha: .61 })
-        .circle(shot.x, shot.y, fast ? 7 : 4).fill('#ffe7b5');
+    for (const zone of run.zones) {
+      if (zone.shot.skill.id === 'drop') {
+        if (zone.tick <= .58) drawDrop(effects, zone);
+      } else drawZone(ground, zone.shot.skill.groundOnly ? groundProjectiles : effects, zone, run.time);
     }
+    for (const shot of run.projectiles) {
+      drawProjectile(shot.shot.skill.groundOnly ? groundProjectiles : effects, shot);
+    }
+    let sound;
+    let hitBursts = bursts.reduce((count, burst) => count + Number(burst.kind === 'hit'), 0);
     for (const e of run.events) {
       if (e.kind === 'hit' && floaters.length < 32) {
         const text = new Text({ text: e.crit ? `✦ ${e.damage}` : String(e.damage),
@@ -118,36 +141,38 @@ export async function createArena(host, run, skin, onFrame, onSound) {
         labels.addChild(text);
         floaters.push({ text, life: .56 });
       }
-      if (e.kind !== 'wave' && e.kind !== 'boss') {
-        bursts.push({ ...e, ttl: e.kind === 'death' ? .46 : e.kind === 'blast' ? .44 : .16, age: 0 });
+      if (e.kind === 'hit' && hitBursts < 64) {
+        bursts.push({ ...e, ttl: burstLifetime(e), age: 0 });
+        hitBursts++;
+      } else if (e.kind === 'fire' || e.kind === 'deploy' || e.kind === 'beam' || e.kind === 'blast' || e.kind === 'death' || e.kind === 'wall') {
+        bursts.push({ ...e, ttl: burstLifetime(e), age: 0 });
       }
-      if (e.kind === 'fire') recoil = 7;
-      if (e.kind === 'fire' || e.kind === 'wall' || e.kind === 'blast' || e.kind === 'boss') onSound(e.kind);
+      if (e.kind === 'fire') {
+        recoil = e.skill === 'ember' ? 12 : 7;
+        aim = e.angle;
+        sound ??= 'fire';
+      } else if (e.kind === 'deploy') {
+        sound ??= 'fire';
+      } else if (e.kind === 'beam' && !e.link) {
+        aim = Math.atan2(e.y - e.from.y, e.x - e.from.x);
+        if (e.element === 'shock' && (!sound || sound === 'fire')) sound = 'shock';
+      } else if (e.kind === 'blast') {
+        if (e.skill === 'drop' || e.skill === 'ember') sound = 'explosion';
+        else if (!sound || sound === 'fire') sound = 'blast';
+      } else if (e.kind === 'wall' || e.kind === 'boss') {
+        sound ??= e.kind;
+      }
     }
+    if (sound) onSound(sound);
+    artillery.swivel.rotation = aim;
     artillery.barrel.x = -recoil;
-    recoil = Math.max(0, recoil - dt * 64);
     for (const b of bursts) {
+      const view = sprites.get(b.targetId);
+      const target = view && { x: view.sprite.x, y: view.sprite.y + view.foreground.y * view.sprite.scale.y };
+      drawBurst(skillById[b.skill]?.groundOnly ? groundProjectiles : effects, b, recoil, target);
       b.age += dt;
-      const alpha = Math.max(0, 1 - b.age / b.ttl);
-      const color = b.color ?? elements[b.element]?.color ?? '#ff8057';
-      if (b.from) {
-        effects.moveTo(b.from.x, b.from.y).lineTo(b.x,b.y).stroke({ color, width: 8, alpha: alpha * .63 })
-          .moveTo(b.from.x, b.from.y).lineTo(b.x,b.y).stroke({ color: '#fff0cf', width: 2, alpha });
-      }
-      if (b.radius) effects.circle(b.x, b.y, b.radius * (1 - alpha * .6)).stroke({ color, width: 4 + alpha * 5, alpha });
-      if (b.kind === 'fire') {
-        const x = TURRET.x + Math.cos(b.angle) * (MUZZLE_DISTANCE - recoil);
-        const y = TURRET.y + Math.sin(b.angle) * (MUZZLE_DISTANCE - recoil);
-        effects.circle(x,y,21*alpha).fill({ color,alpha: alpha*.38 }).circle(x,y,9*alpha).fill({ color:'#fff4be', alpha });
-      }
-      if (b.kind === 'death' || b.kind === 'wall') {
-        for (let n = 0; n < 8; n++) {
-          const length = 18 + b.age * (85 + n * 8);
-          const a = n * 2.381 + b.x;
-          effects.circle(b.x + Math.cos(a) * length, b.y + Math.sin(a) * length, 1 + alpha * 3).fill({ color, alpha });
-        }
-      }
     }
+    recoil = Math.max(0, recoil - dt * 64);
     bursts = bursts.filter((b) => b.age < b.ttl);
     for (let i = floaters.length - 1; i >= 0; i--) {
       const item = floaters[i];

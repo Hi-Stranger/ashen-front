@@ -4,8 +4,9 @@ import {
   ArrowLeft, Pause, HeartPulse, Plus, Swords, Box, Trophy, HardHat, Shirt, StretchHorizontal, ShieldHalf,
   Hand, Footprints, Users, Bot, Flame, Snowflake, FlameKindling, Truck, Tornado, CloudSnow, ScanLine, Radar, Plane,
   Bomb, Wind, BatteryCharging, Wrench, X, TriangleAlert, Package, Star, ChevronDown, Coins, Cable, CircleDot, Radio,
+  ChartNoAxesColumnIncreasing,
 } from 'lucide';
-import { campaign, enemies, progression, stages, elements } from './config.js';
+import { campaign, enemies, enemyById, progression, stages, elements, skillById, WEAPON_SLOTS } from './config.js';
 import { rank, itemName, gearCost, upgradeCost, activeSkin } from './profile.js';
 
 const iconByName = {
@@ -18,7 +19,7 @@ const iconByName = {
   users: Users, bot: Bot, flame: Flame, snowflake: Snowflake, 'flame-kindling': FlameKindling, truck: Truck,
   tornado: Tornado, 'cloud-snow': CloudSnow, 'scan-line': ScanLine, radar: Radar, plane: Plane, bomb: Bomb,
   wind: Wind, 'battery-charging': BatteryCharging, wrench: Wrench, x: X, warning: TriangleAlert, package: Package,
-  star: Star, down: ChevronDown, coins: Coins, cable: Cable, dot: CircleDot, radio: Radio,
+  star: Star, down: ChevronDown, coins: Coins, cable: Cable, dot: CircleDot, radio: Radio, chart: ChartNoAxesColumnIncreasing,
 };
 export const icon = (name) => iconByName[name] ?? Crosshair;
 const n = (value) => value.toLocaleString('zh-CN');
@@ -65,6 +66,7 @@ export function campaignView(p, stage) {
   const locked = stage.id > p.unlocked;
   const enemy = stage.waves.at(-1).boss;
   const boss = enemies.find(({ id }) => id === enemy);
+  const bossWaves = stage.waves.flatMap((wave, index) => wave.boss ? [index + 1] : []);
   const regionProgress = `<div class="campaign-progress"><div><span>战役进度</span><strong>${stageCode(cleared)} <small>/ ${stages.length}</small></strong></div><progress aria-label="战役进度" value="${cleared}" max="${stages.length}"></progress></div>`;
   return `<div class="command-grid">
       <aside class="sector-rail">
@@ -101,7 +103,7 @@ export function campaignView(p, stage) {
           }).join('')}</div></div>
           <div class="mission-footer">
             <div class="mission-facts"><div><span>${icon('flag')} 防守波次</span><strong>${stage.waves.length} 波</strong></div>
-            <div><span>${icon('skull')} 首领</span><strong>${boss.name}</strong></div>
+            <div><span>${icon('skull')} 最终首领</span><strong>${boss.name}</strong><small class="boss-schedule">${bossWaves.join(' / ')} 波</small></div>
             <div><span>${icon('package')} 通关奖励</span><strong class="rewards"><i>${icon('coins')}${stage.scrap}</i><i>${icon('gem')}${stage.intel}</i><i title="装备与宝石">${icon('box')}</i></strong></div></div>
             <button class="primary launch" data-action="launch" ${locked ? 'disabled' : ''}>${icon(locked ? 'lock' : 'play')}<span>${locked ? '尚未解锁' : '开始战斗'}</span>${!locked ? icon('chevron') : ''}</button>
           </div>
@@ -176,7 +178,7 @@ export function archiveView(p, tab) {
     }).join('') : `<div class="bestiary">${enemies.map((enemy) => {
       const seen = p.seen.includes(enemy.id);
       return `<div class="enemy-entry" style="--rarity:${seen ? enemy.color : '#929b94'}"><span class="item-art">${seen ? inventoryArt(`enemy-${enemy.id}`) : icon('lock')}</span>
-        <div><strong>${seen ? enemy.name : '未侦测'}</strong><small>${seen ? enemy.trait + ' · ' : ''}${{normal: '普通', elite: '精英', boss: '首领'}[enemy.rank]}</small></div></div>`;
+        <div><strong>${seen ? enemy.name : '未侦测'}</strong><small>${seen ? `${enemyLayer(enemy)} · ${enemyPace(enemy)} · ${enemy.trait} · ` : ''}${enemyRanks[enemy.rank]}</small></div></div>`;
     }).join('')}</div>`}</section>`;
 }
 
@@ -229,20 +231,95 @@ export function battlefield(stage, p) {
     </aside>
     <section class="battlefield" aria-label="战斗">
       <div id="arena"></div><div class="arena-edge"></div>
-      <div class="battle-top"><div class="battle-status"><div><strong id="wave">波次 1 / ${stage.waves.length}</strong><span id="timer">00:00</span></div><progress aria-label="波次进度" id="wave-bar" value="0" max="1"></progress></div>
-        <button class="icon-button" data-action="speed" id="speed-button" aria-label="切换战斗速度">${p.speed}×</button>
-        <button class="icon-button" data-action="pause" aria-label="暂停">${icon('pause')}</button>
+      <div class="battle-top">
+        <button class="icon-button" data-action="pause" aria-label="暂停" title="暂停 (Esc)">${icon('pause')}</button>
+        <div class="battle-status">
+          <div class="battle-heading"><span id="timer">00:00</span><strong>${stage.id}. ${stage.name}</strong>
+            <div><span id="wave">波次 1 / ${stage.waves.length}</span><progress aria-label="波次进度" id="wave-bar" value="0" max="1"></progress></div>
+          </div>
+          <div class="battle-xp"><strong id="lv-value">Lv. 1</strong><progress id="xp-bar" aria-label="战斗经验" value="0" max="1"></progress><span id="xp-value"></span></div>
+        </div>
       </div>
-      <div class="mobile-skills" id="mobile-skills" aria-label="本局技能"></div>
+      <div class="battle-tools" role="group" aria-label="战斗工具">
+        <button class="icon-button" data-action="speed" id="speed-button" aria-label="切换战斗速度" title="切换战斗速度">${p.speed}×</button>
+        <button class="icon-button" data-action="damage-panel" id="damage-button" aria-label="伤害统计" title="伤害统计" aria-controls="damage-panel" aria-expanded="false">${icon('chart')}</button>
+        <button class="icon-button" data-action="overview" data-id="enemies" aria-label="怪物介绍" title="怪物介绍">${icon('book')}</button>
+      </div>
+      <div class="battle-loadout" id="run-skills" role="group" aria-label="本局技能"></div>
+      <section class="damage-panel" id="damage-panel" aria-label="伤害统计" hidden>
+        <header><strong>伤害统计</strong><button class="icon-button" data-action="damage-panel" aria-label="关闭伤害统计">${icon('x')}</button></header>
+        <div class="damage-filters" role="group" aria-label="统计范围">
+          ${[['all','全部'],['boss','首领'],['other','其他']].map(([id, name]) => `<button class="secondary" data-action="damage-filter" data-id="${id}" aria-pressed="${id === 'all'}">${name}</button>`).join('')}
+        </div>
+        <div id="damage-values"></div>
+      </section>
       <div class="battle-notice" id="battle-notice"></div>
       <div class="battle-bottom">
         <div class="boss-hud" id="boss-hud" hidden><span id="boss-name"></span><progress aria-label="首领生命" id="boss-hp" value="1" max="1"></progress></div>
         <div class="hp-meter"><div>${icon('shield')}<strong>防线生命</strong><span id="hp-value"></span></div><progress id="hp-bar" aria-label="防线生命" value="1" max="1"></progress></div>
-        <div class="xp-meter"><div>${icon('zap')}<strong id="lv-value">Lv. 1</strong><span id="xp-value"></span></div><progress id="xp-bar" aria-label="战斗经验" value="0" max="1"></progress></div>
       </div>
     </section>
-    <aside class="combat-side skills-side"><h2>${icon('zap')} 本局技能</h2><div id="run-skills"></div><p class="combat-tip">自动射击已启用</p></aside>
     </div>`;
+}
+
+export function loadoutView(run) {
+  const learned = Object.entries(run.loadout);
+  return Array.from({ length: WEAPON_SLOTS }, (_, index) => {
+    const entry = learned[index];
+    if (!entry) return `<span class="skill-slot empty-slot" role="img" aria-label="技能槽 ${index} · 未学习">${icon('plus')}</span>`;
+    const [id, weapon] = entry;
+    const { name, icon: image, element } = skillById[id];
+    const label = `${name} Lv.${weapon.level}`;
+    return `<button class="skill-slot ${id === 'rifle' ? 'weapon-slot' : ''}" data-action="skill-detail" data-id="${id}"
+      style="--rarity:${elements[element].color}" title="${label}" aria-label="${label}">
+      ${icon(image)}<small>${weapon.level}</small><i aria-hidden="true"></i></button>`;
+  }).join('');
+}
+
+export function damageView(run, filter) {
+  const rows = Object.keys(run.loadout).map((id) => {
+    const { boss = 0, other = 0 } = run.damageBySkill[id] ?? {};
+    return { spec: skillById[id], damage: filter === 'boss' ? boss : filter === 'other' ? other : boss + other };
+  }).sort((a, b) => b.damage - a.damage);
+  const total = rows.reduce((sum, row) => sum + row.damage, 0);
+  return `<p class="damage-total"><span>平均 DPS</span><strong>${n(Math.round(total / (run.time || 1)))}</strong></p>
+    ${rows.map(({ spec, damage }) => {
+      const share = total ? damage / total * 100 : 0;
+      return `<div class="damage-row" style="--rarity:${elements[spec.element].color}">
+        ${icon(spec.icon)}<div><div><span>${spec.name}</span><span>${n(Math.round(damage))}</span></div>
+        <div class="damage-track"><i style="width:${share}%"></i></div></div></div>`;
+    }).join('')}`;
+}
+
+const enemyRanks = { normal: '普通', elite: '精英', boss: '首领' };
+const enemyLayer = (enemy) => enemy.airborne ? '空中' : '地面';
+const enemyPace = ({ speed }) => speed >= 105 ? '迅捷' : speed < 64 ? '缓慢' : '中速';
+const skillTargets = (skill) => skill.groundOnly ? '仅对地' : '对地及对空';
+const enemyPowers = { ranged: '可从远处攻击防线', freeze: '免疫冻结', split: '倒下后分裂出游荡者', heal: '持续恢复生命', charge: '周期性加速冲锋' };
+
+export function overviewView(run, tab, selectedSkill) {
+  const roster = new Set([...run.stage.waves.flatMap(({ normal, elite, boss }) => [...normal, elite, boss].filter(Boolean)), ...run.seen]);
+  const cards = tab === 'enemies' ? [...roster].map((id) => {
+    const enemy = enemyById[id];
+    const resist = Object.entries(enemy.resist).map(([element, value]) => {
+      const effect = Math.round((value - 1) * 100);
+      return `${elements[element].name}承伤 ${effect > 0 ? '+' : ''}${effect}%`;
+    });
+    const notes = [enemyPowers[enemy.power], ...resist].filter(Boolean);
+    return `<article class="overview-card" style="--rarity:${enemy.color}"><span class="item-art">${inventoryArt(`enemy-${id}`)}</span>
+      <div><h3>${enemy.name} <small>${enemyLayer(enemy)} · ${enemyPace(enemy)} · ${enemyRanks[enemy.rank]} · ${enemy.trait}</small></h3>
+      <p>${notes.length ? notes.join(' · ') : `基础攻击 ${enemy.damage}`}</p></div></article>`;
+  }) : Object.entries(run.loadout).map(([id, weapon]) => {
+    const spec = skillById[id];
+    return `<article class="overview-card ${selectedSkill === id ? 'inspected' : ''}" data-skill="${id}" style="--rarity:${elements[spec.element].color}">
+      <span class="little-icon">${icon(spec.icon)}</span><div><h3>${spec.name} <small>Lv.${weapon.level} · ${skillTargets(spec)}</small></h3><p>${spec.description}</p></div></article>`;
+  });
+  return modal('战场情报', `<div class="overview-switch" role="group" aria-label="情报类别">
+    <button class="secondary" data-action="overview" data-id="skills" aria-pressed="${tab === 'skills'}">${icon('zap')} 技能详情</button>
+    <button class="secondary" data-action="overview" data-id="enemies" aria-pressed="${tab === 'enemies'}">${icon('biohazard')} 怪物介绍</button>
+    </div><div class="overview-list" tabindex="0" aria-label="${tab === 'enemies' ? '关卡怪物' : '已学习技能'}">${cards.join('')}</div>
+    <div class="modal-actions"><button class="primary" data-action="resume">${icon('play')} 继续防守</button></div>`,
+  { className: 'battle-modal overview-modal', fixed: true });
 }
 
 export function choicesView(run) {
@@ -250,7 +327,7 @@ export function choicesView(run) {
   return modal('选择战术强化', `<p class="modal-note">已升至 Lv. ${run.level}。选择一项强化并继续防守。</p>
     <div class="choice-list">${run.offer.map(({ type, spec, name, text, icon: image }, i) => `
       <button class="choice" data-action="choose" data-id="${i}" style="--rarity:${spec ? elements[spec.element].color : '#edbb73'}">
-      <span class="little-icon">${icon(spec?.icon ?? image)}</span><span><small>${typeLabel[type]}</small><strong>${name}</strong><span>${text}</span></span><kbd>${i + 1}</kbd></button>`).join('')}</div>`, { fixed: true, className: 'battle-modal' });
+      <span class="little-icon">${icon(spec?.icon ?? image)}</span><span><small>${typeLabel[type]}${spec?.groundOnly ? ' · 仅对地' : ''}</small><strong>${name}</strong><span>${text}</span></span><kbd>${i + 1}</kbd></button>`).join('')}</div>`, { fixed: true, className: 'battle-modal' });
 }
 
 export function resultView(run, reward, stars) {

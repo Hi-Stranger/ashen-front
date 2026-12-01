@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "check:campaign": "node tools/check-campaign.mjs",
-    "check:browser": "node tools/playtest.mjs"
+    "check:browser": "node tools/playtest.mjs",
+    "check:effects": "node tools/playtest-effects.mjs"
   },
   "dependencies": {
     "lucide": "npm:lucide-static@^0.577.0",

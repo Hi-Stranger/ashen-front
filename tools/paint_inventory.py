@@ -1,5 +1,6 @@
 """Paint the original inventory icons and extract portraits from the combat atlas."""
 
+import argparse
 import json
 import random
 from pathlib import Path
@@ -234,6 +235,11 @@ def turret_preview(atlas, data, name, color):
     canvas.save(OUT / f"skin-{name}.webp", quality=90)
 
 
+def paint_enemy_icons(atlas, data):
+    for enemy, poses in data["animations"].items():
+        cut_frame(atlas, data, poses[0]).save(OUT / f"enemy-{enemy}.webp", quality=90)
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     for paint in (head, chest, legs, arms, hands, feet):
@@ -253,11 +259,17 @@ def main():
 
     with Image.open(ART / "combat.webp") as atlas:
         data = json.loads((ART / "combat.json").read_text(encoding="utf-8"))
-        for enemy, poses in data["animations"].items():
-            cut_frame(atlas, data, poses[0]).save(OUT / f"enemy-{enemy}.webp", quality=90)
+        paint_enemy_icons(atlas, data)
         for name, _, color, _ in progression["skins"]:
             turret_preview(atlas, data, name, color)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--enemies-only", action="store_true", help="Export the enemy portraits from the atlas")
+    args = parser.parse_args()
+    if args.enemies_only:
+        with Image.open(ART / "combat.webp") as atlas:
+            paint_enemy_icons(atlas, json.loads((ART / "combat.json").read_text(encoding="utf-8")))
+    else:
+        main()

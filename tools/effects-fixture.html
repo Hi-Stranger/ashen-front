@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>战斗动画测试</title>
+  <link rel="icon" href="/art/emblem.png">
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #131d1c; }
+    body { display: grid; place-items: center; min-height: 100dvh; }
+    #arena { width: min(100vw, calc(100dvh * 9 / 16)); aspect-ratio: 9 / 16; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <main id="arena"></main>
+  <script type="module">
+    import { createArena } from '../src/arena.js';
+    import { Battle } from '../src/battle.js';
+    import { enemies, flightHeight, skillById, stages } from '../src/config.js';
+    import { activeSkin, openProfile, stats } from '../src/profile.js';
+
+    const profile = openProfile({ getItem: () => null, setItem() {} }).data;
+    const host = document.querySelector('#arena');
+    let arena;
+
+    async function start(id, airTest = false) {
+      arena?.destroy();
+      const skill = skillById[id];
+      const run = new Battle(stages[0], stats(profile), 1729);
+      run.spawnIn = 99;
+      run.loadout = { [id]: { level: 1, cooldown: .06, doctrine: '', evolved: false } };
+      const lineup = airTest ? [['static', 360, 775], ['bulwark', 360, 625]] : [
+        ['bulwark', 360, 599], ['bulwark', 331, 536], ['bulwark', 400, 516],
+        ['bulwark', 458, 568], ['alpha', 436, 538],
+      ];
+      for (const [enemy, x, y] of lineup) {
+        run.spawn(enemy, x, y);
+        const unit = run.enemies.at(-1);
+        unit.hp = unit.maxHP = 800;
+      }
+      const [flyer, ground] = run.enemies;
+
+      let firstHit;
+      let gate;
+      let complete;
+      const fired = new Set();
+      const step = () => {
+        run.step(1 / 60);
+        for (const event of run.events) {
+          if (event.skill !== id) continue;
+          fired.add(event.kind);
+          if (event.kind === 'hit') firstHit ??= run.time;
+        }
+        const projectile = run.projectiles[0];
+        const zone = run.zones[0];
+        const sinceHit = run.time - firstHit;
+        const ready = {
+          travel: projectile?.age >= .26 || (id === 'drop' && zone?.tick < .35),
+          form: zone && zone.shot.duration - zone.life > .05,
+          impact: sinceHit > .085,
+          sustain: sinceHit > .68,
+          fade: sinceHit > .195,
+          underpass: projectile && Math.abs(projectile.y - flyer.y + flightHeight(flyer)) < 9,
+        };
+        if (!gate || !ready[gate]) return;
+        run.pause();
+        const snapshot = {
+          time: run.time, firstHit, events: [...fired], damage: run.damageBySkill[id],
+          projectiles: run.projectiles.length, zoneLife: zone?.life,
+        };
+        if (airTest) snapshot.hp = { airborne: flyer.hp, ground: ground.hp };
+        gate = undefined;
+        complete(snapshot);
+      };
+
+      run.pause();
+      arena = await createArena(host, run, activeSkin(profile), step, () => {});
+      host.dataset.renderer = arena.renderer;
+      window.capture = (phase) => new Promise((resolve) => {
+        gate = phase;
+        complete = resolve;
+        run.resume();
+      });
+      return { id, mode: skill.mode, renderer: arena.renderer, seed: run.seed };
+    }
+
+    window.startSkill = start;
+    window.showRoster = async () => {
+      arena?.destroy();
+      const run = new Battle(stages[0], stats(profile), 1729);
+      run.spawnIn = 99;
+      run.loadout = {};
+      const rows = [140, 258, 376, 494, 620, 777, 950];
+      enemies.forEach(({ id }, index) => {
+        run.spawn(id, 120 + (index % 3) * 240, rows[Math.floor(index / 3)]);
+      });
+      const starts = run.enemies.map(({ y }) => y);
+      run.events.length = 0;
+      run.pause();
+      let finish;
+      const step = () => {
+        run.step(1 / 60);
+        if (!finish || run.time < .50) return;
+        run.pause();
+        const travel = Object.fromEntries(run.enemies.map(({ spec, y }, index) => [spec.id, y - starts[index]]));
+        finish({ time: run.time, travel });
+        finish = undefined;
+      };
+      arena = await createArena(host, run, activeSkin(profile), step, () => {});
+      window.walkRoster = () => new Promise((done) => {
+        finish = done;
+        run.resume();
+      });
+      return { renderer: arena.renderer, seed: run.seed, enemies: run.enemies.map(({ spec }) => spec.id) };
+    };
+  </script>
+</body>
+</html>

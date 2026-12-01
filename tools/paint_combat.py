@@ -8,11 +8,11 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
 
+from paint_enemies import CELL, TIMED_FORMS, WALK_FRAMES, enemy_frame
+
 PROJECT = Path(__file__).resolve().parents[1]
 ART = PROJECT / "public" / "art"
 WIDTH, HEIGHT = 720, 1280
-CELL = 112
-WALK_FRAMES = 8
 
 # Asphalt, shoulder, lamps, painted steel. These share a warm overhead key.
 PALETTES = [
@@ -23,30 +23,6 @@ PALETTES = [
     ("#425263", "#25343e", "#9be7ee", "#7790a1"),
 ]
 
-# Width, torso height, lean, arm length, outfit, silhouette.
-FORMS = {
-    "drifter": (15, 22, -2, 20, "#646d4d", "ragged"),
-    "runner": (12, 21, 5, 24, "#93815c", "claws"),
-    "bulwark": (20, 24, 0, 19, "#627878", "plates"),
-    "cinder": (17, 21, -1, 21, "#715547", "embers"),
-    "frost": (16, 22, 1, 23, "#4e7182", "crystal"),
-    "spitter": (17, 19, 4, 19, "#65704d", "sacs"),
-    "split": (21, 20, -2, 18, "#755c72", "brood"),
-    "static": (15, 23, -2, 22, "#646184", "coils"),
-    "shield": (18, 24, -2, 18, "#686c54", "shield"),
-    "lurker": (14, 18, 6, 26, "#6e534c", "claws"),
-    "leech": (20, 20, 0, 19, "#755563", "sacs"),
-    "husk": (20, 25, 0, 21, "#566771", "plates"),
-    "alpha": (19, 24, 6, 24, "#825743", "claws"),
-    "warden": (21, 25, -2, 21, "#617978", "shield"),
-    "oracle": (22, 23, -3, 21, "#80685e", "brood"),
-    "gate": (24, 25, -2, 22, "#7c6450", "gate"),
-    "furnace": (23, 25, 1, 23, "#885037", "embers"),
-    "mire": (23, 23, -3, 23, "#59744b", "brood"),
-    "signal": (16, 26, -3, 21, "#655780", "coils"),
-    "winter": (21, 24, -1, 22, "#507387", "crystal"),
-    "zero": (21, 25, 2, 22, "#895954", "zero"),
-}
 INK = (25, 30, 31)
 LIGHT = (246, 218, 169)
 
@@ -281,109 +257,6 @@ def lane_markings(draw, index, road, steel, rng):
                     draw.point((xx, yy), fill=shade(paint, rng.uniform(-.34, .05)))
 
 
-def limb(draw, joints, color, width):
-    draw.line(joints, fill=INK, width=width+3, joint="curve")
-    draw.line(joints, fill=color, width=width, joint="curve")
-    draw.line([(x-2, y-1) for x, y in joints], fill=shade(color, .25), width=2)
-    x, y = joints[-1]
-    draw.ellipse((x-width/2, y-width/2, x+width/2, y+width/2), fill=INK)
-    draw.ellipse((x-width/2+1, y-width/2, x+width/2-1, y+width/2-1), fill=shade(color, -.10))
-
-
-def growths(draw, x, y, width, form, color, accent):
-    if form in ("ragged", "claws"):
-        return
-    if form in ("sacs", "brood"):
-        for dx, dy, radius in [(-width+2, -2, 8), (width-1, 1, 9), (-10, -8, 7), (8, -6, 6)]:
-            xx, yy = x+dx, y+dy
-            draw.ellipse((xx-radius, yy-radius, xx+radius, yy+radius), fill=shade(accent, -.38), outline=INK, width=2)
-            draw.arc((xx-radius+3, yy-radius+3, xx+radius-3, yy+radius-3), 180, 290, fill=shade(accent, .28), width=2)
-        return
-    if form in ("coils", "crystal", "zero"):
-        for side in (-1, 1):
-            xx = x+width*side
-            for shift, length in [(0, 17), (7, 11)]:
-                bevel(draw, [(xx-side*6, y+8+shift), (xx+side*4, y-length+shift),
-                             (xx+side*9, y+4+shift), (xx+side*4, y+13+shift)], shade(accent, -.21))
-                draw.line((xx+side*3, y-length+shift+4, xx, y+7+shift), fill=shade(accent, .36), width=2)
-        return
-    for side in (-1, 1):
-        xx = x+side*width
-        spike = 14 if form in ("shield", "gate") else 6
-        bevel(draw, [(xx-side*8, y-1), (xx+side*(spike//2), y-9),
-                     (xx+side*spike, y+2), (xx+side*8, y+13),
-                     (xx-side*9, y+16)], shade(color, .12))
-        edge = shade(accent, .11)
-        draw.line((xx-side*6, y+2, xx+side*5, y-2, xx+side*(spike-2), y+3), fill=edge, width=2)
-
-
-def enemy_frame(spec, frame):
-    width, torso, lean, reach, outfit, form = FORMS[spec["id"]]
-    base = ImageColor.getrgb(outfit)
-    accent = ImageColor.getrgb(spec["color"])
-    skin = mix(accent, (184, 162, 126), .28)
-    phase = frame * math.tau / WALK_FRAMES
-    step = math.sin(phase)
-    shift = round(math.cos(phase) * 1.4)
-    x, y = CELL//2 + shift, 49 + round(abs(step) * 2) - (torso-22)
-    image = Image.new("RGBA", (CELL, CELL))
-    d = ImageDraw.Draw(image)
-
-    for side in (-1, 1):
-        stride = round(step * side * 9)
-        hip = (x+side*8, y+18)
-        knee = (x+side*(10+abs(stride)//4), y+24+stride*.37)
-        toe = (x+side*10+shift, 82+stride)
-        limb(d, [hip, knee, toe], shade(base, -.27), 10 + (width > 19) * 2)
-        d.line((toe[0]-3, toe[1], toe[0]+3, toe[1]-2), fill=shade(base, .18), width=2)
-
-    for side in (-1, 1):
-        swing = round(6*step*side)
-        heavy = spec["id"] == "furnace" and side == 1
-        shoulder = (x+side*(width-2), y+5)
-        elbow = (x+side*(width+4+4*heavy), y+reach*.48+swing*.4)
-        fist = (x+side*(width+6+7*heavy)+lean/2, y+reach+swing+lean*.35)
-        limb(d, [shoulder, elbow, fist], shade(skin, -.30 if side == 1 else -.12), 9+7*heavy)
-        limb(d, [shoulder, elbow], shade(base, .03), 11+7*heavy)
-        if heavy or form == "claws":
-            for i in range(3):
-                fx = fist[0]-5+i*4
-                bevel(d, [(fx-1, fist[1]-1), (fx+3, fist[1]), (fx+2, fist[1]+7+3*heavy)], shade(accent, .24))
-
-    outline = [(x-width+4, y-5), (x+width-2, y-7), (x+width, y+4), (x+width-6, y+torso-4),
-               (x+3, y+torso), (x-width+6, y+torso-3), (x-width, y+6)]
-    bevel(d, outline, base)
-    d.polygon([(x-width+2, y+5), (x-8, y+4), (x-2, y+torso-1), (x-width+7, y+torso-3)],
-              fill=shade(base, .13))
-    d.polygon([(x+6, y-1), (x+width-3, y+4), (x+width-7, y+torso-4), (x+8, y+torso-1)],
-              fill=shade(base, -.24))
-    d.line((x-width+7, y+torso-3, x+width-8, y+torso-3), fill=shade(base, -.62), width=4)
-    d.line((x-3, y+torso-4, x+3, y+torso-4), fill=shade(accent, -.05), width=2)
-    growths(d, x, y, width, form, base, accent)
-
-    if form in ("gate", "embers", "coils", "zero"):
-        bevel(d, [(x-8, y+7), (x+8, y+7), (x+6, y+14), (x, y+17), (x-5, y+13)], shade(accent, -.44))
-        d.line((x-4, y+9, x, y+13, x+4, y+9), fill=shade(accent, .30), width=2)
-    else:
-        d.line((x-10, y+4, x+8, y+15), fill=shade(base, -.50), width=3)
-        d.line((x-9, y+4, x+7, y+14), fill=shade(accent, -.13), width=1)
-
-    head_x = x+lean
-    head_y = y-3 + max(0, lean-1)
-    radius = 9 + (width >= 20)
-    bevel(d, [(head_x-radius+3, head_y-12), (head_x+radius-4, head_y-12),
-              (head_x+radius, head_y-8), (head_x+radius, head_y+1),
-              (head_x+5, head_y+8), (head_x-6, head_y+7),
-              (head_x-radius, head_y+1), (head_x-radius, head_y-7)], skin)
-    d.polygon([(head_x-radius+2, head_y-7), (head_x+1, head_y-10),
-               (head_x+2, head_y-6), (head_x-radius+2, head_y-2)], fill=shade(skin, .24))
-    d.line((head_x-6, head_y, head_x+6, head_y), fill=shade(skin, -.68), width=3)
-    for dx in (-5, 3):
-        d.line((head_x+dx, head_y, head_x+dx+2, head_y), fill=shade(accent, .36), width=2)
-    d.line((head_x-3, head_y+5, head_x+4, head_y+5), fill=shade(skin, -.62))
-    return image
-
-
 def turret_parts():
     base = Image.new("RGBA", (CELL, CELL))
     d = ImageDraw.Draw(base)
@@ -433,7 +306,7 @@ def write_atlas():
     stride, columns = 132, 14
     height = math.ceil(len(frames) / columns) * (CELL + 4)
     sheet = Image.new("RGBA", (columns*stride, height))
-    data = {"frames": {}, "animations": {}, "meta": {"image": "combat.webp", "scale": "1",
+    data = {"frames": {}, "animations": {}, "enemyVisuals": {}, "meta": {"image": "combat.webp", "scale": "1",
             "size": {"w": sheet.width, "h": sheet.height}}}
     for index, (name, frame) in enumerate(frames.items()):
         x = (index % columns)*stride + 2
@@ -441,7 +314,15 @@ def write_atlas():
         sheet.paste(frame, (x, y))
         data["frames"][name] = {"frame": {"x": x, "y": y, "w": frame.width, "h": frame.height}}
     for spec in specs:
-        data["animations"][spec["id"]] = [f"{spec['id']}-{i}" for i in range(WALK_FRAMES)]
+        enemy = spec["id"]
+        poses = [f"{enemy}-{i}" for i in range(WALK_FRAMES)]
+        data["animations"][enemy] = poses
+        bounds = [frames[pose].getchannel("A").point(lambda alpha: 255 if alpha >= 96 else 0).getbbox() for pose in poses]
+        data["enemyVisuals"][enemy] = {
+            "top": min(box[1] for box in bounds) - CELL // 2,
+            "shadowWidth": round(max(box[2] - box[0] for box in bounds) * .81),
+            "timed": enemy in TIMED_FORMS,
+        }
     sheet.save(ART / "combat.webp", lossless=True, method=6)
     (ART / "combat.json").write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
 
@@ -475,10 +356,14 @@ def paint_combat(first_sector=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--first-sector", action="store_true", help="Paint the atlas and only the first arena")
-    parser.add_argument("--preview", type=Path, help="Write a battle composition preview")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--first-sector", action="store_true", help="Paint the atlas and only the first arena")
+    modes.add_argument("--atlas-only", action="store_true", help="Paint the combat atlas")
+    modes.add_argument("--preview", type=Path, help="Write a battle composition preview")
     args = parser.parse_args()
     if args.preview:
         preview(args.preview)
+    elif args.atlas_only:
+        write_atlas()
     else:
         paint_combat(args.first_sector)

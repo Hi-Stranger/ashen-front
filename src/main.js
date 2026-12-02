@@ -1,10 +1,13 @@
 import './style.css';
+import './mobile-ui.css';
+import './hangar.css';
+import './portrait.css';
 import { stages, campaign, progression, skillById } from './config.js';
 import { activeSkin, equipmentAction, openProfile, rank, recordBattle, research, stats } from './profile.js';
 import { Battle } from './battle.js';
 import { gameAudio } from './audio.js';
 import { archiveView, battlefield, campaignView, choicesView, clock, commandBackdrop, damageView, equipmentView, header, icon,
-  itemView, loadoutView, modal, overviewView, researchView, resultView } from './views.js';
+  itemView, loadoutView, modal, overviewView, researchView, resultView, routeView } from './views.js';
 
 const app = document.querySelector('#app');
 const profile = openProfile();
@@ -36,7 +39,7 @@ function renderHome(focusAction, focusId) {
     archive: () => archiveView(p, archiveTab),
   };
   app.innerHTML = `${header(page, p)}<main class="base-content page-${page}">${view[page]()}</main>
-    <div class="command-backdrop" style="--cover: url('${commandBackdrop(page, stage)}')" aria-hidden="true"></div>
+    <div class="command-backdrop backdrop-${page}" style="--cover: url('${commandBackdrop(page)}')" aria-hidden="true"></div>
     <div id="dialog-host"></div><div class="toast" role="status" hidden></div>`;
   if (focusAction) {
     const buttons = app.querySelectorAll(`[data-action="${focusAction}"]`);
@@ -91,6 +94,18 @@ function changePage(next) {
   closeDialog(false);
   renderHome(next);
   window.scrollTo(0, 0);
+}
+
+function showRoute() {
+  showDialog(routeView(profile.data, stages[selected - 1]), 'route');
+}
+
+function selectMission(id, action) {
+  selected = id;
+  closeDialog(false);
+  renderHome('route');
+  showRoute();
+  app.querySelector(`dialog [data-action="${action}"][aria-pressed="true"]`)?.focus({ preventScroll: true });
 }
 
 const hudIds = ['side-kills', 'wave', 'timer', 'wave-bar', 'hp-value', 'hp-bar', 'lv-value', 'xp-value', 'xp-bar',
@@ -306,10 +321,12 @@ function guide() {
 
 function settings() {
   const p = profile.data;
-  showDialog(modal('游戏设置', `<div class="setting-row"><span>${icon(p.muted ? 'mute' : 'sound')} 战斗音效</span><button class="secondary" data-action="sound" aria-pressed="${!p.muted}">${p.muted ? '已关闭' : '已开启'}</button></div>
+  showDialog(modal('游戏设置', `<div class="setting-row"><span>${icon(p.muted ? 'mute' : 'sound')} 战斗音效</span><button class="toggle" data-action="sound" role="switch" aria-label="战斗音效" aria-checked="${!p.muted}"></button></div>
     <div class="setting-row"><span>${icon('clock')} 默认战斗速度</span><div class="speed-options">${[1,1.5,2].map((speed) => `<button class="secondary ${p.speed === speed ? 'current' : ''}" data-action="default-speed" data-id="${speed}" aria-pressed="${p.speed === speed}">${speed}×</button>`).join('')}</div></div>
     <div class="setting-row"><span>${icon('shield')} 本地进度</span><button class="secondary" data-action="download-save">导出存档</button></div>
-    <p class="modal-note">进度存储在此浏览器。无须登录，战斗中途退出时取消本次结算。</p>`), 'settings');
+    <div class="setting-row"><span>${icon('target')} 训练靶场</span><button class="secondary" data-action="skill-lab">技能调试</button></div>
+    ${window.chrome?.webview ? `<div class="modal-actions"><button class="secondary" data-action="quit-game">退出游戏</button></div>` : ''}
+    <p class="modal-note">进度保存在本机。战斗中途退出时取消本次结算。</p>`), 'settings');
 }
 
 function saveDownload() {
@@ -326,17 +343,17 @@ app.addEventListener('click', (event) => {
   if (!button || button.disabled) return;
   const { action, id } = button.dataset;
   if (action === 'skill-lab') return void launchSkillLab();
+  if (action === 'route') return showRoute();
+  if (action === 'quit-game') return window.chrome?.webview?.postMessage('quit-game');
   if (['campaign', 'equipment', 'research', 'archive'].includes(action)) return changePage(action);
   if (action === 'close') return screen === 'pause' || screen === 'exit' ? resume() : closeDialog();
   if (action === 'region') {
     const region = campaign.find((sector) => sector.code === id);
     const unfinished = region.stages.find((stage) => !profile.data.cleared[stage.id]);
-    selected = unfinished?.id ?? region.stages[0].id;
-    return renderHome(action, id);
+    return selectMission(unfinished?.id ?? region.stages[0].id, action);
   }
   if (action === 'stage') {
-    selected = Number(id);
-    return renderHome(action, id);
+    return selectMission(Number(id), action);
   }
   if (action === 'launch') return void launch(stages[selected - 1]);
   if (action === 'next') return void launch(stages[run.stage.id]);
@@ -365,7 +382,10 @@ app.addEventListener('click', (event) => {
   if (action === 'guide') return guide();
   if (action === 'settings') return settings();
   if (action === 'download-save') return saveDownload();
-  if (action === 'sound') return transaction((p) => { p.muted = !p.muted; }, settings);
+  if (action === 'sound') return transaction((p) => { p.muted = !p.muted; }, () => {
+    button.setAttribute('aria-checked', String(!profile.data.muted));
+    button.previousElementSibling.innerHTML = `${icon(profile.data.muted ? 'mute' : 'sound')} 战斗音效`;
+  });
   if (action === 'default-speed') return transaction((p) => { p.speed = Number(id); }, settings);
   if (action === 'archive-tab') {
     archiveTab = id;
@@ -384,10 +404,14 @@ app.addEventListener('click', (event) => {
     p.scrap += reward;
   }, () => renderHome(action, id), '奖励已领取');
   if (action === 'item' || action === 'gem') return presentItem(action, id);
+  if (action === 'gem-pick') {
+    for (const option of button.parentElement.children) option.setAttribute('aria-pressed', String(option === button));
+    return;
+  }
   if (action === 'confirm-salvage') return showDialog(modal('分解装备？', `<p class="modal-note">分解后装备将折返合金，晶体退回库存。</p>
     <div class="modal-actions"><button class="secondary" data-action="item" data-id="${id}">取消</button><button class="primary" data-action="salvage" data-id="${id}">确认分解</button></div>`), 'salvage');
   if (['equip', 'enhance', 'salvage', 'socket', 'unsocket', 'fuse-gem', 'fuse-gear'].includes(action)) {
-    const gem = document.querySelector('#gem-choice')?.value;
+    const gem = document.querySelector('.gem-option[aria-pressed="true"]')?.dataset.id;
     return transaction((p) => equipmentAction(p, action, id, gem), () => {
       const reopen = ['equip', 'enhance', 'socket', 'unsocket'].includes(action);
       closeDialog(false);
@@ -398,20 +422,19 @@ app.addEventListener('click', (event) => {
 });
 
 app.addEventListener('cancel', (event) => {
+  if (!screen) return;
   event.preventDefault();
   if (screen === 'choices' || screen === 'result') return;
   if (screen === 'pause' || screen === 'exit' || screen === 'overview') return resume();
   closeDialog();
 }, true);
 
-app.addEventListener('change', (event) => {
-  const select = event.target;
-  if (select.id === 'gem-choice') {
-    document.querySelector('#gem-preview img').src = select.selectedOptions[0].dataset.image;
-  }
-});
-
 document.addEventListener('keydown', (event) => {
+  if (event.key === 'F11' && window.chrome?.webview) {
+    event.preventDefault();
+    if (!event.repeat) window.chrome.webview.postMessage('toggle-fullscreen');
+    return;
+  }
   if (event.repeat || !run) return;
   if (event.key === 'Escape' && !screen) {
     event.preventDefault();

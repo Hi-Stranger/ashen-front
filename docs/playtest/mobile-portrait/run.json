@@ -1,0 +1,136 @@
+{
+  "url": "http://127.0.0.1:4187/",
+  "browser": "158.0.8127.38",
+  "frames": [
+    {
+      "name": "lobby-390",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "map-390",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "inventory-390",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "socket-390",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "base-390",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "battle-390",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "upgrade-390",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "lobby-320",
+      "width": 320,
+      "height": 660
+    },
+    {
+      "name": "map-320",
+      "width": 320,
+      "height": 660
+    },
+    {
+      "name": "battle-320",
+      "width": 320,
+      "height": 660
+    },
+    {
+      "name": "lobby-844",
+      "width": 844,
+      "height": 390
+    }
+  ],
+  "actions": [
+    {
+      "width": 390,
+      "height": 844,
+      "bootMs": 321,
+      "deployMs": 274,
+      "arena": {
+        "x": 0,
+        "y": 75.328125,
+        "width": 390,
+        "height": 693.328125
+      },
+      "renderer": "webgl",
+      "verified": "安全区、地图选关、触控镶嵌、基地和档案、首关暂停恢复"
+    },
+    {
+      "width": 320,
+      "height": 660,
+      "bootMs": 189,
+      "deployMs": 267,
+      "arena": {
+        "x": 0,
+        "y": 45.546875,
+        "width": 320,
+        "height": 568.875
+      },
+      "renderer": "webgl",
+      "verified": "安全区、地图选关、触控镶嵌、基地和档案、首关暂停恢复"
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "bootMs": 147,
+      "deployMs": 239,
+      "arena": {
+        "x": 0,
+        "y": 83.765625,
+        "width": 430,
+        "height": 764.4375
+      },
+      "renderer": "webgl",
+      "verified": "安全区、地图选关、触控镶嵌、基地和档案、首关暂停恢复"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "bootMs": 150,
+      "deployMs": 237,
+      "arena": {
+        "x": 96,
+        "y": 0,
+        "width": 576,
+        "height": 1024
+      },
+      "renderer": "webgl",
+      "verified": "安全区、地图选关、触控镶嵌、基地和档案、首关暂停恢复"
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "bootMs": 175,
+      "deployMs": 259,
+      "arena": {
+        "x": 318.375,
+        "y": 10,
+        "width": 207.25,
+        "height": 370
+      },
+      "renderer": "webgl",
+      "verified": "安全区、地图选关、触控镶嵌、基地和档案、首关暂停恢复"
+    }
+  ],
+  "errors": [],
+  "resources": [],
+  "pass": true
+}

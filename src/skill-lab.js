@@ -1,7 +1,7 @@
 import { createArena } from './arena.js';
 import { Battle } from './battle.js';
 import { DEFENSE, WIDTH, elements, enemies, enemyById, flightHeight, seededRandom, skillById, skills, skillTriggerLine, stages } from './config.js';
-import { icon, skillArt } from './views.js';
+import { icon, inventoryArt, modal, skillArt } from './views.js';
 
 const initialSkill = 'ember';
 const trainingStage = { ...stages[0], hp: 1, waves: [{}] };
@@ -99,9 +99,12 @@ class TrainingBattle extends Battle {
   finishStep() {}
 }
 
-const field = (key, label, value, min, max, step, unit = '') => `<label class="lab-field">
-  <span>${label}</span><span class="lab-input"><input type="number" data-parameter="${key}" value="${value}" min="${min}" max="${max}" step="${step}" required>${unit && `<span aria-hidden="true">${unit}</span>`}</span>
-</label>`;
+const field = (key, label, value, min, max, step, unit = '') => `<div class="lab-field">
+  <label for="lab-param-${key}">${label}</label><div class="stepper">
+    <button type="button" data-step="-1" aria-label="减少${label}">−</button>
+    <div class="lab-input"><input id="lab-param-${key}" type="number" inputmode="${step < 1 ? 'decimal' : 'numeric'}" data-parameter="${key}" value="${value}" min="${min}" max="${max}" step="${step}" required>${unit && `<span aria-hidden="true">${unit}</span>`}</div>
+    <button type="button" data-step="1" aria-label="增加${label}">+</button>
+  </div></div>`;
 
 function parameterFields(skill) {
   return [
@@ -122,7 +125,11 @@ function skillHeader(skill) {
   return `${skillArt(skill.id)}<div><span class="lab-element" style="color:${element.color}">${element.name} · ${skill.groundOnly ? '仅对地' : '对地及对空'}</span><p>${skill.description}</p></div>`;
 }
 
-const option = ({ id, name }, selected) => `<option value="${id}"${id === selected ? ' selected' : ''}>${name}</option>`;
+const toggle = (id, label) => `<div class="lab-check"><span>${label}</span>
+  <button class="toggle" id="${id}" role="switch" aria-label="${label}" aria-checked="false"></button></div>`;
+const skillTile = (skill) => skillArt(skill.id);
+const enemyTile = (enemy) => inventoryArt(`enemy-${enemy.id}`);
+const pickerFace = (entry, art) => `${art(entry)}<strong>${entry.name}</strong>`;
 
 export async function openSkillLab(app, skin, onSound, onExit) {
   const run = new TrainingBattle();
@@ -146,18 +153,18 @@ export async function openSkillLab(app, skin, onSound, onExit) {
       <div class="lab-controls">
         <section class="lab-panel" aria-labelledby="lab-skill-title">
           <div class="lab-section-head"><h2 id="lab-skill-title">技能参数</h2><button class="secondary" id="lab-defaults">恢复默认</button></div>
-          <label class="lab-field"><span>测试技能</span><select id="lab-skill">${skills.map((skill) => option(skill, initialSkill)).join('')}</select></label>
+          <button class="picker-face" id="lab-skill" aria-label="选择测试技能" aria-haspopup="dialog">${pickerFace(run.skill, skillTile)}</button>
           <div id="lab-skill-card">${skillHeader(run.skill)}</div>
           <div class="lab-fields" id="lab-parameters">${parameterFields(run.skill)}</div>
-          <label class="lab-check"><input type="checkbox" id="lab-auto"> 按冷却自动施放</label>
+          ${toggle('lab-auto', '按冷却自动施放')}
         </section>
         <section class="lab-panel" aria-labelledby="lab-target-title">
           <div class="lab-section-head"><h2 id="lab-target-title">怪物靶场</h2><button class="secondary" id="lab-reset">重置靶场</button></div>
-          <div class="lab-fields">
-            <label class="lab-field"><span>怪物类型</span><select id="lab-enemy">${enemies.map((enemy) => option(enemy, run.enemyId)).join('')}</select></label>
-            <label class="lab-field"><span>目标数量</span><select id="lab-count">${[1, 2, 3, 4, 5].map((value) => `<option${value === run.targetCount ? ' selected' : ''}>${value}</option>`).join('')}</select></label>
-          </div>
-          <label class="lab-check"><input type="checkbox" id="lab-move"> 怪物向防线移动</label>
+          <button class="picker-face" id="lab-enemy" aria-label="选择怪物类型" aria-haspopup="dialog">${pickerFace(enemyById[run.enemyId], enemyTile)}</button>
+          <div class="lab-count"><span>目标数量</span><div class="segments" id="lab-count" role="group" aria-label="目标数量">
+            ${[1, 2, 3, 4, 5].map((value) => `<button data-count="${value}" aria-pressed="${value === run.targetCount}">${value}</button>`).join('')}
+          </div></div>
+          ${toggle('lab-move', '怪物向防线移动')}
         </section>
         <section class="lab-panel" aria-labelledby="lab-result-title">
           <h2 id="lab-result-title">命中记录</h2>
@@ -168,7 +175,7 @@ export async function openSkillLab(app, skin, onSound, onExit) {
           </dl>
         </section>
       </div>
-    </div>
+    </div><div id="lab-picker"></div>
   </main>`;
   window.scrollTo(0, 0);
   const get = (id) => app.querySelector('#' + id);
@@ -224,7 +231,7 @@ export async function openSkillLab(app, skin, onSound, onExit) {
   get('lab-exit').onclick = () => {
     arena.destroy();
     onExit();
-    app.querySelector('[data-action="skill-lab"]').focus({ preventScroll: true });
+    app.querySelector('[data-action="settings"]').focus({ preventScroll: true });
   };
   get('lab-exit').focus({ preventScroll: true });
   fire.onclick = () => {
@@ -232,13 +239,60 @@ export async function openSkillLab(app, skin, onSound, onExit) {
     run.requested = true;
     sync();
   };
-  get('lab-skill').onchange = ({ target }) => { run.skillId = target.value; reset(true); };
+  function bindPicker(id, title, entries, art, current, select) {
+    const trigger = get(id);
+    trigger.onclick = () => {
+      const host = get('lab-picker');
+      host.innerHTML = modal(title, `<div class="picker-grid">${entries.map((entry) =>
+        `<button class="picker-tile" data-pick="${entry.id}" aria-pressed="${current() === entry.id}">${pickerFace(entry, art)}</button>`).join('')}</div>
+        <div class="modal-actions"><button class="secondary" data-dismiss-picker>取消</button></div>`, { className: 'picker-modal', fixed: true });
+      const dialog = host.firstElementChild;
+      dialog.addEventListener('close', () => {
+        dialog.remove();
+        trigger.focus({ preventScroll: true });
+      }, { once: true });
+      dialog.onclick = ({ target }) => {
+        const button = target.closest('button');
+        if (!button) return;
+        if (button.dataset.pick) {
+          const entry = entries.find(({ id }) => id === button.dataset.pick);
+          select(entry.id);
+          trigger.innerHTML = pickerFace(entry, art);
+        }
+        dialog.close();
+      };
+      dialog.showModal();
+      dialog.querySelector('[aria-pressed="true"]').focus();
+    };
+  }
+  bindPicker('lab-skill', '选择测试技能', skills, skillTile, () => run.skillId, (id) => { run.skillId = id; reset(true); });
+  bindPicker('lab-enemy', '选择怪物类型', enemies, enemyTile, () => run.enemyId, (id) => { run.enemyId = id; reset(); });
   get('lab-defaults').onclick = () => { delete run.edits[run.skillId]; reset(true); };
   get('lab-reset').onclick = () => reset();
-  get('lab-enemy').onchange = ({ target }) => { run.enemyId = target.value; reset(); };
-  get('lab-count').onchange = ({ target }) => { run.targetCount = Number(target.value); reset(); };
-  get('lab-move').onchange = ({ target }) => { run.setMovement(target.checked); };
-  get('lab-auto').onchange = ({ target }) => { run.automatic = target.checked; sync(); };
+  get('lab-count').onclick = ({ target, currentTarget }) => {
+    const choice = target.closest('[data-count]');
+    if (!choice || Number(choice.dataset.count) === run.targetCount) return;
+    run.targetCount = Number(choice.dataset.count);
+    for (const option of currentTarget.children) option.setAttribute('aria-pressed', String(option === choice));
+    reset();
+  };
+  function bindToggle(id, change) {
+    get(id).onclick = ({ currentTarget }) => {
+      const enabled = currentTarget.getAttribute('aria-checked') === 'false';
+      currentTarget.setAttribute('aria-checked', String(enabled));
+      change(enabled);
+    };
+  }
+  bindToggle('lab-move', (enabled) => run.setMovement(enabled));
+  bindToggle('lab-auto', (enabled) => { run.automatic = enabled; sync(); });
+  parameters.onclick = ({ target }) => {
+    const button = target.closest('[data-step]');
+    if (!button) return;
+    const input = button.parentElement.querySelector('input');
+    if (Number(button.dataset.step) > 0) input.stepUp();
+    else input.stepDown();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  };
   parameters.oninput = ({ target }) => {
     if (!target.validity.valid) return;
     const key = target.dataset.parameter;
@@ -246,7 +300,7 @@ export async function openSkillLab(app, skin, onSound, onExit) {
     sync();
   };
   parameters.addEventListener('focusout', ({ target }) => {
-    if (target.validity.valid) return;
+    if (!target.matches('input') || target.validity.valid) return;
     const key = target.dataset.parameter;
     target.value = key === 'size' ? Math.round((run.skill.size ?? 1) * 100) : run.skill[key];
   });

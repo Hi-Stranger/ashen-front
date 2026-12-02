@@ -1,0 +1,23 @@
+{
+  "runs": [
+    {
+      "bootMs": 2846,
+      "launchMs": 514,
+      "renderer": "webgl",
+      "fullscreen": {
+        "width": 1600,
+        "height": 1000,
+        "screenWidth": 1600,
+        "screenHeight": 1000
+      },
+      "verified": "游戏窗口、F11、战役地图、基地升级、首关战斗、暂停、技能调试、主菜单退出"
+    },
+    {
+      "bootMs": 2879,
+      "verified": "退出后重新启动，基地升级进度保留"
+    }
+  ],
+  "errors": [],
+  "resources": [],
+  "pass": true
+}

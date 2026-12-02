@@ -44,7 +44,8 @@ async function checkCombatControls(page, mobile = false) {
   assert.match(await rifle.locator('.skill-portrait').getAttribute('src'), /skills\/rifle\.webp$/);
   const [speedBox, damageBox, enemiesBox, rifleBox] = await Promise.all([speed, damage, enemies, rifle].map((node) => node.boundingBox()));
   assert.ok(speedBox.x < battlefield.x + battlefield.width / 4);
-  assert.ok(speedBox.y < damageBox.y && damageBox.y < enemiesBox.y);
+  if (mobile) assert.ok(speedBox.x < damageBox.x && damageBox.x < enemiesBox.x);
+  else assert.ok(speedBox.y < damageBox.y && damageBox.y < enemiesBox.y);
   assert.ok(rifleBox.x > battlefield.x + battlefield.width * .75);
   assert.equal(await page.locator('#run-skills .empty-slot').count(), 5);
   await action(speed);
@@ -140,12 +141,14 @@ try {
   const boot = Date.now();
   await desktop.goto(url);
   await button(desktop, '开始战斗').waitFor();
-  assert.equal(await desktop.locator('.boss-schedule').textContent(), '10 / 15 / 20 波');
   log.actions.push({ label: 'desktop', startupMs: Date.now() - boot });
   await shot(desktop, 'campaign-desktop');
+  await button(desktop, '战役地图').click();
+  assert.equal(await desktop.locator('.boss-schedule').textContent(), '10 / 15 / 20 波');
   await button(desktop, '灰港工业带 ASH HARBOR').click();
-  assert.equal(await button(desktop, '尚未解锁').isDisabled(), true);
+  assert.equal(await opened(desktop).getByRole('button', { name: '尚未解锁' }).isDisabled(), true);
   await button(desktop, '外围封锁区 OUTER PERIMETER').click();
+  await button(desktop, '关闭').click();
   await button(desktop, '基地').click();
   await desktop.locator('[data-action=upgrade][data-id=firepower]').click();
   assert.equal((await readSave(desktop)).upgrades.firepower, 1);
@@ -232,7 +235,7 @@ try {
   await shot(desktop, 'achievements-desktop');
   await desktop.reload();
   assert.ok((await readSave(desktop)).claimed.includes('first'));
-  assert.equal(await desktop.locator('.operation-title h2').textContent(), '废弃收费口');
+  assert.equal(await desktop.locator('.hangar-mission h1').textContent(), '废弃收费口');
   log.actions.push({ label: 'desktop', verified: '胜利、入库、装备、镶嵌、成就领取、刷新恢复进度' });
   await desktop.close();
 
@@ -266,7 +269,7 @@ try {
   await button(mobile, '暂停').tap();
   await button(mobile, '退出行动').tap();
   await button(mobile, '确认退出').tap();
-  await mobile.getByRole('heading', { name: '主线战役' }).waitFor();
+  await button(mobile, '战役地图').waitFor();
   assert.equal((await readSave(mobile)).attempts, 1);
   log.actions.push({ label: 'mobile', verified: '触控进入、失败结算、重试、暂停后退出、未结算行动' });
   await mobile.close();
@@ -279,10 +282,11 @@ try {
   await sectors.goto(url);
   for (let i = 1; i <= 5; i++) {
     const region = String(i).padStart(2, '0');
+    await button(sectors, '战役地图').click();
     await sectors.locator(`[data-action="region"][data-id="${region}"]`).click();
     const terrainRequest = sectors.waitForResponse((response) =>
       new URL(response.url()).pathname.endsWith(`/art/sector-${i}.webp`));
-    await button(sectors, '开始战斗').click();
+    await opened(sectors).getByRole('button', { name: '开始战斗', exact: true }).click();
     const terrain = await terrainRequest;
     assert.ok(terrain.ok(), `区域 ${region} 地图加载失败`);
     const arena = sectors.locator('#arena[data-renderer="webgl"]');
@@ -295,7 +299,7 @@ try {
     await sectors.keyboard.press('Escape');
     await button(sectors, '退出行动').click();
     await button(sectors, '确认退出').click();
-    await sectors.getByRole('heading', { name: '主线战役' }).waitFor();
+    await button(sectors, '战役地图').waitFor();
   }
   await sectors.close();
 
@@ -327,14 +331,14 @@ try {
     }
     if (width === 390) await shot(inventory, 'inventory-loaded-mobile', true);
     await gear.click();
-    await inventory.locator('#gem-choice').selectOption('gem-4');
-    assert.match(await inventory.locator('#gem-preview img').getAttribute('src'), /gem-4\.webp$/);
+    await inventory.locator('.gem-option[data-id="gem-4"]').click();
+    assert.match(await inventory.locator('.gem-option[aria-pressed="true"] img').getAttribute('src'), /gem-4\.webp$/);
     await button(inventory, '镶嵌').click();
     assert.match(await opened(inventory).locator('.socket-row img').getAttribute('src'), /gem-4\.webp$/);
     assert.ok(await fits());
     if (width === 390) await shot(inventory, 'item-mobile');
     await button(inventory, '拆卸').click();
-    assert.equal(await inventory.locator('#gem-choice option').count(), 5);
+    assert.equal(await inventory.locator('.gem-option').count(), 5);
     await button(inventory, '关闭').click();
     assert.ok(await inventory.locator('.equipment-slots [data-id="head"]').evaluate((node) => node === document.activeElement));
     log.actions.push({ label: 'inventory', viewport: { width, height }, verified: '四个菜单、五档晶体、预览切换、镶嵌与拆卸、焦点恢复' });

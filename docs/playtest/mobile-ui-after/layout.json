@@ -1,0 +1,26 @@
+[
+  {
+    "name": "phone",
+    "width": 390,
+    "height": 844,
+    "launchBottom": 753,
+    "navTop": 774,
+    "errors": []
+  },
+  {
+    "name": "small",
+    "width": 320,
+    "height": 660,
+    "launchBottom": 580.15625,
+    "navTop": 590,
+    "errors": []
+  },
+  {
+    "name": "landscape",
+    "width": 844,
+    "height": 390,
+    "launchBottom": 319,
+    "navTop": 327,
+    "errors": []
+  }
+]

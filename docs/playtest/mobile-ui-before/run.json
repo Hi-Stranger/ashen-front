@@ -1,0 +1,132 @@
+{
+  "url": "http://127.0.0.1:4173/",
+  "browser": "158.0.8127.38",
+  "actions": [
+    {
+      "label": "desktop",
+      "startupMs": 336
+    },
+    {
+      "label": "desktop",
+      "launchMs": 374,
+      "seed": "1050923446",
+      "renderer": "webgl"
+    },
+    {
+      "label": "desktop",
+      "verified": "倍率循环、开局五个空槽、实时伤害和筛选、怪物与技能详情、暂停与恢复"
+    },
+    {
+      "label": "desktop",
+      "frameStats": {
+        "p50": 6.099999999999454,
+        "p95": 6.200000000000728,
+        "samples": 60
+      }
+    },
+    {
+      "label": "desktop",
+      "upgrade": 1,
+      "selection": "新技能 · 仅对地烈焰地带生成火区，持续灼伤踏入的地面敌人。1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 2,
+      "selection": "等级强化 · 仅对地烈焰地带升至 Lv.2 · 提高伤害与攻速1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 3,
+      "selection": "新技能零度弹霜弹爆裂并使群体减速和冻结。1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 4,
+      "selection": "新技能旋涡炮用持续旋流牵制目标并造成伤害。3"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 5,
+      "selection": "新技能 · 仅对地破门履带派出履带车碾压并击退地面敌人，车辆会从飞行敌人下方驶过。1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 6,
+      "selection": "等级强化 · 仅对地烈焰地带升至 Lv.3 · 提高伤害与攻速2"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 7,
+      "selection": "互斥词条 · 仅对地烈焰地带 · 高载本局该技能额外获得 27% 伤害。3"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 8,
+      "selection": "新技能余烬榴弹命中时引爆，点燃范围内的感染者。2"
+    },
+    {
+      "label": "desktop",
+      "bossWave": 10,
+      "level": "Lv. 9",
+      "timer": "01:18"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 9,
+      "selection": "等级强化旋涡炮升至 Lv.2 · 提高伤害与攻速3"
+    }
+  ],
+  "frames": [
+    {
+      "file": "campaign-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "facilities-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "settings-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "battle-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "upgrade-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "learned-skill-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "boss-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    }
+  ],
+  "errors": [],
+  "resources": []
+}

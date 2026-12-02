@@ -14,13 +14,13 @@ PROJECT = Path(__file__).resolve().parents[1]
 ART = PROJECT / "public" / "art"
 WIDTH, HEIGHT = 720, 1280
 
-# Asphalt, shoulder, lamps, painted steel. These share a warm overhead key.
+# Asphalt, shoulder, lamps and painted steel. Bright lanes pair with cool shadows.
 PALETTES = [
-    ("#56544b", "#303934", "#ebae64", "#88816a"),
-    ("#554741", "#37312f", "#fa9e56", "#927160"),
-    ("#435b59", "#223a3d", "#84ded4", "#738e80"),
-    ("#474857", "#292d3b", "#b1bfff", "#788397"),
-    ("#425263", "#25343e", "#9be7ee", "#7790a1"),
+    ("#91847d", "#415568", "#ffd178", "#acb7bd"),
+    ("#9b7364", "#5e4c60", "#ffab62", "#c0917c"),
+    ("#54878d", "#294e63", "#79f2d6", "#7eaaa8"),
+    ("#697eaa", "#3b4d75", "#c2dcff", "#9caec7"),
+    ("#826a97", "#4b426d", "#c6b0ff", "#adadd0"),
 ]
 
 INK = (25, 30, 31)
@@ -70,7 +70,7 @@ def asphalt(index):
     d = ImageDraw.Draw(light)
     d.ellipse((20, -260, 710, 1480), fill=255)
     light = light.filter(ImageFilter.GaussianBlur(120))
-    variation = Image.blend(variation, light, .24)
+    variation = Image.blend(variation, light, .33)
     return Image.composite(Image.new("RGB", variation.size, shade(road, .18)),
                            Image.new("RGB", variation.size, shade(edge, -.27)), variation)
 

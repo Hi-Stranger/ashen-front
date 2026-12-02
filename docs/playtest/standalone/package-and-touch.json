@@ -1,0 +1,34 @@
+[
+  {
+    "package": "AshenFront-Windows-x64.zip",
+    "fromExtractedCopy": true,
+    "renderer": "webgl"
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "launchBottom": 754,
+    "navTop": 767,
+    "verified": "地图选择、开始、暂停恢复"
+  },
+  {
+    "viewport": [
+      320,
+      660
+    ],
+    "launchBottom": 570,
+    "navTop": 583,
+    "verified": "地图选择、开始、暂停恢复"
+  },
+  {
+    "viewport": [
+      844,
+      390
+    ],
+    "launchBottom": 306,
+    "navTop": 318,
+    "verified": "地图选择、开始、暂停恢复"
+  }
+]

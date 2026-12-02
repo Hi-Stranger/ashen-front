@@ -1,0 +1,126 @@
+/* The hangar scene stays visible with navigation anchored to the viewport. */
+:root { --amber: #f5b168; --amber-light: #ffdfa6; --teal: #88e4d8; }
+body { background: #1e333b; }
+#app:has(.hangar) { min-height: 100dvh; overflow: clip; }
+.backdrop-campaign { background: #728b8f; }
+.backdrop-campaign::before { background-position: 52% center; filter: none; }
+.backdrop-campaign::after {
+  background: linear-gradient(180deg, #142a35ad, transparent 19%, transparent 49%, #14272ee8 100%),
+    linear-gradient(270deg, #1728297a, transparent 52%);
+}
+.topbar { background: linear-gradient(#172b38d9, #172b3855 65%, transparent); }
+.topbar-inner { min-height: 72px; padding-top: env(safe-area-inset-top); }
+.brand-mark { background: linear-gradient(165deg, #f4bd75, #644c37 50%, #1e363b 52%); }
+.brand-type strong { color: #fff0d1; font-weight: 900; }
+.brand-type small { color: #ffe0a8; }
+.resources span { border-color: #f7d29988; background: #1c343cd9; }
+.icon-button, .secondary { border-color: #a4c8bd91; background: linear-gradient(#4f7477, #274852 78%); }
+.navigation {
+  gap: clamp(7px, 2vw, 30px); justify-content: center;
+  padding: 3px clamp(14px, 4vw, 62px) calc(11px + env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, #13262ee8, #14272e99 55%, transparent);
+}
+.nav-item { min-width: 89px; min-height: 79px; gap: 0; padding: 3px 8px; color: #fff0d1; text-shadow: 0 2px 6px #131c1d; }
+.nav-item .inventory-art { width: 56px; height: 52px; object-fit: contain; filter: brightness(1.24) drop-shadow(0 4px 4px #131e21); }
+.nav-item:hover, .nav-item.active { color: #ffdc9a; background: radial-gradient(ellipse at 50% 65%, #f6974d75, transparent 70%); }
+.nav-item.active .inventory-art { filter: brightness(1.38) drop-shadow(0 0 7px #f7aa55); }
+.nav-item.active::after { background: #ffc981; }
+.page-campaign { padding-top: 0; padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+.hangar { position: relative; min-height: 0; display: flex; align-items: end; justify-content: end; }
+.hangar-utilities { display: flex; gap: 9px; position: absolute; top: 0; right: 0; }
+.hangar-utility {
+  display: flex; gap: 7px; align-items: center; justify-content: center; min-height: 44px; padding: 6px 12px;
+  color: #fff1d7; border: 1px solid #e2c3949f; border-radius: 8px;
+  background: #1b333bce; box-shadow: 0 3px 12px #15242599; font-size: 13px; font-weight: 740;
+}
+.hangar-utility:hover { border-color: #ffe6af; background: #365258; }
+.hangar-utility svg { color: #ffd99a; width: 17px; height: 17px; }
+.hangar-mission { display: grid; justify-items: end; gap: 8px; padding-bottom: 8px; text-align: right; }
+.hangar-mission h1 {
+  color: #fff3d6; font-size: clamp(36px, 5vw, 78px); font-weight: 900; line-height: 1.07;
+  letter-spacing: .04em; text-shadow: 0 3px 2px #1c2329, 0 6px 20px #131c1cb5;
+}
+.hangar-mission .mission-id { color: #ffdfa9; text-shadow: 0 1px 6px #121e24; }
+.launch { min-width: 212px; justify-content: center; min-height: 59px; margin-top: 6px; font-size: 19px; }
+.launch:not(:disabled) { color: #fff4da; background: linear-gradient(#fff1b7, #ff9d60 35%, #692f23); text-shadow: 0 2px 3px #7a2b1c; }
+.launch:not(:disabled)::before { background: linear-gradient(157deg, #f99059, #c64731 56%, #a7312a 57%, #d45337); }
+.launch:not(:disabled):hover::before { background: linear-gradient(157deg, #ffab66, #d3523a 58%, #c04433 59%, #d8593d); }
+.hangar .launch { min-width: min(330px, 100%); }
+
+.route-modal { width: min(calc(100vw - 24px), 700px); }
+.modal:not(.result-modal) { --accent: #9ce4d8; }
+.modal {
+  background: radial-gradient(ellipse at 45% 0, #426967, transparent 66%), #243f45;
+  box-shadow: inset 0 1px #daf7f085, 0 0 0 4px #87ccb733, 0 20px 58px #0c2328bb;
+}
+.modal::backdrop { background: #12262da8; }
+.route-progress { display: grid; grid-template-columns: 1fr auto; gap: 5px; font-size: 12px; color: var(--dim); }
+.route-progress strong { color: var(--amber-light); }
+.route-progress progress { grid-column: 1 / -1; }
+.route-regions,.route-stages { display: grid; gap: 7px; margin-top: 13px; }
+.route-regions { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.route-region {
+  display: grid; min-height: 66px; align-content: space-between; justify-items: end;
+  padding: 5px; border: 1px solid #b8d7c888; border-radius: 8px; color: #fff5de;
+  background: linear-gradient(0deg, #1a2936ed, transparent 93%), var(--cover) center / cover;
+}
+.route-region svg { width: 15px; height: 15px; }
+.route-region strong { justify-self: center; font-size: 12px; }
+.route-region[aria-pressed=true],.route-stage[aria-pressed=true] { border-color: #ffd29a; box-shadow: inset 0 0 0 1px #ffb369; color: #fff1c8; }
+.route-stages { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.route-stage { display: grid; min-height: 51px; place-content: center; gap: 2px; padding: 5px; border: 1px solid #86b4af99; border-radius: 8px; background: linear-gradient(#4e7778, #2e4f59); }
+.route-medal { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.route-stage svg { width: 14px; height: 14px; align-self: center; }
+.route-stage b { font: 800 17px var(--mono); text-align: left; }
+.route-name { font-size: 10px; }
+.route-brief { display: flex; align-items: end; justify-content: space-between; gap: 7px; margin-top: 15px; }
+.route-brief p { margin-top: 4px; color: var(--dim); font-size: 12px; }
+.route-rewards { margin-top: 6px; color: var(--amber-light); font-size: 13px; }
+.route-rewards svg { width: 14px; height: 14px; }
+.route-brief .launch { margin: 0; min-height: 47px; min-width: 155px; font-size: 15px; }
+
+.panel { background: linear-gradient(145deg,#42696be8,#243c48f5); }
+.panel-title { background: linear-gradient(90deg,#587c7a,#2c4f58); }
+.facility { background: radial-gradient(ellipse at 95% 5%, #588980, transparent 65%), linear-gradient(145deg,#416666,#263f48); }
+.facility:nth-child(3n+2) { background: radial-gradient(ellipse at 95% 5%, #957456, transparent 65%), linear-gradient(145deg,#4c6569,#263f48); }
+.facility:nth-child(3n+3) { background: radial-gradient(ellipse at 95% 5%, #617eb1, transparent 65%), linear-gradient(145deg,#426671,#263f48); }
+.combat-layout::after { background-image: url('/art/hangar.webp'); filter: brightness(.75) saturate(.9); }
+.combat-layout::before { background: radial-gradient(ellipse at center,transparent 28%, #182e32a1 80%); }
+.battle-status,.battle-bottom > div,.damage-panel,.range-preview,.battle-notice { background: #25454ced; border-color: #a6d4c6; }
+.battle-status { border-top-color: #a0e4cf; }
+.battle-top .icon-button,.battle-tools .icon-button { border-color: #a6d4c6; }
+.battlefield { border-color: #9ec3b6; box-shadow: 0 0 0 4px #2d514e, 0 0 0 5px #87b3a7, 0 10px 45px #122829aa; }
+
+@media (max-width: 780px) {
+  .topbar-inner { min-height: 58px; }
+  .backdrop-campaign::before { background-position: 49% center; }
+  .backdrop-campaign::after { background: linear-gradient(180deg,#15292fb7, transparent 23%, transparent 48%, #14272ef0 100%); }
+  .navigation { display: grid; grid-template-columns: repeat(4,minmax(0, 110px)); padding-inline: 6px; gap: 4px; }
+  .nav-item { min-width: 0; min-height: 63px; font-size: 12px; }
+  .nav-item .inventory-art { width: 44px; height: 40px; }
+  .page-campaign { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .hangar { justify-content: center; }
+  .hangar-utilities { left: 0; right: auto; }
+  .hangar-mission { justify-items: center; width: 100%; padding-bottom: 14px; text-align: center; }
+  .hangar-mission h1 { font-size: clamp(32px, 9.5vw, 52px); }
+  .hangar .launch { width: min(100%, 332px); min-height: 54px; }
+  .battlefield { box-shadow: none; }
+  .route-regions { gap: 4px; }
+  .route-region strong { font-size: 9px; }
+  .route-stage { padding: 4px; gap: 2px; }
+  .route-stage span { font-size: 8px; }
+}
+@media (max-width: 460px) {
+  .route-stages { grid-template-columns: repeat(3,minmax(0, 1fr)); }
+  .route-stage span { font-size: 10px; }
+  .route-brief { display: grid; }
+}
+@media (max-height: 520px) and (min-width: 680px) {
+  .topbar-inner { min-height: 52px; }
+  .navigation { display: flex; }
+  .nav-item { min-height: 53px; }
+  .nav-item .inventory-art { width: 39px; height: 34px; }
+  .page-campaign { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .hangar-mission h1 { font-size: clamp(30px, 5.2vw, 53px); }
+  .hangar .launch { min-height: 45px; min-width: 178px; }
+}

@@ -10,6 +10,15 @@ ROOT.mkdir(parents=True, exist_ok=True)
 rng = random.Random(726)
 W, H = 1440, 800
 
+# Upper sky, horizon, light spill, cloud shadow and sun for each region.
+SKIES = [
+    ((48, 79, 126), (226, 132, 89), (255, 169, 93), (53, 58, 105), (255, 234, 169)),
+    ((82, 68, 111), (204, 108, 68), (255, 148, 89), (89, 61, 106), (255, 222, 154)),
+    ((38, 101, 125), (109, 193, 175), (137, 222, 189), (42, 92, 116), (240, 254, 191)),
+    ((61, 95, 154), (130, 170, 197), (156, 208, 235), (67, 88, 145), (236, 248, 255)),
+    ((78, 68, 137), (151, 112, 173), (190, 152, 210), (72, 60, 123), (241, 228, 255)),
+]
+
 def blend(a, b, t):
     return tuple(int(x + (y - x) * t) for x, y in zip(a, b))
 
@@ -23,23 +32,25 @@ def cloud_mask(width, height):
     return mask
 
 def hero(index=0):
+    upper, horizon, spill, shadow, sun_color = SKIES[index]
     im = Image.new('RGB', (W, H))
     sky = ImageDraw.Draw(im)
     for y in range(H):
         t = min(1, y / 565)
-        sky.line((0, y, W, y), fill=blend((25, 32, 36), (154, 85, 50), t))
+        sky.line((0, y, W, y), fill=blend(upper, horizon, t))
     mask = cloud_mask(W, H)
     glow = Image.new('L', (W, H))
     glow_draw = ImageDraw.Draw(glow)
     for radius in range(490, 18, -3):
         glow_draw.ellipse((970-radius,330-radius*.76,970+radius,330+radius*.76),fill=int((1-radius/490)**1.4*210))
-    im.paste((237, 131, 70), (0,0,W,H), glow)
-    im.paste((30, 29, 31), (0,0,W,H), mask.point(lambda v: max(0,int((v-87)*1.33))))
+    im.paste(spill, (0,0,W,H), glow)
+    im.paste(shadow, (0,0,W,H), mask.point(lambda v: max(0,int((v-87)*1.12))))
     sun = Image.new('L', (W,H))
     ImageDraw.Draw(sun).ellipse((861,174,1083,396), fill=220)
-    im.paste((255, 201, 121), (0,0,W,H), ImageChops.multiply(sun, mask.point(lambda v: max(65,min(255,350-v)))))
+    im.paste(sun_color, (0,0,W,H), ImageChops.multiply(sun, mask.point(lambda v: max(100,min(255,375-v)))))
     d = ImageDraw.Draw(im)
-    for base, low, high, color in [(465, 10, 180,(97,72,65)),(491, 30, 185,(68,58,56)),(524, 17, 222,(43,43,43))]:
+    distant = blend(horizon, (41, 59, 92), .52)
+    for base, low, high, color in [(465, 10, 180,distant),(491, 30, 185,blend(distant, shadow, .45)),(524, 17, 222,blend(shadow, (31, 43, 61), .54))]:
         x=-35
         while x<W:
             width=rng.randrange(32,105)

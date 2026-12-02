@@ -20,10 +20,10 @@
 [hidden] { display: none !important; }
 body { margin: 0; min-width: 300px; }
 body:has(dialog[open]) { overflow: hidden; }
-button, select { font: inherit; }
+button { font: inherit; }
 button { color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
 button:disabled { cursor: default; }
-button:focus-visible, select:focus-visible { outline: 2px solid var(--amber-light); outline-offset: 3px; }
+button:focus-visible { outline: 2px solid var(--amber-light); outline-offset: 3px; }
 button:focus-visible { z-index: 1; }
 :where(.primary, .secondary, .nav-item, .tabs button, .icon-button, .sector, .stage-node, .choice, .loot-card, .equip-slot, button.skill-slot) {
   transition: translate .12s ease-out, border-color .14s, color .14s, box-shadow .14s;
@@ -145,7 +145,6 @@ progress::-moz-progress-bar { background: var(--progress-color, var(--amber)); }
 .sector.selected .sector-icon { border-color: #b38656; color: #ffdb9d; }
 .sector-text { display: grid; gap: 5px; }
 .sector-text strong { white-space: nowrap; font-size: 14px; }
-.sector-text small { color: var(--muted); font: 700 9px/1.1 var(--mono); letter-spacing: .06em; white-space: nowrap; }
 .sector-tail { color: #a0aa9a; }
 .sector.selected .sector-tail { color: var(--amber); }
 .sector-tail svg { width: 15px; height: 15px; }
@@ -159,21 +158,14 @@ progress::-moz-progress-bar { background: var(--progress-color, var(--amber)); }
 
 .operation { min-width: 0; border-top: 2px solid #a86b3e; }
 .operation-art { position: relative; isolation: isolate; overflow: hidden; display: flex; min-height: clamp(324px, 55vh, 563px); flex-direction: column; justify-content: space-between; padding: clamp(18px, 2.5vw, 38px); border-inline: 1px solid #605345; background: #262a27; }
-.operation-image { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 57%; }
 .operation-art::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg,#101718,#111b1db9 16%,#151c1c00 58%), linear-gradient(90deg,#0c151875,#151c1c00 62%), linear-gradient(180deg,#10171876,#10171800 26%); }
 .operation-top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
 .sector-tag, .danger { display: inline-flex; align-items: center; gap: 7px; padding: 7px 9px; background: #101c1ce8; border: 1px solid #b994679c; color: #ffe1ad; font: 750 11px/1.15 var(--mono); letter-spacing: .075em; }
-.sector-tag i { width: 6px; height: 6px; background: var(--amber); transform: rotate(45deg); }
-.sector-tag b { height: 10px; width: 1px; background: #9e7b53; }
 .danger svg { width: 13px; height: 13px; }
 .mission-id { display: flex; align-items: center; gap: 10px; color: var(--amber-light); font: 750 14px/1.1 var(--mono); letter-spacing: .18em; }
 .mission-id::before { content: ""; width: 26px; height: 2px; background: var(--amber); }
 .operation-title h2 { font-size: clamp(44px, 5.35vw, 86px); font-weight: 900; line-height: 1.07; letter-spacing: .07em; margin: 11px 0 12px; text-shadow: 0 4px 26px #050b0c; }
 .operation-title p { font-size: 14px; line-height: 1.55; max-width: 560px; color: #e3dcca; }
-.reticle { position: absolute; right: 28px; bottom: 28px; width: 32px; height: 32px; opacity: .47; border: 1px solid #cbb988; border-radius: 50%; }
-.reticle::before, .reticle::after { content: ""; position: absolute; background: #cbb988; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-.reticle::before { width: 44px; height: 1px; }
-.reticle::after { width: 1px; height: 44px; }
 .operation-info { padding: 14px clamp(13px, 1.8vw, 26px) 17px; background: linear-gradient(#253333, #141e20); border: 1px solid #4e5850; }
 .mission-select-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .mission-select-heading h3 { font-size: 14px; letter-spacing: .13em; }
@@ -342,7 +334,6 @@ progress::-moz-progress-bar { background: var(--progress-color, var(--amber)); }
 .item-head { display: flex; align-items: center; gap: 15px; background: #131f20; border-left: 3px solid var(--rarity); padding: 10px; }
 .item-head .item-art { width: 94px; height: 94px; }
 .socket-row .item-art { width: 42px; height: 42px; }
-.socket-row select { flex: 1; min-width: 0; min-height: 39px; padding-inline: 5px; border: 1px solid #536059; color: var(--text); background: #202d2d; }
 .socket-row small { color: var(--dim); }
 .toast, .modal-toast { padding: 10px 13px; color: #ffdbad; background: #3c2d21; border: 1px solid #a7794f; font-size: 13px; }
 .toast { position: fixed; z-index: 5; bottom: 18px; right: 20px; }
@@ -594,18 +585,15 @@ button.weapon-slot .skill-portrait { height: 38px; }
   .sector-icon svg { width: 13px; height: 13px; }
   .sector-text { grid-column: 1 / -1; grid-row: 2; }
   .sector-text strong { white-space: normal; font-size: 10px; line-height: 1.2; }
-  .sector-text small { display: none; }
   .sector-tail { grid-column: 2; grid-row: 1; align-self: start; color: #f1e0bb; line-height: 12px; }
   .sector-tail svg { width: 9px; height: 9px; }
   .operation-art { min-height: clamp(218px, 55vw, 340px); padding: 11px 12px 14px; }
-  .operation-image { object-position: 61% 58%; }
   .operation-title h2 { font-size: clamp(31px, 8.7vw, 58px); margin: 5px 0 6px; }
   .operation-title p { max-width: 94%; font-size: 11px; }
   .mission-id { font-size: 11px; }
   .mission-id::before { width: 16px; }
   .sector-tag, .danger { padding: 4px 5px; gap: 4px; font-size: 9px; }
   .danger svg { width: 11px; height: 11px; }
-  .reticle { display: none; }
   .operation-info { padding: 10px; }
   .mission-select-heading { margin-bottom: 6px; }
   .mission-select-heading h3 { font-size: 12px; }
@@ -709,7 +697,7 @@ button.weapon-slot .skill-portrait { height: 38px; }
 .lab-section-head .secondary { min-height: 34px; padding: 5px 9px; }
 .lab-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
 .lab-field { display: grid; gap: 4px; color: var(--dim); font-size: 12px; min-width: 0; }
-.lab-field :is(select, input) {
+.lab-field input {
   width: 100%;
   min-width: 0;
   min-height: 38px;
@@ -721,7 +709,7 @@ button.weapon-slot .skill-portrait { height: 38px; }
   font-size: 15px;
 }
 .lab-field input { font-family: var(--mono); }
-.lab-field input:focus-visible, .lab-check input:focus-visible { outline: 2px solid var(--amber-light); outline-offset: 2px; }
+.lab-field input:focus-visible { outline: 2px solid var(--amber-light); outline-offset: 2px; }
 .lab-field input:invalid { border-color: #fa946d; }
 .lab-input { position: relative; }
 .lab-input:has(> span) input { padding-right: 45px; }
@@ -731,7 +719,6 @@ button.weapon-slot .skill-portrait { height: 38px; }
 #lab-skill-card p { margin-top: 3px; color: var(--text); font-size: 12px; line-height: 1.45; }
 .lab-element { font-size: 11px; font-weight: 750; }
 .lab-check { display: flex; align-items: center; gap: 6px; margin-top: 6px; min-height: 33px; color: var(--dim); font-size: 13px; cursor: pointer; }
-.lab-check input { width: 17px; height: 17px; margin: 0; accent-color: var(--amber); }
 .lab-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 9px 0 0; }
 .lab-stats > div { display: grid; gap: 3px; padding: 6px 8px; background: #10191a; border-top: 1px solid var(--line); }
 .lab-stats dt { color: var(--dim); font-size: 11px; }
@@ -746,8 +733,8 @@ button.weapon-slot .skill-portrait { height: 38px; }
   .lab-top { margin-bottom: 8px; }
   .lab-preview { position: sticky; top: 0; z-index: 2; margin-bottom: 10px; }
   .lab-screen { width: min(100%, calc(43dvh * 9 / 16)); }
-  .lab-controls :is(button, input, select) { scroll-margin-top: calc(43dvh + 78px); }
-  .lab-field :is(select, input) { font-size: 16px; }
+  .lab-controls :is(button, input) { scroll-margin-top: calc(43dvh + 78px); }
+  .lab-field input { font-size: 16px; }
 }
 @media (max-width: 375px) {
   .nav-item { flex-direction: column; gap: 2px; }

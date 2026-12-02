@@ -3,7 +3,7 @@ import {
   Map, Backpack, Cpu, BookOpen, MoveUpRight, Play, Clock3, CircleHelp, Target, Flag, Signal, CircleCheck, Zap, Skull,
   ArrowLeft, Pause, HeartPulse, Plus, Swords, Box, Trophy, HardHat, Shirt, StretchHorizontal, ShieldHalf,
   Hand, Footprints, Users, Bot, Flame, Snowflake, FlameKindling, Truck, Tornado, CloudSnow, ScanLine, Radar, Plane,
-  Bomb, Wind, BatteryCharging, Wrench, X, TriangleAlert, Package, Star, ChevronDown, Coins, Cable, CircleDot, Radio,
+  Bomb, Wind, BatteryCharging, Wrench, X, TriangleAlert, Package, Star, Coins, Cable, CircleDot, Radio,
   ChartNoAxesColumnIncreasing,
 } from 'lucide';
 import { campaign, enemies, enemyById, progression, stages, elements, skillById, skillCooldown, WEAPON_SLOTS } from './config.js';
@@ -19,7 +19,7 @@ const iconByName = {
   users: Users, bot: Bot, flame: Flame, snowflake: Snowflake, 'flame-kindling': FlameKindling, truck: Truck,
   tornado: Tornado, 'cloud-snow': CloudSnow, 'scan-line': ScanLine, radar: Radar, plane: Plane, bomb: Bomb,
   wind: Wind, 'battery-charging': BatteryCharging, wrench: Wrench, x: X, warning: TriangleAlert, package: Package,
-  star: Star, down: ChevronDown, coins: Coins, cable: Cable, dot: CircleDot, radio: Radio, chart: ChartNoAxesColumnIncreasing,
+  star: Star, coins: Coins, cable: Cable, dot: CircleDot, radio: Radio, chart: ChartNoAxesColumnIncreasing,
 };
 export const icon = (name) => iconByName[name] ?? Crosshair;
 const n = (value) => value.toLocaleString('zh-CN');
@@ -27,9 +27,9 @@ const stageCode = (value) => String(value).padStart(2, '0');
 const artRoot = new URL('art/', new URL(import.meta.env.BASE_URL, document.baseURI));
 const asset = (name) => new URL(name, artRoot).href;
 const briefing = (code) => asset(code === '01' ? 'checkpoint.webp' : `briefing-${Number(code)}.webp`);
-export const commandBackdrop = (page, stage) => briefing({ equipment: '02', research: '04', archive: '05' }[page] ?? stage.region.code);
+export const commandBackdrop = (page) => page === 'campaign' ? asset('hangar.webp') : briefing({ equipment: '02', research: '04', archive: '05' }[page]);
 const inventorySource = (name) => asset(`inventory/${name}.webp`);
-const inventoryArt = (name) => `<img class="inventory-art" src="${inventorySource(name)}" alt="" width="128" height="128" draggable="false">`;
+export const inventoryArt = (name) => `<img class="inventory-art" src="${inventorySource(name)}" alt="" width="128" height="128" draggable="false">`;
 export const skillArt = (id) => `<img class="skill-portrait" src="${asset(`skills/${id}.webp`)}" alt="" width="96" height="62" draggable="false">`;
 const itemArt = (item) => inventoryArt(item.gem ? `gem-${item.quality}` : `gear-${item.slot}`);
 const rarityStyle = (item) => `--rarity:${progression.quality[item.quality][1]}`;
@@ -37,11 +37,10 @@ const itemLabel = (item) => itemName(item) + (item.level ? ` +${item.level}` : '
 const brand = `<span class="brand-mark"><img src="${asset('emblem.png')}" alt="" width="48" height="48"></span>
   <span class="brand-type"><strong>灰烬防线</strong><small>ASHEN FRONT</small></span>`;
 const nav = [
-  ['campaign', 'crosshair', '战役'],
-  ['equipment', 'backpack', '装备'],
-  ['research', 'cpu', '基地'],
-  ['archive', 'book', '档案'],
-  ['skill-lab', 'target', '技能调试'],
+  ['campaign', 'facility-firepower', '战役'],
+  ['equipment', 'facility-arsenal', '装备'],
+  ['research', 'facility-mech', '基地'],
+  ['archive', 'facility-core', '档案'],
 ];
 
 export function header(page, p) {
@@ -50,7 +49,7 @@ export function header(page, p) {
       ${brand}
     </button>
     <nav class="navigation" aria-label="基地导航">${nav.map(([id, image, label]) => `
-      <button data-action="${id}" class="nav-item ${id === page ? 'active' : ''}" ${id === page ? 'aria-current="page"' : ''}>${icon(image)}<span>${label}</span></button>`).join('')}</nav>
+      <button data-action="${id}" class="nav-item ${id === page ? 'active' : ''}" ${id === page ? 'aria-current="page"' : ''}>${inventoryArt(image)}<span>${label}</span></button>`).join('')}</nav>
     <div class="top-right">
       <div class="resources"><span title="合金" aria-label="合金">${icon('coins')}<strong>${n(p.scrap)}</strong></span><span title="情报" aria-label="情报">${icon('gem')}<strong>${n(p.intel)}</strong></span></div>
       <button class="icon-button settings" data-action="settings" aria-label="游戏设置" title="游戏设置">${icon('settings')}</button>
@@ -62,56 +61,48 @@ function heading(kicker, title, side = '') {
   return `<div class="page-heading"><div><div class="eyebrow"><i></i>${kicker}</div><h1>${title}</h1></div>${side}</div>`;
 }
 
+function deployButton(locked) {
+  return `<button class="primary launch" data-action="launch" ${locked ? 'disabled' : ''}>${icon(locked ? 'lock' : 'play')}<span>${locked ? '尚未解锁' : '开始战斗'}</span></button>`;
+}
+
 export function campaignView(p, stage) {
-  const region = stage.region;
-  const cleared = Object.keys(p.cleared).length;
   const locked = stage.id > p.unlocked;
-  const enemy = stage.waves.at(-1).boss;
-  const boss = enemies.find(({ id }) => id === enemy);
+  return `<section class="hangar" aria-label="主线战役">
+    <div class="hangar-utilities">
+      <button class="hangar-utility" data-action="route">${icon('map')}<span>战役地图</span></button>
+      <button class="hangar-utility" data-action="guide">${icon('book')}<span>新兵手册</span></button>
+    </div>
+    <div class="hangar-mission">
+      <div class="mission-id">第 ${stageCode(stage.id)} 关 · ${stage.region.name}</div>
+      <h1>${stage.name}</h1>
+      ${deployButton(locked)}
+    </div>
+  </section>`;
+}
+
+export function routeView(p, stage) {
+  const { region } = stage;
+  const cleared = Object.keys(p.cleared).length;
+  const boss = enemyById[stage.waves.at(-1).boss];
   const bossWaves = stage.waves.flatMap((wave, index) => wave.boss ? [index + 1] : []);
-  const regionProgress = `<div class="campaign-progress"><div><span>战役进度</span><strong>${stageCode(cleared)} <small>/ ${stages.length}</small></strong></div><progress aria-label="战役进度" value="${cleared}" max="${stages.length}"></progress></div>`;
-  return `<div class="command-grid">
-      <aside class="sector-rail">
-        ${heading('作战指挥部', '主线战役')}
-        ${regionProgress}
-        <div class="sector-head"><h2>${icon('map')} 作战区域</h2></div>
-        <div class="sectors">${campaign.map((entry) => {
-          const sectorLocked = entry.stages[0].id > p.unlocked;
-          return `<button class="sector ${entry.code === region.code ? 'selected' : ''}" data-action="region" data-id="${entry.code}" aria-label="${entry.name} ${entry.english}" aria-pressed="${entry.code === region.code}">
-            <span class="sector-icon" style="--cover: url('${briefing(entry.code)}')" aria-hidden="true">${icon(entry.icon)}</span>
-            <span class="sector-text"><strong>${entry.name}</strong><small>${entry.english}</small></span>
-            <span class="sector-tail" aria-hidden="true">${sectorLocked ? icon('lock') : icon('chevron')}</span></button>`;
-        }).join('')}</div>
-        <button class="field-guide" data-action="guide">
-          <span class="guide-icon">${icon('book')}</span><span><strong>新兵手册</strong><small>战斗规则与操作指引</small></span>${icon('external')}
-        </button>
-      </aside>
-      <section class="operation">
-        <div class="operation-art sector-${region.code}">
-          <img class="operation-image" src="${briefing(region.code)}" alt="" width="1440" height="800" fetchpriority="high">
-          <div class="operation-top"><span class="sector-tag"><i></i> 区域 ${region.code} <b></b> ${region.english}</span>
-            <span class="danger"><span>${icon('warning')}</span> 威胁 ${['低','中','显著','高','极高'][stage.danger - 1]}</span></div>
-          <div class="operation-title"><div class="mission-id">第 ${stageCode(stage.id)} 关</div><h2>${stage.name}</h2><p>${region.description}</p></div>
-          <div class="reticle" aria-hidden="true"></div>
-        </div>
-        <div class="operation-info">
-          <div class="mission-select"><div class="mission-select-heading"><h3>关卡路线</h3><span>区域 ${region.code}</span></div>
-          <div class="stage-strip">${region.stages.map((entry) => {
-            const unavailable = entry.id > p.unlocked;
-            const done = p.cleared[entry.id];
-            return `<button class="stage-node ${entry.id === stage.id ? 'current' : ''} ${unavailable ? 'locked' : ''}" data-action="stage" data-id="${entry.id}" aria-label="第 ${entry.id} 关 ${entry.name}${unavailable ? '（未解锁）' : ''}" aria-pressed="${entry.id === stage.id}">
-              <div>${icon(unavailable ? 'lock' : done ? 'check' : 'target')}<b>${stageCode(entry.id)}</b></div><span>${entry.name}</span>
-            </button>`;
-          }).join('')}</div></div>
-          <div class="mission-footer">
-            <div class="mission-facts"><div><span>${icon('flag')} 防守波次</span><strong>${stage.waves.length} 波</strong></div>
-            <div><span>${icon('skull')} 最终首领</span><strong>${boss.name}</strong><small class="boss-schedule">${bossWaves.join(' / ')} 波</small></div>
-            <div><span>${icon('package')} 通关奖励</span><strong class="rewards"><i>${icon('coins')}${stage.scrap}</i><i>${icon('gem')}${stage.intel}</i><i title="装备与宝石">${icon('box')}</i></strong></div></div>
-            <button class="primary launch" data-action="launch" ${locked ? 'disabled' : ''}>${icon(locked ? 'lock' : 'play')}<span>${locked ? '尚未解锁' : '开始战斗'}</span>${!locked ? icon('chevron') : ''}</button>
-          </div>
-        </div>
-      </section>
-    </div>`;
+  return modal('战役地图', `<div class="route-progress"><span>战役进度</span><strong>${cleared} / ${stages.length}</strong>
+      <progress aria-label="战役进度" value="${cleared}" max="${stages.length}"></progress></div>
+    <div class="route-regions" role="group" aria-label="区域">${campaign.map((entry) => {
+      const locked = entry.stages[0].id > p.unlocked;
+      return `<button class="route-region" data-action="region" data-id="${entry.code}"
+        aria-label="${entry.name} ${entry.english}" aria-pressed="${entry.code === region.code}" style="--cover:url('${briefing(entry.code)}')">
+        ${icon(locked ? 'lock' : entry.icon)}<strong>${entry.name}</strong></button>`;
+    }).join('')}</div>
+    <div class="route-stages" role="group" aria-label="关卡" style="--route-art:url('${briefing(region.code)}')">${region.stages.map((entry) => {
+      const unavailable = entry.id > p.unlocked;
+      return `<button class="route-stage" data-action="stage" data-id="${entry.id}" aria-pressed="${entry.id === stage.id}"
+        aria-label="第 ${entry.id} 关 ${entry.name}${unavailable ? '（未解锁）' : ''}">
+        <span class="route-medal">${icon(unavailable ? 'lock' : p.cleared[entry.id] ? 'check' : 'target')}<b>${stageCode(entry.id)}</b></span><span class="route-name">${entry.name}</span></button>`;
+    }).join('')}</div>
+    <div class="route-brief"><div><h3>${stage.name}</h3><p>${region.description}</p>
+      <p>${stage.waves.length} 波 · ${boss.name} · <span class="boss-schedule">${bossWaves.join(' / ')} 波</span></p>
+      <div class="route-rewards">${icon('coins')} ${stage.scrap} ${icon('gem')} ${stage.intel}</div></div>
+      ${deployButton(stage.id > p.unlocked)}</div>`, { className: 'route-modal' });
 }
 
 function affixList(item) {
@@ -200,11 +191,13 @@ function socketControl(p, item) {
   const installed = new Set(p.gear.map(({ socket }) => socket));
   const available = p.gems.filter((gem) => (!gem.slot || gem.slot === item.slot) && !installed.has(gem.id));
   if (!available.length) return `<span>${icon('gem')} 晶体插槽</span><small>暂无兼容晶体</small>`;
-  return `<span class="item-art" id="gem-preview">${itemArt(available[0])}</span>
-    <select aria-label="选择晶体" id="gem-choice">${available.map((gem) => {
-      const stats = gem.affixes.map((affix) => progression.affixes.find(([key]) => key === affix.stat)[1]).join('、');
-      return `<option value="${gem.id}" data-image="${inventorySource(`gem-${gem.quality}`)}">${itemName(gem)} · ${stats}</option>`;
-    }).join('')}</select><button class="secondary" data-action="socket" data-id="${item.id}">镶嵌</button>`;
+  return `<div class="socket-heading"><strong>${icon('gem')} 晶体插槽</strong>
+    <button class="secondary" data-action="socket" data-id="${item.id}">镶嵌</button></div>
+    <div class="gem-options" role="group" aria-label="选择晶体">${available.map((gem, index) => `
+      <button class="gem-option" data-action="gem-pick" data-id="${gem.id}" style="${rarityStyle(gem)}" aria-pressed="${index === 0}">
+        <span class="item-art">${itemArt(gem)}</span><span><strong>${itemName(gem)}</strong><small>${affixList(gem)}</small></span>
+        ${icon('check')}
+      </button>`).join('')}</div>`;
 }
 
 export function itemView(p, item) {
@@ -231,7 +224,7 @@ export function battlefield(stage, p) {
     <div class="combat-detail">${icon('skull')}<span>击败敌人<strong id="side-kills">0</strong></span></div>
     <p class="pause-hint"><kbd>Esc</kbd> 暂停</p>
     </aside>
-    <section class="battlefield" aria-label="战斗">
+    <section class="battlefield" aria-label="战斗" style="--terrain:url('${asset(`sector-${Number(stage.region.code)}.webp`)}')">
       <div id="arena"></div><div class="arena-edge"></div>
       <div class="battle-top">
         <button class="icon-button" data-action="pause" aria-label="暂停" title="暂停 (Esc)">${icon('pause')}</button>

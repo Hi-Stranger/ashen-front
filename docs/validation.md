@@ -44,3 +44,15 @@
 - 对照改版前的桌面和手机帧复查出战入口、关卡标签、战场可见面积和 HUD。桌面首关验证使用同一运行种子和 2× 倍速。复查中修正了生产构建里的区域背景图路径、手机出战按钮宽度和晶体库存位置。[桌面基线](playtest/ui-before/campaign-desktop.jpg) · [改版后桌面](playtest/ui-after/campaign-desktop.jpg) · [改版后手机](playtest/ui-after/campaign-mobile.jpg)
 - 检查桌面与手机的武备插画、品质辨识、选项和结算可读性。战役构图、界面风格、图标辨识、HUD 和布局适配均达本轮标准（4/5）。角色、地图与战斗动作沿用原有资产和规则，画布仍是 720 × 1280。[战斗](playtest/ui-after/battle-desktop.jpg) · [技能三选一](playtest/ui-after/upgrade-desktop.jpg) · [胜利结算](playtest/ui-after/victory-desktop.jpg) · [基地](playtest/ui-after/facilities-desktop.jpg) · [图鉴](playtest/ui-after/archive-desktop.jpg)
 - 生产试玩覆盖真实战斗掉落、装备、镶嵌、档案、存档恢复以及手机触控失败与重试。六部位、五档晶体同时展示使用测试存档，并按 820 × 1180、390 × 844、320 × 660 检查菜单宽度、切换预览、镶嵌、拆卸与焦点恢复。手机真机与其他浏览器尚无本轮数据。[六部位与五档晶体](playtest/ui-after/inventory-all-tiers.jpg) · [手机镶嵌](playtest/ui-after/item-mobile.jpg) · [运行日志](playtest/ui-after/run.json)
+
+## 独立版与战车大厅
+
+大厅以全屏战车为主视觉，底部导航使用道具插画，选区、关卡和首领资料收进战役地图。大厅素材 `public/art/hangar.webp` 由内置 ImageGen 基于原创概念图生成，使用明亮海岸高架、陶土红战车、青蓝天空与暖色石材的场景设定。大厅和战斗使用独立视角，战场保留俯视镜头与侧边技能栏。
+
+在 Windows x64 上启动实际打包的 `AshenFront.exe`，按 F11 往返切换，点击战役地图切换锁定和已开放区域，升级基地，进入首关，暂停后退出，进入技能调试并换技能。通过游戏设置退出，再启动确认升级存档仍在。1600 × 1000 下记录首次启动约 2.85 秒，点击出战至 WebGL 可用约 0.51 秒。这是本机一次样本。[大厅](playtest/standalone/hangar.jpg) · [战役地图](playtest/standalone/campaign-map.jpg) · [战斗](playtest/standalone/battle.jpg) · [独立版日志](playtest/standalone/run.json)
+
+## 手机网页竖屏版本
+
+竖屏大厅使用针对手机重新构图的战车画面。主视觉缩在中部，顶部留给标识与资源，底部留给出战和导航。新素材 `public/art/hangar-portrait.webp` 由内置 ImageGen 基于横版战车原画生成，按同一辆陶土红战车和海岸高架重新构图。战役地图使用全屏路线，装备详情使用底部面板；战斗工具在左上，生命和技能靠近底边。战斗画布保持 720 × 1280 的比例与坐标。
+
+生产构建用 Chrome 触控模拟覆盖 320 × 660、390 × 844、430 × 932、768 × 1024 竖屏和 844 × 390 横屏。测了出战按钮与导航避让、已锁定区域、触控镶嵌、战斗暂停恢复、技能详情和强化三选一。局域网地址另测了真实 WebGL 首关进场。测试环境为 Chrome 触控模拟。[大厅](playtest/mobile-portrait/lobby-390.jpg) · [战役地图](playtest/mobile-portrait/map-390.jpg) · [战斗](playtest/mobile-portrait/battle-390.jpg) · [测试记录](playtest/mobile-portrait/run.json)

@@ -1,0 +1,128 @@
+{
+  "url": "http://127.0.0.1:4187/",
+  "browser": "158.0.8127.38",
+  "actions": [
+    {
+      "label": "sectors",
+      "region": "01",
+      "terrain": 200,
+      "seed": "3668247321"
+    },
+    {
+      "label": "sectors",
+      "region": "02",
+      "terrain": 200,
+      "seed": "724664477"
+    },
+    {
+      "label": "sectors",
+      "region": "03",
+      "terrain": 200,
+      "seed": "2884232485"
+    },
+    {
+      "label": "sectors",
+      "region": "04",
+      "terrain": 200,
+      "seed": "3915729620"
+    },
+    {
+      "label": "sectors",
+      "region": "05",
+      "terrain": 200,
+      "seed": "1057314639"
+    },
+    {
+      "label": "inventory",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "verified": "四个菜单、五档晶体、预览切换、镶嵌与拆卸、焦点恢复"
+    },
+    {
+      "label": "inventory",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "verified": "四个菜单、五档晶体、预览切换、镶嵌与拆卸、焦点恢复"
+    },
+    {
+      "label": "inventory",
+      "viewport": {
+        "width": 320,
+        "height": 660
+      },
+      "verified": "四个菜单、五档晶体、预览切换、镶嵌与拆卸、焦点恢复"
+    }
+  ],
+  "frames": [
+    {
+      "file": "sector-1.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-2.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-3.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-4.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-5.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "inventory-all-tiers.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fullPage": true
+    },
+    {
+      "file": "inventory-loaded-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": true
+    },
+    {
+      "file": "item-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  ],
+  "errors": [],
+  "resources": [],
+  "pass": true
+}

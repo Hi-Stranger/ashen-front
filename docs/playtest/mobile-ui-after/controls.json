@@ -1,0 +1,103 @@
+{
+  "url": "http://127.0.0.1:4187/",
+  "actions": [
+    {
+      "width": 1440,
+      "height": 900,
+      "verified": "切换区域与菜单、无原生下拉框、游戏音效与倍速、技能和怪物图鉴、参数步进、Esc、目标数量、自动施放和返回"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "verified": "切换区域与菜单、无原生下拉框、游戏音效与倍速、技能和怪物图鉴、参数步进、Esc、目标数量、自动施放和返回"
+    },
+    {
+      "width": 320,
+      "height": 660,
+      "verified": "切换区域与菜单、无原生下拉框、游戏音效与倍速、技能和怪物图鉴、参数步进、Esc、目标数量、自动施放和返回"
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "verified": "切换区域与菜单、无原生下拉框、游戏音效与倍速、技能和怪物图鉴、参数步进、Esc、目标数量、自动施放和返回"
+    }
+  ],
+  "frames": [
+    {
+      "name": "region-02",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "region-03",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "region-04",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "region-05",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "region-01",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "skills-1440",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "lab-1440",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "lobby-phone",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "menu-基地",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "menu-档案",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "menu-装备",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "menu-战役",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "skills-390",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "lab-390",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "lobby-landscape",
+      "width": 844,
+      "height": 390
+    }
+  ],
+  "errors": []
+}

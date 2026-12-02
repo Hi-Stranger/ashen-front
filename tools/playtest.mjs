@@ -44,8 +44,7 @@ async function checkCombatControls(page, mobile = false) {
   assert.match(await rifle.locator('.skill-portrait').getAttribute('src'), /skills\/rifle\.webp$/);
   const [speedBox, damageBox, enemiesBox, rifleBox] = await Promise.all([speed, damage, enemies, rifle].map((node) => node.boundingBox()));
   assert.ok(speedBox.x < battlefield.x + battlefield.width / 4);
-  if (mobile) assert.ok(speedBox.x < damageBox.x && damageBox.x < enemiesBox.x);
-  else assert.ok(speedBox.y < damageBox.y && damageBox.y < enemiesBox.y);
+  assert.ok(speedBox.y < damageBox.y && damageBox.y < enemiesBox.y);
   assert.ok(rifleBox.x > battlefield.x + battlefield.width * .75);
   assert.equal(await page.locator('#run-skills .empty-slot').count(), 5);
   await action(speed);
@@ -235,7 +234,7 @@ try {
   await shot(desktop, 'achievements-desktop');
   await desktop.reload();
   assert.ok((await readSave(desktop)).claimed.includes('first'));
-  assert.equal(await desktop.locator('.hangar-mission h1').textContent(), '废弃收费口');
+  assert.equal(await desktop.locator('.tabletop-title h1').textContent(), '废弃收费口');
   log.actions.push({ label: 'desktop', verified: '胜利、入库、装备、镶嵌、成就领取、刷新恢复进度' });
   await desktop.close();
 

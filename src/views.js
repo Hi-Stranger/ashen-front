@@ -47,6 +47,7 @@ export function header(page, p) {
   return `<header class="topbar"><div class="topbar-inner">
     <button class="brand" data-action="campaign" aria-label="灰烬防线首页">
       ${brand}
+      ${page === 'campaign' ? `<span class="command-rank" aria-label="指挥等级 ${rank(p)}">Lv.${rank(p)}</span>` : ''}
     </button>
     <nav class="navigation" aria-label="基地导航">${nav.map(([id, image, label]) => `
       <button data-action="${id}" class="nav-item ${id === page ? 'active' : ''}" ${id === page ? 'aria-current="page"' : ''}>${inventoryArt(image)}<span>${label}</span></button>`).join('')}</nav>
@@ -67,17 +68,37 @@ function deployButton(locked) {
 
 export function campaignView(p, stage) {
   const locked = stage.id > p.unlocked;
-  return `<section class="hangar" aria-label="主线战役">
-    <div class="hangar-utilities">
-      <button class="hangar-utility" data-action="route">${icon('map')}<span>战役地图</span></button>
-      <button class="hangar-utility" data-action="guide">${icon('book')}<span>新兵手册</span></button>
+  const stars = p.cleared[stage.id] ?? 0;
+  return `<section class="hangar tabletop" aria-label="主线战役">
+    <div class="tabletop-heading">
+      <button class="tabletop-tool" data-action="route">${icon('map')}<span>战役地图</span></button>
+      <div class="tabletop-title"><div class="mission-id">第 ${stageCode(stage.id)} 关 · ${stage.region.name}</div><h1>${stage.name}</h1></div>
+      <button class="tabletop-tool" data-action="guide">${icon('book')}<span>新兵手册</span></button>
     </div>
-    <div class="hangar-mission">
-      <div class="mission-id">第 ${stageCode(stage.id)} 关 · ${stage.region.name}</div>
-      <h1>${stage.name}</h1>
+    <div class="tabletop-board" style="--board-art:url('${briefing(stage.region.code)}')">
+      <div class="tabletop-grid" aria-hidden="true"></div>
+      <img class="tabletop-model" src="${asset(`tabletop-${Number(stage.region.code)}.webp`)}" alt="${stage.region.name}沙盘模型" width="460" height="460" draggable="false">
+      <button class="tabletop-arrow previous" data-action="cycle-stage" data-id="-1" aria-label="上一关" ${stage.id === 1 ? 'disabled' : ''}>${icon('chevron')}</button>
+      <button class="tabletop-arrow next" data-action="cycle-stage" data-id="1" aria-label="下一关" ${stage.id === stages.length ? 'disabled' : ''}>${icon('chevron')}</button>
+    </div>
+    <ol class="tabletop-milestones" aria-label="本关达成记录">${['成功通关', '至少 50% 生命', '至少 85% 生命'].map((label, index) => {
+      const achieved = stars > index;
+      return `<li class="${achieved ? 'achieved' : ''}"><img src="${asset('tabletop-supply.webp')}" alt="" width="112" height="112" draggable="false">
+        <span>${label}</span><small>${achieved ? '已达成' : '未达成'}</small></li>`;
+    }).join('')}</ol>
+    <div class="tabletop-deploy">
       ${deployButton(locked)}
     </div>
   </section>`;
+}
+
+export function deploymentView(stage) {
+  return `<div class="deployment-screen" role="status">
+    <img src="${asset('deployment.webp')}" alt="" width="760" height="1350">
+    <div class="deployment-brand">${brand}</div>
+    <div class="deployment-status"><strong>正在部署防线</strong><span>${stage.name}</span>
+      <progress aria-label="战场资源加载中"></progress></div>
+  </div>`;
 }
 
 export function routeView(p, stage) {
@@ -224,7 +245,7 @@ export function battlefield(stage, p) {
     <div class="combat-detail">${icon('skull')}<span>击败敌人<strong id="side-kills">0</strong></span></div>
     <p class="pause-hint"><kbd>Esc</kbd> 暂停</p>
     </aside>
-    <section class="battlefield" aria-label="战斗" style="--terrain:url('${asset(`sector-${Number(stage.region.code)}.webp`)}')">
+    <section class="battlefield" aria-label="战斗">
       <div id="arena"></div><div class="arena-edge"></div>
       <div class="battle-top">
         <button class="icon-button" data-action="pause" aria-label="暂停" title="暂停 (Esc)">${icon('pause')}</button>

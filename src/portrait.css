@@ -131,77 +131,22 @@
     background: linear-gradient(145deg, color-mix(in srgb, var(--rarity,#69bfb0) 24%, #4b7072), #2d4b54);
   }
 
-  .modal:not(.route-modal,.result-modal,.picker-modal,.battle-modal) {
+  #app:not(:has(> .combat-main)) .modal:not(.route-modal,.result-modal,.picker-modal,.battle-modal) {
     position: fixed; inset: auto 0 0; margin: 0;
     max-width: none; max-height: 87dvh; width: 100%;
     border-width: 2px 0 0; border-radius: 18px 18px 0 0;
   }
-  .modal:not(.route-modal,.result-modal,.picker-modal,.battle-modal) .modal-content {
+  #app:not(:has(> .combat-main)) .modal:not(.route-modal,.result-modal,.picker-modal,.battle-modal) .modal-content {
     padding-bottom: calc(14px + env(safe-area-inset-bottom));
   }
   .gem-option { min-height: 52px; }
-
-  .combat-main { place-items: start center; }
-  .battlefield {
-    --field-height: min(100dvh, calc(100vw * 16 / 9));
-    --field-gap: calc((100dvh - var(--field-height)) / 2);
-    --hud-top: max(7px, env(safe-area-inset-top));
-    --hud-edge: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
-    --rail-offset: calc(var(--hud-top) + 57px);
-    width: 100vw; height: 100dvh; aspect-ratio: auto;
-    background: linear-gradient(180deg,#20353eee, #25384245 27%, transparent 70%, #20343ce6),
-      var(--terrain) center / 100% 100%;
-  }
-  .battlefield #arena {
-    inset: var(--field-gap) 0 auto; width: min(100vw, calc(var(--field-height) * 9 / 16));
-    height: var(--field-height); margin-inline: auto;
-  }
-  .battlefield .arena-edge {
-    background: linear-gradient(180deg,#203b46e3 0, #2338428c max(25px,var(--field-gap)), transparent calc(var(--field-gap) + 60px),
-      transparent calc(100% - var(--field-gap) - 65px), #20343ece calc(100% - var(--field-gap)), #182b32);
-    box-shadow: inset 0 0 24px #233644a1;
-  }
-  .battle-top { gap: 7px; align-items: center; }
-  .battle-top .icon-button,.battle-tools .icon-button {
-    width: 44px; height: 44px; box-shadow: inset 0 1px #edfff160, inset 0 -3px #172e37b0, 0 3px 5px #142c38a1;
-  }
-  .battle-status {
-    padding: 7px 8px; border-radius: 10px; border-top-width: 1px;
-    background: linear-gradient(110deg,#2b555de8,#1f404cfa);
-  }
-  .battle-xp progress { --progress-color: #77e9db; }
-  .battle-tools { display: flex; gap: 5px; }
-  .battle-notice { top: calc(var(--rail-offset) + 51px); }
-  .battle-bottom { bottom: calc(68px + env(safe-area-inset-bottom)); }
-  .battle-bottom .hp-meter { border-radius: 8px; padding: 5px 8px; }
-  .battle-loadout {
-    inset: auto var(--hud-edge) calc(10px + env(safe-area-inset-bottom));
-    display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 4px;
-  }
-  .battle-loadout .skill-slot {
-    width: min(100%, 56px); height: 52px; flex: 1 1 0; min-width: 0; border-radius: 13px;
-    background: radial-gradient(ellipse at 50% 3%, color-mix(in srgb, var(--rarity) 38%, #4b6d66), #243b45 79%);
-  }
-  .battle-loadout .empty-slot {
-    height: 46px; align-self: center; color: #d5ecdf83; border-color: #97b9af83;
-    background: radial-gradient(ellipse at 50% 50%, #31505a58, #19333fa5);
-  }
-  button.skill-slot, button.weapon-slot { grid-template-rows: 31px auto; padding-inline: 0; }
-  button.skill-slot .skill-portrait { width: 77%; height: 31px; }
-  .skill-slot .skill-standby { display: none !important; }
-  .skill-slot b { max-width: 100%; font-size: 9px; }
-  .range-preview { bottom: calc(153px + env(safe-area-inset-bottom)); }
-  .range-preview .secondary { min-height: 39px; }
-  .damage-panel { top: calc(var(--rail-offset) + 48px); width: min(245px,calc(100% - 2 * var(--hud-edge))); left: var(--hud-edge); }
-  .damage-filters .secondary,.overview-switch .secondary { min-height: 44px; }
 
   .battle-modal:has(.choice-list) {
     width: min(calc(100vw - 16px), 438px);
     border-color: #efc881; background: radial-gradient(ellipse at 52% 0,#76775c,transparent 72%), #263c43;
   }
-  .choice-list { gap: 8px; }
   .choice {
-    min-height: 74px; box-shadow: inset 0 1px #fff4be58, inset 0 -4px #172a39a9;
+    box-shadow: inset 0 1px #fff4be58, inset 0 -4px #172a39a9;
     background: linear-gradient(125deg,color-mix(in srgb, var(--rarity) 26%, #3a6364),#263e4c 71%);
   }
   .result-modal { border-color: var(--accent); }

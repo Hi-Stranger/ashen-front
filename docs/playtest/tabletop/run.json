@@ -1,0 +1,43 @@
+{
+  "url": "http://192.168.0.8:4190/",
+  "inputs": [
+    {
+      "width": 390,
+      "height": 844,
+      "launchBottom": 762,
+      "navTop": 768,
+      "verified": "选关、存档星级、加载、战斗右侧技能和暂停"
+    },
+    {
+      "width": 320,
+      "height": 660,
+      "launchBottom": 578,
+      "navTop": 584,
+      "verified": "选关、存档星级、加载、战斗右侧技能和暂停"
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "launchBottom": 850,
+      "navTop": 856,
+      "verified": "选关、存档星级、加载、战斗右侧技能和暂停"
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "launchBottom": 270.203125,
+      "navTop": 318,
+      "verified": "选关、存档星级、加载、战斗右侧技能和暂停"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "launchBottom": 550.9375,
+      "navTop": 807,
+      "verified": "选关、存档星级、加载、战斗右侧技能和暂停"
+    }
+  ],
+  "errors": [],
+  "resources": [],
+  "pass": true
+}

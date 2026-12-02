@@ -2,11 +2,12 @@ import './style.css';
 import './mobile-ui.css';
 import './hangar.css';
 import './portrait.css';
+import './tabletop.css';
 import { stages, campaign, progression, skillById } from './config.js';
 import { activeSkin, equipmentAction, openProfile, rank, recordBattle, research, stats } from './profile.js';
 import { Battle } from './battle.js';
 import { gameAudio } from './audio.js';
-import { archiveView, battlefield, campaignView, choicesView, clock, commandBackdrop, damageView, equipmentView, header, icon,
+import { archiveView, battlefield, campaignView, choicesView, clock, commandBackdrop, damageView, deploymentView, equipmentView, header, icon,
   itemView, loadoutView, modal, overviewView, researchView, resultView, routeView } from './views.js';
 
 const app = document.querySelector('#app');
@@ -230,7 +231,7 @@ async function launch(stage) {
   accumulator = 0;
   damageFilter = 'all';
   damageMarkup = '';
-  app.innerHTML = `<main class="combat-main">${battlefield(stage, profile.data)}</main>
+  app.innerHTML = `<main class="combat-main" inert>${battlefield(stage, profile.data)}</main>${deploymentView(stage)}
     <div id="dialog-host"></div><div class="toast" role="status" hidden></div>`;
   window.scrollTo(0, 0);
   hud = Object.fromEntries(hudIds.map((id) => [id, document.getElementById(id)]));
@@ -244,6 +245,8 @@ async function launch(stage) {
     });
     host.dataset.renderer = arena.renderer;
     host.dataset.seed = String(run.seed);
+    app.querySelector('.deployment-screen').remove();
+    app.querySelector('.combat-main').inert = false;
     notice('第 1 波感染潮');
   } catch (error) {
     console.error(error);
@@ -344,6 +347,10 @@ app.addEventListener('click', (event) => {
   const { action, id } = button.dataset;
   if (action === 'skill-lab') return void launchSkillLab();
   if (action === 'route') return showRoute();
+  if (action === 'cycle-stage') {
+    selected += Number(id);
+    return renderHome(action, id);
+  }
   if (action === 'quit-game') return window.chrome?.webview?.postMessage('quit-game');
   if (['campaign', 'equipment', 'research', 'archive'].includes(action)) return changePage(action);
   if (action === 'close') return screen === 'pause' || screen === 'exit' ? resume() : closeDialog();

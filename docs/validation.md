@@ -53,6 +53,12 @@
 
 ## 手机网页竖屏版本
 
-竖屏大厅使用针对手机重新构图的战车画面。主视觉缩在中部，顶部留给标识与资源，底部留给出战和导航。新素材 `public/art/hangar-portrait.webp` 由内置 ImageGen 基于横版战车原画生成，按同一辆陶土红战车和海岸高架重新构图。战役地图使用全屏路线，装备详情使用底部面板；战斗工具在左上，生命和技能靠近底边。战斗画布保持 720 × 1280 的比例与坐标。
+竖屏大厅使用针对手机重新构图的战车画面。主视觉缩在中部，顶部留给标识与资源，底部留给出战和导航。新素材 `public/art/hangar-portrait.webp` 由内置 ImageGen 基于横版战车原画生成，按同一辆陶土红战车和海岸高架重新构图。战役地图使用全屏路线，装备详情使用底部面板。战斗保持左侧工具、右侧技能竖列和底部生命条，画布保持 720 × 1280 的比例与坐标。
 
 生产构建用 Chrome 触控模拟覆盖 320 × 660、390 × 844、430 × 932、768 × 1024 竖屏和 844 × 390 横屏。测了出战按钮与导航避让、已锁定区域、触控镶嵌、战斗暂停恢复、技能详情和强化三选一。局域网地址另测了真实 WebGL 首关进场。测试环境为 Chrome 触控模拟。[大厅](playtest/mobile-portrait/lobby-390.jpg) · [战役地图](playtest/mobile-portrait/map-390.jpg) · [战斗](playtest/mobile-portrait/battle-390.jpg) · [测试记录](playtest/mobile-portrait/run.json)
+
+## 战役沙盘与部署画面
+
+大厅用暖金色格线、铜色边框和可切关的立体沙盘。五座模型分别对应检查站、工业带、洪水闸、通信站和隔离实验室。模型与补给箱来自同一张原创带透明通道的 ImageGen 图集，经裁切和压缩生成 `tabletop-*.webp`。补给箱显示现有存档中的通关、50% 与 85% 防线生命星级。部署插画为原创工程师与履带哨兵场景。启动与进入战斗时显示加载状态，资源准备好后立即切换到实机。
+
+[手机大厅](playtest/tabletop/lobby-390.jpg) · [沉没街区模型](playtest/tabletop/floodgate-390.jpg) · [加载画面](playtest/tabletop/deployment-390.jpg) · [测试记录](playtest/tabletop/run.json)

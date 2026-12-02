@@ -1,0 +1,23 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "stage": 1,
+  "seed": 1050923446,
+  "battleTimes": [
+    "00:04",
+    "00:09"
+  ],
+  "inputs": [
+    "tap 开始战斗",
+    "tap enemy overview"
+  ],
+  "renderer": "webgl",
+  "frameStats": {
+    "p50": 6.099999999998545,
+    "p95": 6.299999999999272,
+    "samples": 60
+  },
+  "errors": []
+}

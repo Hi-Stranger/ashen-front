@@ -236,8 +236,10 @@ def turret_preview(atlas, data, name, color):
 
 
 def paint_enemy_icons(atlas, data):
+    variants = {name for forms in data.get("variants", {}).values() for name in forms[1:]}
     for enemy, poses in data["animations"].items():
-        cut_frame(atlas, data, poses[0]).save(OUT / f"enemy-{enemy}.webp", quality=90)
+        if enemy not in variants:
+            cut_frame(atlas, data, poses[0]).save(OUT / f"enemy-{enemy}.webp", quality=90)
 
 
 def main():

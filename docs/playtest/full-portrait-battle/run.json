@@ -1,0 +1,108 @@
+{
+  "url": "http://192.168.0.8:4190/",
+  "frames": [
+    {
+      "width": 390,
+      "height": 844,
+      "portrait": true,
+      "field": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "canvas": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "portrait": true,
+      "field": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 800
+      },
+      "canvas": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 800
+      }
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "portrait": true,
+      "field": {
+        "x": 0,
+        "y": 0,
+        "width": 430,
+        "height": 932
+      },
+      "canvas": {
+        "x": 0,
+        "y": 0,
+        "width": 430,
+        "height": 932
+      }
+    },
+    {
+      "width": 320,
+      "height": 660,
+      "portrait": true,
+      "field": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 660
+      },
+      "canvas": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 660
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "portrait": false,
+      "field": {
+        "x": 317.375,
+        "y": 9,
+        "width": 209.25,
+        "height": 372
+      },
+      "canvas": {
+        "x": 318.375,
+        "y": 10,
+        "width": 207.25,
+        "height": 370
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "portrait": false,
+      "field": {
+        "x": 471.9375,
+        "y": 9,
+        "width": 496.125,
+        "height": 882
+      },
+      "canvas": {
+        "x": 472.9375,
+        "y": 10,
+        "width": 494.125,
+        "height": 880
+      }
+    }
+  ],
+  "errors": []
+}

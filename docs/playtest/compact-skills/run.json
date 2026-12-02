@@ -1,0 +1,35 @@
+{
+  "url": "http://192.168.0.8:4190/",
+  "runs": [
+    {
+      "width": 390,
+      "height": 844,
+      "skillWidth": 46.796875,
+      "skillHeight": 44,
+      "verified": "获得技能、右侧竖排和范围详情、暂停"
+    },
+    {
+      "width": 320,
+      "height": 660,
+      "skillWidth": 44,
+      "skillHeight": 44,
+      "verified": "获得技能、右侧竖排和范围详情、暂停"
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "skillWidth": 51.59375,
+      "skillHeight": 44,
+      "verified": "获得技能、右侧竖排和范围详情、暂停"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "skillWidth": 52,
+      "skillHeight": 44,
+      "verified": "获得技能、右侧竖排和范围详情、暂停"
+    }
+  ],
+  "errors": [],
+  "pass": true
+}

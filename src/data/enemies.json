@@ -1,7 +1,7 @@
 [
   {
     "id": "drifter",
-    "name": "游荡者",
+    "name": "游荡丧尸",
     "hp": 54,
     "speed": 69,
     "damage": 7,
@@ -14,7 +14,7 @@
   },
   {
     "id": "runner",
-    "name": "裂足者",
+    "name": "疾奔丧尸",
     "hp": 39,
     "speed": 106,
     "damage": 5,
@@ -28,7 +28,7 @@
   {
     "id": "bulwark",
     "armorShare": 0.38,
-    "name": "覆甲者",
+    "name": "防暴丧尸",
     "hp": 146,
     "speed": 41,
     "damage": 13,
@@ -43,7 +43,7 @@
   },
   {
     "id": "cinder",
-    "name": "焦尸",
+    "name": "焦骸丧尸",
     "hp": 113,
     "speed": 74,
     "damage": 11,
@@ -58,7 +58,7 @@
   },
   {
     "id": "frost",
-    "name": "寒壳",
+    "name": "冻僵丧尸",
     "hp": 113,
     "speed": 51,
     "damage": 12,
@@ -73,7 +73,7 @@
   },
   {
     "id": "spitter",
-    "name": "腐雾者",
+    "name": "悬浮喷毒尸",
     "airborne": true,
     "hp": 94,
     "speed": 58,
@@ -88,7 +88,7 @@
   {
     "id": "split",
     "splitInto": ["drifter", "runner"],
-    "name": "孳生体",
+    "name": "孢囊丧尸",
     "hp": 117,
     "speed": 66,
     "damage": 9,
@@ -101,7 +101,7 @@
   },
   {
     "id": "static",
-    "name": "感电体",
+    "name": "悬浮带电尸",
     "airborne": true,
     "hp": 114,
     "speed": 87,
@@ -117,7 +117,7 @@
   },
   {
     "id": "shield",
-    "name": "脊盾",
+    "name": "持盾丧尸",
     "hp": 182,
     "speed": 42,
     "damage": 14,
@@ -132,7 +132,7 @@
   },
   {
     "id": "lurker",
-    "name": "伏袭者",
+    "name": "伏袭丧尸",
     "hp": 136,
     "speed": 81,
     "damage": 14,
@@ -145,7 +145,7 @@
   },
   {
     "id": "leech",
-    "name": "反刍者",
+    "name": "再生丧尸",
     "hp": 182,
     "speed": 46,
     "damage": 15,
@@ -159,7 +159,7 @@
   {
     "id": "husk",
     "armorShare": 0.32,
-    "name": "空壳",
+    "name": "硬皮丧尸",
     "hp": 224,
     "speed": 57,
     "damage": 17,
@@ -175,7 +175,7 @@
   },
   {
     "id": "alpha",
-    "name": "裂群先锋",
+    "name": "暴走丧尸",
     "hp": 460,
     "speed": 88,
     "damage": 20,
@@ -189,7 +189,7 @@
   {
     "id": "warden",
     "armorShare": 0.45,
-    "name": "铁壳执事",
+    "name": "重甲丧尸",
     "hp": 680,
     "speed": 38,
     "damage": 29,
@@ -205,7 +205,7 @@
   {
     "id": "oracle",
     "splitInto": ["drifter", "drifter"],
-    "name": "孵雾主母",
+    "name": "孢囊母体",
     "hp": 535,
     "speed": 62,
     "damage": 19,
@@ -218,7 +218,7 @@
   },
   {
     "id": "gate",
-    "name": "锈骨巨骸",
+    "name": "破门巨尸",
     "hp": 970,
     "speed": 52,
     "damage": 32,
@@ -233,7 +233,7 @@
   },
   {
     "id": "furnace",
-    "name": "炉心巨臂",
+    "name": "焦骸巨尸",
     "hp": 1260,
     "speed": 43,
     "damage": 39,
@@ -249,7 +249,7 @@
   {
     "id": "mire",
     "splitInto": ["drifter", "drifter"],
-    "name": "苔穴孢王",
+    "name": "孢囊巨尸",
     "hp": 1360,
     "speed": 63,
     "damage": 29,
@@ -262,7 +262,7 @@
   },
   {
     "id": "signal",
-    "name": "静电高塔",
+    "name": "带电巨尸",
     "hp": 1460,
     "speed": 47,
     "damage": 32,
@@ -277,7 +277,7 @@
   },
   {
     "id": "winter",
-    "name": "冻原守卫",
+    "name": "冻原巨尸",
     "hp": 1730,
     "speed": 40,
     "damage": 36,
@@ -292,7 +292,7 @@
   },
   {
     "id": "zero",
-    "name": "灰烬之种",
+    "name": "零号尸王",
     "airborne": true,
     "hp": 2100,
     "speed": 68,

@@ -160,8 +160,8 @@ progress::-webkit-progress-value { background: linear-gradient(90deg, color-mix(
 .battle-status .battle-heading strong, .battle-status span, .battle-bottom span { color: #f3f9ff; }
 .battle-bottom .hp-meter { --progress-color: #9bffad; }
 .battle-bottom .boss-hud { --progress-color: #ff849c; }
-.skill-slot, button.skill-slot { border-radius: 16px; background: radial-gradient(ellipse at 50% 5%, color-mix(in srgb, var(--rarity) 37%, #3a6795), #203954 85%); }
-.skill-slot.empty-slot { border-radius: 50%; height: 34px; width: 34px; background: #173c60bb; color: #ddf0ffa9; border-color: #b3d5eb8a; }
+.skill-slot, button.skill-slot { border-radius: 10px; background: radial-gradient(ellipse at 50% 5%, color-mix(in srgb, var(--rarity) 37%, #3a6795), #203954 85%); }
+.skill-slot.empty-slot { border-radius: 50%; height: 24px; width: 24px; background: #173c60bb; color: #ddf0ffa9; border-color: #b3d5eb8a; }
 .damage-panel, .range-preview, .battle-notice { background: #21476cef; border: 1px solid #b0dcf6; border-radius: 8px; color: #f6faff; }
 .damage-filters [aria-pressed="true"], .overview-switch [aria-pressed="true"], .battle-tools .icon-button[aria-expanded="true"] { border-color: var(--amber); color: var(--amber-light); background: #51638c; }
 kbd { background: #284b77; border-color: #77a0c8; border-radius: 4px; }

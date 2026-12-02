@@ -1,0 +1,17 @@
+{
+  "url": "http://192.168.0.8:4190/",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "choices": [
+    "零度弹",
+    "白霜阵列",
+    "蜂鸟机群",
+    "旋涡炮"
+  ],
+  "errors": [],
+  "levelAtWave5": "Lv. 5",
+  "hpAtWave5": "580 / 580",
+  "pass": true
+}

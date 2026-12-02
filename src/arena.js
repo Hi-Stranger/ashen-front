@@ -30,8 +30,10 @@ function actor(enemy, art) {
   const sprite = new Container();
   const footing = new Container();
   const foreground = new Container();
-  const frames = art.animations[enemy.spec.id];
-  const visual = art.data.enemyVisuals?.[enemy.spec.id];
+  const forms = art.data.variants?.[enemy.spec.id];
+  const form = forms ? forms[Math.floor(enemy.phase * 100) % forms.length] : enemy.spec.id;
+  const frames = art.animations[form];
+  const visual = art.data.enemyVisuals?.[form];
   const airborne = Boolean(enemy.spec.airborne);
   const timed = airborne || visual?.timed;
   const body = new Sprite({ texture: frames[0], anchor: .5 });

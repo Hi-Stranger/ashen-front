@@ -1,0 +1,13 @@
+{
+  "url": "http://192.168.0.8:4190/",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "errors": [],
+  "health": "580 / 580",
+  "wave": "波次 4 / 20",
+  "level": "Lv. 3",
+  "choices": 2,
+  "pass": true
+}

@@ -1,0 +1,11 @@
+{
+  "url": "http://192.168.0.8:4190/",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "errors": [],
+  "firstWaveCount": 16,
+  "rifle": "哨戒步枪 Lv.1 · 对地及对空 · 冷却 0.49 秒\n\n远距离压制进入射界的感染者。\n\n触发范围 · 画面下方 90%",
+  "pass": true
+}

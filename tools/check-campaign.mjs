@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Battle } from '../src/battle.js';
-import { BOSS_WAVES, HEIGHT, enemyById, skillById, skillCooldown, skillTriggerLine, skills, stages } from '../src/config.js';
+import { BOSS_WAVES, DEFENSE, HEIGHT, enemyById, skillById, skillCooldown, skillTriggerLine, skills, stages } from '../src/config.js';
 import { equipmentAction, openProfile, recordBattle, research, stats } from '../src/profile.js';
 
 const storage = { getItem: () => null, setItem() {} };
@@ -29,7 +29,7 @@ function simulate(stage, profile, seed, bossEncounters = []) {
 
 assert.equal(skills.length, 14);
 assert.equal(stages.length, 30);
-assert.deepEqual([stages[0].waves[0].count, stages[0].waves.at(-1).count], [8, 15]);
+assert.deepEqual(stages[0].waves.slice(0, 4).map(({ count }) => count), [16, 17, 18, 19]);
 for (const skill of skills) {
   assert.ok(!skill.requires || skillById[skill.requires]);
   assert.ok(skill.range > 0);
@@ -37,6 +37,7 @@ for (const skill of skills) {
 }
 for (const stage of stages) {
   assert.equal(stage.waves.length, 20);
+  for (const { normal } of stage.waves.slice(0, 4)) assert.deepEqual(normal, ['drifter', 'runner']);
   assert.ok(stage.waves.slice(0, 5).every(({ boss, elite }) => !boss && !elite));
   assert.deepEqual(stage.waves.flatMap(({ boss }, index) => boss ? [index + 1] : []), [10, 15, 20]);
   for (const [index, wave] of stage.waves.entries()) {
@@ -47,10 +48,13 @@ for (const stage of stages) {
     if (index > 0) {
       const previous = stage.waves[index - 1];
       assert.ok(wave.hpScale > previous.hpScale && wave.speedScale > previous.speedScale && wave.attackScale > previous.attackScale);
-      assert.ok(wave.count >= previous.count && wave.interval <= previous.interval);
+      assert.ok(wave.count > previous.count && wave.interval <= previous.interval);
+      assert.ok(wave.count + Number(Boolean(wave.elite)) + Number(Boolean(wave.boss))
+        > previous.count + Number(Boolean(previous.elite)) + Number(Boolean(previous.boss)));
     }
   }
 }
+assert.ok(stages[2].waves[4].normal.includes('bulwark'), '断桥入口在第 5 波引入防暴丧尸');
 
 const fresh = openProfile(storage).data;
 
@@ -59,6 +63,27 @@ function isolatedBattle() {
   battle.spawnIn = 99;
   return battle;
 }
+
+const openingHits = new Map();
+for (const [waveIndex, { normal }] of stages[0].waves.entries()) {
+  for (const id of normal) {
+    const battle = isolatedBattle();
+    const enemy = battle.spawn(id, 360, 690, waveIndex);
+    enemy.freeze = 8;
+    let hits = 0;
+    for (let i = 0; i < 360 && enemy.hp > 0; i++) {
+      battle.step(1 / 60);
+      hits += battle.events.filter(({ kind, skill }) => kind === 'hit' && skill === 'rifle').length;
+      battle.events.length = 0;
+    }
+    assert.ok(enemy.hp <= 0 && hits >= 5 && hits <= 10, `${enemy.spec.name} · 第 ${waveIndex + 1} 波 · ${hits} 发`);
+    const counts = openingHits.get(enemy.spec.name) ?? [];
+    counts.push(hits);
+    openingHits.set(enemy.spec.name, counts);
+  }
+}
+console.log('首关一级步枪（无装备、无暴击） · ' + [...openingHits].map(([name, hits]) =>
+  `${name} ${Math.min(...hits)}–${Math.max(...hits)} 发`).join(' · '));
 
 const continuous = new Battle({
   ...stages[0],
@@ -73,7 +98,7 @@ continuous.updateWave(.5);
 assert.equal(continuous.wave, 0, '首领和精英也算入本波刷怪进度');
 continuous.updateWave(.5);
 assert.equal(continuous.wave, 1);
-assert.equal(continuous.spawnIndex, 1, '上一波刷完当帧刷出下一波第一只怪物');
+assert.equal(continuous.spawnIndex, 1, '上一波刷完当帧刷出下一波第一只丧尸');
 assert.deepEqual(continuous.enemies.map(({ spec, waveIndex }) => [spec.id, waveIndex]), [
   ['split', 0], ['alpha', 0], ['gate', 0], ['runner', 1],
 ]);
@@ -203,14 +228,26 @@ for (const stage of stages) {
   for (let i = 0; i < 40 && battle.enemies.length < formation.length; i++) battle.updateWave(.1);
   assert.deepEqual(new Set(battle.enemies.map(({ spec }) => spec.id)), new Set(formation));
 }
+for (const stage of stages) {
+  for (const seed of [1, 2]) {
+    const battle = new Battle(stage, stats(fresh), seed);
+    battle.loadout = {};
+    for (let frame = 0; frame < 3600 && battle.wave < 3 && battle.state === 'playing'; frame++) battle.step(1 / 60);
+    assert.equal(battle.wave, 3, `第 ${stage.id} 关进入第 4 波`);
+    assert.equal(battle.hp, battle.maxHP, `第 ${stage.id} 关前三波防线应无伤`);
+    assert.ok(battle.enemies.every(({ y }) => y < DEFENSE - 12), `第 ${stage.id} 关前三波有丧尸触底`);
+  }
+}
+console.log('30 关前三波零击杀 · 全部进入第 4 波、无触底');
 const race = isolatedBattle();
 race.loadout = {};
 for (const id of ['runner', 'drifter', 'bulwark', 'static', 'spitter']) race.spawn(id, 360, 400);
 for (let i = 0; i < 60; i++) race.step(1 / 60);
 const [runner, drifter, bulwark, staticEnemy, spitter] = race.enemies.map(({ y }) => y - 400);
+assert.ok(runner < enemyById.runner.speed && drifter < enemyById.drifter.speed && bulwark < enemyById.bulwark.speed);
 assert.ok(runner > drifter && drifter > bulwark && runner > bulwark * 2);
 assert.ok(staticEnemy > spitter * 1.4);
-console.log(`同起点移动 1 秒 · 裂足者 ${Math.round(runner)} · 游荡者 ${Math.round(drifter)} · 覆甲者 ${Math.round(bulwark)}`);
+console.log(`同起点移动 1 秒 · 疾奔丧尸 ${Math.round(runner)} · 游荡丧尸 ${Math.round(drifter)} · 防暴丧尸 ${Math.round(bulwark)}`);
 
 let aimedShots = 0;
 for (const skill of skills.filter(({ id, mode }) => id !== 'drop' && ['shot', 'blast', 'pierce', 'salvo'].includes(mode))) {
@@ -253,6 +290,7 @@ for (const age of [0, .1]) {
   battle.spawn('runner', 185, 620);
   const enemy = battle.enemies[0];
   enemy.spec = { ...enemy.spec, speed: 4800 };
+  enemy.speedScale = .86;
   battle.projectiles.push(testProjectile(age, 1));
   battle.step(1 / 60);
   assert.equal(enemy.hp < enemy.maxHP, age > 0, '仅在子弹与敌人同时经过交点时命中');

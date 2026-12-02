@@ -1,6 +1,6 @@
-import { DEFENSE, WIDTH, TURRET, WEAPON_SLOTS, clamp, enemyById, flightHeight, seededRandom, skills, skillById, skillCooldown, skillTriggerLine, tactics } from './config.js';
+import { DEFENSE, ENEMY_ENTRY_Y, WIDTH, TURRET, WEAPON_SLOTS, clamp, enemyById, flightHeight, seededRandom, skills, skillById, skillCooldown, skillTriggerLine, tactics } from './config.js';
 
-const xpTarget = (level) => 6 + (level - 1) * 4;
+const xpTarget = (level) => 9 + (level - 1) * 5;
 const projectileOrigin = { x: TURRET.x, y: TURRET.y - 24 };
 const canHit = (skill, enemy) => enemy.hp > 0 && !(skill.groundOnly && enemy.spec.airborne);
 const aimY = (enemy) => enemy.y - flightHeight(enemy);
@@ -158,7 +158,7 @@ export class Battle {
     }
   }
 
-  spawn(id, x, y = 115, waveIndex = this.wave) {
+  spawn(id, x, y = ENEMY_ENTRY_Y, waveIndex = this.wave) {
     const spec = enemyById[id];
     const size = spec.rank === 'boss' ? 1.9 : spec.rank === 'elite' ? 1.32 : id === 'runner' ? .86 : 1;
     const { hpScale = 1, speedScale = 1, attackScale = 1, bossStrength = 1 } = this.stage.waves[waveIndex];

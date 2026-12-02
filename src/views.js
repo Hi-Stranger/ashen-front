@@ -58,8 +58,9 @@ export function header(page, p) {
   </div></header>`;
 }
 
-function heading(kicker, title, side = '') {
-  return `<div class="page-heading"><div><div class="eyebrow"><i></i>${kicker}</div><h1>${title}</h1></div>${side}</div>`;
+function heading(kicker, title, model, side = '') {
+  return `<div class="page-heading"><div><div class="eyebrow"><i></i>${kicker}</div><h1>${title}</h1></div>
+    <img class="heading-model" src="${asset(`tabletop-${model}.webp`)}" alt="" width="460" height="460" draggable="false">${side}</div>`;
 }
 
 function deployButton(locked) {
@@ -145,7 +146,7 @@ export function equipmentView(p) {
       <span class="item-art">${itemArt(item)}</span><span class="loot-copy"><strong>${itemLabel(item)}</strong><small>${affixList(item)}</small>
       ${status ? `<span class="loot-status">${icon('check')} ${status}</span>` : ''}</span>${icon('chevron')}</button>`;
   };
-  return `${heading('战备仓库', '装备与晶体')}
+  return `${heading('战备仓库', '装备与晶体', 2)}
     <div class="work-grid"><section class="panel equipment-rack"><div class="panel-title"><h2>${icon('shield')} 已装备</h2><span>${equipped.size} / ${slots.length}</span></div>
     <div class="equipment-slots">${slots.map(([id, label]) => {
       const item = p.gear.find((item) => p.equipped[id] === item.id);
@@ -161,7 +162,7 @@ export function equipmentView(p) {
 
 export function researchView(p) {
   const level = rank(p);
-  return `${heading('前线工事', '基地设施',
+  return `${heading('前线工事', '基地设施', 5,
     `<div class="campaign-progress"><div><span>指挥等级</span><strong>Lv. ${level}</strong></div><progress aria-label="指挥等级进度" value="${p.xp % 95}" max="95"></progress></div>`)}
     <div class="facility-grid">${progression.upgrades.map((upgrade) => {
       const [id, name,, description,, max, required] = upgrade;
@@ -181,13 +182,14 @@ export function researchView(p) {
 
 export function archiveView(p, tab) {
   const cleared = Object.keys(p.cleared).length;
-  return `${heading('行动记录', '前线档案')}
+  return `${heading('行动记录', '前线档案', 4)}
     <div class="tabs"><button aria-pressed="${tab === 'achievements'}" data-action="archive-tab" data-id="achievements">${icon('trophy')} 行动成就</button>
-    <button aria-pressed="${tab === 'enemies'}" data-action="archive-tab" data-id="enemies">${icon('biohazard')} 感染体图鉴 <small>${p.seen.length}/${enemies.length}</small></button></div>
+    <button aria-pressed="${tab === 'enemies'}" data-action="archive-tab" data-id="enemies">${icon('biohazard')} 丧尸图鉴 <small>${p.seen.length}/${enemies.length}</small></button></div>
     <section class="panel archive-panel">${tab === 'achievements' ? progression.achievements.map(([id, name, copy, stat, total, reward]) => {
       const value = stat === 'cleared' ? cleared : p[stat];
       const claimed = p.claimed.includes(id);
-      return `<div class="archive-row"><span class="little-icon">${icon('trophy')}</span><div><strong>${name}</strong><small>${copy} · ${Math.min(value, total)} / ${total}</small></div>
+      return `<div class="archive-row"><span class="little-icon">${icon(claimed ? 'check' : 'trophy')}</span><div><strong>${name}</strong><small>${copy} · ${Math.min(value, total)} / ${total}</small>
+        <progress aria-label="${name}进度" value="${Math.min(value, total)}" max="${total}"></progress></div>
         <button class="secondary" data-action="claim" data-id="${id}" ${claimed || value < total ? 'disabled' : ''}>${claimed ? '已领取' : icon('coins') + ' ' + reward + (value >= total ? ' · 领取' : '')}</button></div>`;
     }).join('') : `<div class="bestiary">${enemies.map((enemy) => {
       const seen = p.seen.includes(enemy.id);
@@ -241,7 +243,7 @@ export function battlefield(stage, p) {
     <div class="combat-brand">${brand}</div>
     <div class="eyebrow"><i></i>第 ${stageCode(stage.id)} 关 · ${stage.region.name}</div>
     <h1>${stage.name}</h1>
-    <div class="combat-detail">${icon('target')}<span>任务目标<strong>保卫防线 · 歼灭感染体</strong></span></div>
+    <div class="combat-detail">${icon('target')}<span>任务目标<strong>保卫防线 · 击退尸潮</strong></span></div>
     <div class="combat-detail">${icon('skull')}<span>击败敌人<strong id="side-kills">0</strong></span></div>
     <p class="pause-hint"><kbd>Esc</kbd> 暂停</p>
     </aside>
@@ -259,7 +261,7 @@ export function battlefield(stage, p) {
       <div class="battle-tools" role="group" aria-label="战斗工具">
         <button class="icon-button" data-action="speed" id="speed-button" aria-label="切换战斗速度" title="切换战斗速度">${p.speed}×</button>
         <button class="icon-button" data-action="damage-panel" id="damage-button" aria-label="伤害统计" title="伤害统计" aria-controls="damage-panel" aria-expanded="false">${icon('chart')}</button>
-        <button class="icon-button" data-action="overview" data-id="enemies" aria-label="怪物介绍" title="怪物介绍">${icon('book')}</button>
+        <button class="icon-button" data-action="overview" data-id="enemies" aria-label="丧尸情报" title="丧尸情报">${icon('book')}</button>
       </div>
       <div class="battle-loadout" id="run-skills" role="group" aria-label="本局技能"></div>
       <div class="range-preview" id="range-preview" hidden>
@@ -289,10 +291,10 @@ export function loadoutView(run) {
     const [id, weapon] = entry;
     const { name, element } = skillById[id];
     const label = `${name} Lv.${weapon.level}`;
-    return `<button class="skill-slot ${id === 'rifle' ? 'weapon-slot' : ''}" data-action="skill-detail" data-id="${id}"
+    return `<button class="skill-slot" data-action="skill-detail" data-id="${id}"
       style="--rarity:${elements[element].color}" title="${label}" aria-label="${label}">
       ${skillArt(id)}<b>${name}</b><small class="skill-level">Lv.${weapon.level}</small>
-      <span class="skill-standby">待目标</span><i aria-hidden="true"></i></button>`;
+      <span class="skill-standby" title="待目标" aria-hidden="true"></span><i aria-hidden="true"></i></button>`;
   }).join('');
 }
 
@@ -344,8 +346,8 @@ export function overviewView(run, tab, selectedSkill) {
   });
   return modal('战场情报', `<div class="overview-switch" role="group" aria-label="情报类别">
     <button class="secondary" data-action="overview" data-id="skills" aria-pressed="${tab === 'skills'}">${icon('zap')} 技能详情</button>
-    <button class="secondary" data-action="overview" data-id="enemies" aria-pressed="${tab === 'enemies'}">${icon('biohazard')} 怪物介绍</button>
-    </div><div class="overview-list" tabindex="0" aria-label="${tab === 'enemies' ? '关卡怪物' : '已学习技能'}">${cards.join('')}</div>
+    <button class="secondary" data-action="overview" data-id="enemies" aria-pressed="${tab === 'enemies'}">${icon('biohazard')} 丧尸情报</button>
+    </div><div class="overview-list" tabindex="0" aria-label="${tab === 'enemies' ? '关卡丧尸' : '已学习技能'}">${cards.join('')}</div>
     <div class="modal-actions"><button class="primary" data-action="resume">${icon('play')} 继续防守</button></div>`,
   { className: 'battle-modal overview-modal', fixed: true });
 }

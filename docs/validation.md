@@ -62,3 +62,25 @@
 大厅用暖金色格线、铜色边框和可切关的立体沙盘。五座模型分别对应检查站、工业带、洪水闸、通信站和隔离实验室。模型与补给箱来自同一张原创带透明通道的 ImageGen 图集，经裁切和压缩生成 `tabletop-*.webp`。补给箱显示现有存档中的通关、50% 与 85% 防线生命星级。部署插画为原创工程师与履带哨兵场景。启动与进入战斗时显示加载状态，资源准备好后立即切换到实机。
 
 [手机大厅](playtest/tabletop/lobby-390.jpg) · [沉没街区模型](playtest/tabletop/floodgate-390.jpg) · [加载画面](playtest/tabletop/deployment-390.jpg) · [测试记录](playtest/tabletop/run.json)
+
+## 全局暖铜界面
+
+大厅、战役地图、装备与镶嵌、基地和涂装、成就与感染体图鉴、设置、新兵手册、技能调试、战斗 HUD 和结算共用暖铜边框、金色主按钮和暖色仪表。装备、基地和档案的标题复用对应的工业、隔离与通信沙盘。装备稀有度、技能元素、生命和首领血条各自保留辨识色。战斗控件沿用右侧技能、左侧工具、底部生命条的布局。
+
+[装备](playtest/workshop/equipment-viewport.jpg) · [基地](playtest/workshop/base-viewport.jpg) · [档案](playtest/workshop/archive-viewport.jpg) · [设置](playtest/workshop/settings.jpg) · [技能调试](playtest/workshop/lab-viewport.jpg) · [战术强化](playtest/workshop/upgrade.jpg) · [触控及桌面记录](playtest/workshop/run.json)
+
+## 人形丧尸
+
+沿用检查站斜俯视镜头。浅色脸和手保留人形辨识度，旧衣、护具和步态区分游荡、疾奔与重型丧尸。首领用铁链、偏重巨臂、冰壳和张开的双臂建立自己的轮廓。21 种丧尸和每种 8 帧动作由项目的 Pillow 脚本原创绘制，图鉴直接提取同一图集。原有敌人 ID、碰撞尺寸、能力、波次和数值供战斗及存档继续使用。
+
+- 在生产构建的 390 × 844 Chrome 触控模拟中，用同一首关种子对照第 4 秒。首关的人形辨识、游荡与疾奔区分、血条和 HUD 可读性达到本轮目标。复查修正了疾奔者鞋尖与零号尸王手部的边缘余量。168 帧的可见像素均距图块边缘至少 2 像素。前后两次 60 帧采样的浏览器帧间隔 P95 分别为 6.2 和 6.3 毫秒，两个样本均无页面或加载错误。[改动前](playtest/zombies/before-390.jpg) · [改动后](playtest/zombies/after-390.jpg) · [战场情报](playtest/zombies/bestiary-390.jpg) · [全敌人预览](playtest/zombies/portraits.png)
+- Windows 独立版在 1600 × 1000 下实际启动，出战进入 WebGL，并成功解码首关五张丧尸情报图片。手机实测使用浏览器触控模拟，尚无真机数据。[独立版日志](playtest/zombies/standalone.json)
+- 30 关战役模拟与 14 项技能特效检查通过。完整浏览器回归覆盖桌面首关胜利、第 10、15、20 波首领，以及手机视口第 30 关失败、重试与退出，页面和资源错误均为零。桌面长跑在图集压缩和零号尸王手部边缘的最终微调前启动，最终图集另通过手机首关与 Windows 独立版复测。[浏览器回归日志](playtest/zombies/browser.json)
+
+## 丧尸体型与尸群变体
+
+参考《尸兄》系列动画呈现的变异跨度，以及 Valve 公布的特殊感染者分工。用单臂、双头、爬行姿势、护甲和外露器官区分走位与威胁。各敌人的动作由单独配置的头、躯干及四肢关节绘制，25 套原画仍沿用本项目的斜俯视镜头和现有配色。[《尸兄》第一季动画](https://www.youtube.com/watch?v=7L224f7GScI) · [Valve 特殊感染者介绍](https://store.steampowered.com/news/posts/?appids=550%2C22825&enddate=1263338550&feed=steam_community_announcements)
+
+- 21 个战斗类型各有不同骨架比例、头部造型和动作。游荡与疾奔丧尸各有三套出场外观，按已有战斗种子决定，同一只丧尸在一局内使用同一套图。图鉴使用各类型代表造型。200 帧均在 112 × 112 图块内保留至少 2 像素边距。[彩色造型](playtest/zombie-variety/portraits.png) · [纯剪影](playtest/zombie-variety/silhouettes.png)
+- 在 390 × 844 Chrome 触控模拟中，用种子 1050923446 启动生产构建。对比第 4 秒的旧版与新版，查看第 9 秒两波混合尸群，打开战场情报检查肖像。两种基础丧尸同时保留旧衣与步态的类别辨识，可从脸型、重心和肢体伸展分辨变体。Windows 独立版也实际加载新版图集和战场情报。[旧版首关](playtest/zombies/after-390.jpg) · [新版首关](playtest/zombie-variety/after-390.jpg) · [混合尸群](playtest/zombie-variety/horde-390.jpg) · [独立版日志](playtest/zombie-variety/standalone.json)
+- 战役模拟、14 项技能特效和生产构建浏览器回归通过。桌面走完三次首领战并获胜，手机视口完成失败、重试及退出，两端均无页面或资源错误。手机端通过触控模拟验收。[第 20 波](playtest/zombie-variety/boss-desktop.jpg) · [浏览器日志](playtest/zombie-variety/browser.json)

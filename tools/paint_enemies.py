@@ -1,375 +1,522 @@
-"""Original top-down enemy sprites for Ashen Front.
+"""Paint the original 2.5D zombie sprites for Ashen Front.
 
-Dark contours and a warm upper-left key match the arenas. Bright accents mark
-eyes, weak points and active materials. Bodies carry the identifying shapes.
+The camera looks down the street. All forms face the barricade, with a pale
+face and exposed hands above dirty fabric. Each enemy has its own anatomy
+and motion. The atlas retains the existing enemy IDs and eight poses.
 """
 
 import math
+from dataclasses import dataclass
 
 from PIL import Image, ImageColor, ImageDraw
 
 CELL = 112
 WALK_FRAMES = 8
 SCALE = 3
-INK = (23, 26, 29)
-KEY = (251, 227, 184)
+INK = (29, 27, 27)
+LIGHT = (239, 213, 169)
+BLOOD = (91, 45, 43)
+TEETH = (218, 197, 163)
 TIMED_FORMS = {"static", "signal", "zero"}
-
-
-def mix(a, b, weight):
-    return tuple(round(x + (y - x) * weight) for x, y in zip(a, b))
-
-
-def lit(color, factor):
-    return mix(color, KEY if factor >= 0 else INK, abs(factor))
-
-
-class Sprite:
-    def __init__(self, color, frame):
-        self.image = Image.new("RGBA", (CELL * SCALE, CELL * SCALE))
-        self.draw = ImageDraw.Draw(self.image)
-        self.color = ImageColor.getrgb(color)
-        self.phase = frame * math.tau / WALK_FRAMES
-        self.step = math.sin(self.phase)
-        self.sway = math.cos(self.phase)
-        self.weight_shift = self.sway * 1.2
-
-    def point(self, x, y):
-        return (round((x + self.weight_shift + CELL / 2) * SCALE), round((y + CELL / 2) * SCALE))
-
-    def line(self, points, color, width=1.4):
-        self.draw.line([self.point(*p) for p in points], fill=color, width=round(width * SCALE), joint="curve")
-
-    def plate(self, points, color, edge=INK):
-        self.draw.polygon([self.point(*p) for p in points], fill=color, outline=edge, width=round(1.5 * SCALE))
-        self.line(points[:2], lit(color, .41))
-
-    def oval(self, x, y, rx, ry, color, edge=INK):
-        box = (*self.point(x - rx, y - ry), *self.point(x + rx, y + ry))
-        self.draw.ellipse(box, fill=color, outline=edge, width=round(1.5 * SCALE))
-
-    def flesh(self, x, y, rx, ry, color):
-        self.oval(x, y, rx, ry, color)
-        self.oval(x - rx * .24, y - ry * .28, rx * .53, ry * .37, lit(color, .27), None)
-
-    def limb(self, points, color, width):
-        self.line(points, INK, width + 3)
-        self.line(points, color, width)
-        self.line([(x - 1, y - 1) for x, y in points], lit(color, .29), 1.3)
-
-    def joint(self, x, y, radius, color, core):
-        self.oval(x, y, radius, radius, color)
-        self.oval(x - 1, y - 1, radius * .40, radius * .40, core, None)
-
-
-def drifter(p):
-    c, s, b = p.color, p.step, p.sway * 2
-    p.limb([(-8, 12), (-13, 23 - s * 6), (-17, 32 - s * 7)], (78, 89, 68), 10)
-    p.limb([(6, 12), (10, 24 + s * 5), (13, 32 + s * 6)], (83, 87, 64), 10)
-    p.limb([(-12, -7), (-23, 9), (-23 + s * 2, 25)], lit(c, -.28), 7)
-    p.limb([(12, -8), (24, 0), (22, 15 + s * 4)], lit(c, -.16), 8)
-    p.plate([(-15, -12), (10, -15), (17, -4), (11, 20), (4, 16), (-7, 23), (-16, 14)], (105, 108, 74))
-    p.line([(-10, -8), (0, 5), (10, 4)], (166, 145, 101), 3)
-    p.plate([(-12 + b, -30), (2 + b, -31), (10 + b, -20), (7 + b, -8), (-4 + b, -7), (-12 + b, -16)], lit(c, .19))
-    p.line([(-7 + b, -16), (4 + b, -17)], INK, 3)
-    p.oval(b, -17, 1.7, 1.4, KEY, None)
-
-
-def runner(p):
-    c, s = p.color, p.step
-    p.limb([(-3, -17), (9, -25), (7 + s * 5, -41)], lit(c, -.24), 6)
-    for side in (-1, 1):
-        t = s * side * 9
-        p.limb([(side * 7, -12), (side * 16, -8 - t), (side * 21, 5 - t)], lit(c, -.16), 7)
-        p.limb([(side * 9, 3), (side * 19, 12 + t), (side * 12, 27 + t)], lit(c, .03), 8)
-    p.plate([(-10, -23), (8, -25), (15, -9), (16, 8), (8, 19), (-8, 19), (-16, 3)], lit(c, -.16))
-    p.plate([(-8, -16), (0, -19), (7, -5), (4, 9), (-3, 11)], lit(c, .31))
-    p.plate([(-13, 2), (-16, -9), (-6, -3), (7, -3), (16, -9), (13, 12), (7, 24), (-5, 24)], lit(c, .10))
-    p.plate([(-6, 18), (3, 15), (8, 22), (3, 28), (-5, 26)], lit(c, -.45))
-    p.line([(-9, 12), (-5, 13), (6, 13), (10, 11)], (239, 190, 97), 2.1)
-
-
-def bulwark(p):
-    s, c = p.step, p.color
-    p.limb([(-12, 10), (-14, 24 - s * 6), (-17, 35 - s * 6)], lit(c, -.45), 13)
-    p.limb([(14, 8), (18, 21 + s * 6), (17, 34 + s * 6)], lit(c, -.40), 13)
-    p.plate([(-15, -22), (18, -25), (30, -12), (26, 15), (13, 24), (-12, 22), (-21, 4)], lit(c, -.29))
-    p.plate([(9, -18), (24, -19), (32, -7), (26, 6), (13, 2), (7, -9)], lit(c, .14))
-    p.plate([(-8, -21), (10, -21), (17, -10), (10, 4), (-7, 4), (-13, -7)], lit(c, .26))
-    p.line([(-6, -6), (10, -6)], (48, 66, 67), 3.4)
-    x, y = -26, 6 + s * 3
-    p.plate([(x-10,y-21),(x+10,y-25),(x+20,y-8),(x+15,y+19),(x+3,y+31),(x-13,y+18),(x-16,y-1)], (97, 122, 118))
-    p.plate([(x-7,y-13),(x+6,y-16),(x+13,y-7),(x+10,y+13),(x-1,y+21),(x-8,y+12)], (157, 169, 147))
-    p.line([(x-7,y+12),(x+3,y+1),(x+9,y+3)], (60, 83, 83), 2.4)
-
-
-def cinder(p):
-    s, c = p.step, p.color
-    ash, ember = (78, 57, 52), (250, 138, 63)
-    p.limb([(-9, 10), (-14, 20), (-20, 35 - s * 7)], ash, 10)
-    p.limb([(8, 10), (13, 20), (18, 35 + s * 7)], ash, 10)
-    p.limb([(-15, -7), (-26, 5), (-26, 24 + s * 3)], lit(c, -.36), 9)
-    p.limb([(13, -3), (23, 5), (26, 21 - s * 3)], ash, 10)
-    p.plate([(-21, 1), (-16, -17), (-5, -13), (-2, -33), (9, -21), (18, -27), (24, -6), (24, 9), (14, 21), (-9, 23)], ash)
-    p.plate([(-13, -10), (8, -15), (18, -4), (12, 9), (6, 6), (-2, 19), (-13, 13), (-8, 1)], lit(c, -.40))
-    p.line([(-7, -12), (0, -4), (-5, 2), (3, 8), (-2, 17)], ember, 3.2)
-    p.plate([(0, -25), (11, -28), (17, -17), (10, -8), (-2, -14)], lit(c, -.33))
-    p.line([(4, -17), (11, -18)], (255, 203, 110), 2.5)
-    for i, (x, y) in enumerate([(-14,-25),(6,-38),(20,-32)]):
-        p.oval(x + p.sway * 3, y - (i+1) * abs(s) * 3, 1.9, 2.1, ember, None)
-
-
-def legs(p, rows, middle, tips, color, width):
-    for i, y in enumerate(rows):
-        for side in (-1, 1):
-            swing = math.sin(p.phase + i * 2.6 + (side == 1) * math.pi) * 8
-            p.limb([(side * 11, y), (side * middle[i], y - 5 + swing * .4),
-                    (side * tips[i], y + 13 + swing)], color, width)
-
-
-def frost(p):
-    c = p.color
-    legs(p, [-16, 0, 12], [23, 24, 22], [35, 36, 27], lit(c, -.27), 5)
-    p.plate([(-15,-16),(0,-30),(18,-15),(17,13),(6,23),(-9,20),(-19,4)], (68, 103, 123))
-    for x, y, w, h in [(-13,-12,11,20),(1,-19,15,25),(14,-3,11,19),(-6,0,11,22)]:
-        p.plate([(x-w,y+6),(x-4,y-h),(x+w,y-6),(x+w-2,y+7),(x,y+14)], lit(c, .17))
-        p.line([(x-4,y-h+2),(x-2,y+5),(x+w-2,y+7)], (193, 236, 231), 1.7)
-    p.plate([(-10,9),(7,8),(14,19),(7,27),(-6,27),(-12,19)], lit(c, -.28))
-    p.line([(-7, 19), (8, 19)], (182, 244, 248), 2.6)
-
-
-def spitter(p):
-    c, b = p.color, p.step * 3
-    legs(p, [-6, 11], [25, 27], [34, 38], (102, 113, 62), 7)
-    p.flesh(0, -11, 23 - b * .35, 23 + b * .40, lit(c, -.27))
-    for x, y in [(-11,-23),(3,-28),(12,-17),(-17,-7)]:
-        p.oval(x, y, 4.6, 5.2, lit(c, .12), lit(c, -.62))
-    p.flesh(0, 11 + b, 21, 13, (133, 147, 81))
-    p.oval(0, 21 + b, 14, 11, (61, 76, 46))
-    p.oval(0, 23 + b, 6, 5.5, (202, 231, 108), None)
-    for x in (-13, 13):
-        p.oval(x, 11 + b, 3.8, 3.1, KEY)
-
-
-def split(p):
-    c, b = p.color, p.step * 4
-    for side in (-1, 1):
-        p.limb([(side * 8, -3), (side * 30, -10 + side * b), (side * 40, -1 + side * b)], lit(c, -.35), 7)
-        p.limb([(side * 14, 5), (side * 26, 18 - side * b), (side * 32, 25 - side * b)], lit(c, -.29), 8)
-    p.flesh(0, -2, 22, 14, lit(c, -.34))
-    for side in (-1, 1):
-        x, y = side * 14, -9 + side * b
-        p.flesh(x, y, 19, 22, lit(c, -.17 if side == 1 else .02))
-        p.line([(x - 8, y - 9), (x - 5, y), (x - 11, y + 8)], lit(c, .41), 2)
-        p.oval(x, y + 15, 6, 4, (80, 49, 67))
-        p.oval(x - 1, y + 15, 2.2, 1.8, (255, 194, 201), None)
-
-
-def static(p):
-    c, b = p.color, p.step * 3
-    for i, x in enumerate((-22, 1, 22)):
-        p.limb([(x * .6, 0), (x * 1.15, 14), (x + p.sway * 6, 28 - i * 4)], (84, 79, 114), 5)
-    p.plate([(-24,-14+b),(-10,-30+b),(11,-29+b),(24,-13+b),(23,9+b),(9,21+b),(-13,20+b),(-26,6+b)], (106, 100, 143))
-    p.oval(0, -4 + b, 15, 16, (62, 57, 89))
-    p.oval(0, -4 + b, 8 + abs(b) * .65, 12, lit(c, .32))
-    for side in (-1, 1):
-        x = side * 22
-        p.joint(x, -9 + b, 5.5, (104, 97, 140), (221, 199, 249))
-        if p.sway * side >= -.2:
-            p.line([(x,-11+b),(x+side*7,-21+b),(x+side*8,-13+b),(x+side*15,-25+b)], (215, 196, 247), 1.7)
-
-
-def shield(p):
-    c = p.color
-    legs(p, [-12, 13], [28, 27], [36, 35], lit(c, -.34), 10)
-    p.plate([(-29,-19),(-12,-29),(16,-27),(33,-12),(35,9),(22,20),(-23,20),(-34,6)], (110, 119, 82))
-    for x, y in [(-20,-9),(16,-12),(-23,4),(20,4)]:
-        p.plate([(x-9,y),(x-3,y-10),(x+9,y-5),(x+10,y+5),(x,y+10)], lit(c, -.10))
-    for y in [-23, -12, -1, 10]:
-        p.plate([(-9,y+5),(0,y-10),(9,y+3),(2,y+9)], lit(c, .17))
-    p.plate([(-15,16),(13,15),(18,24),(9,32),(-8,31),(-17,24)], (94, 106, 69))
-    p.line([(-9,25),(8,25)], (229, 210, 120), 2.3)
-
-
-def lurker(p):
-    c, s = p.color, p.step
-    legs(p, [-19, -5], [25, 26], [33, 36], lit(c, -.37), 5)
-    for side in (-1, 1):
-        lift = side * s * 6
-        p.limb([(side*10,1),(side*26,2+lift),(side*30,18+lift)], lit(c, -.17), 7)
-        p.plate([(side*27,8+lift),(side*38,18+lift),(side*30,37+lift),
-                 (side*21,31+lift),(side*28,25+lift),(side*23,16+lift)], lit(c, .15))
-    p.plate([(-8,-30),(7,-31),(14,-17),(12,7),(7,17),(-8,18),(-14,5),(-14,-17)], lit(c, -.22))
-    p.line([(-5,-23),(2,-13),(-4,2)], lit(c, .42), 3)
-    p.plate([(-11,3), (10,4), (13,13), (4,23), (-5,22), (-13,13)], lit(c, .10))
-    p.line([(-7,14),(-3,16),(4,16),(8,13)], (249, 197, 114), 2)
-
-
-def leech(p):
-    c = p.color
-    for i in range(5):
-        x = math.sin(p.phase + i * .88) * (11 - i * 1.3)
-        y = -27 + i * 11
-        p.flesh(x, y, 9 + i * 1.7, 10 + i * .7, lit(c, -.40 + i * .045))
-    x = p.step * 5
-    for side in (-1, 1):
-        p.limb([(x + side * 12, 13), (x + side * 22, 22 + p.sway * 4), (x + side * 26, 31 + p.sway * 3)], lit(c, -.21), 4)
-    p.flesh(x, 25, 19, 14, lit(c, .03))
-    p.oval(x, 30, 12, 8 + p.sway * 2, (64, 36, 52))
-    for strike in (-7, 0, 7):
-        p.oval(x + strike, 28, 1.8, 2.3, (236, 197, 173), None)
-
-
-def husk(p):
-    c, s = p.color, p.step
-    for side in (-1, 1):
-        p.limb([(side*8, 15),(side*15,25+s*side*6),(side*17,38+s*side*6)], (120, 133, 130), 7)
-        p.limb([(side*14,-13),(side*26,5+s*side*5),(side*26,23+s*side*5)], lit(c, -.20), 7)
-        p.plate([(side*11,-18),(side*24,-17),(side*29,-6),(side*23,0),(side*14,-6)], lit(c, .27))
-    p.plate([(-16,-14),(15,-14),(13,8),(7,21),(-7,21),(-13,8)], (76, 88, 88))
-    p.oval(0, 0, 8, 15, (33, 40, 41))
-    for y in (-8,0,8):
-        p.line([(-12,y-3),(-6,y),(5,y+1),(12,y-3)], lit(c, .34), 2.5)
-    p.plate([(-7,-38),(7,-38),(11,-28),(7,-16),(-7,-16),(-12,-27)], lit(c, .32))
-    p.line([(-6,-25),(6,-25)], (68, 79, 83), 3.5)
-
-
-def alpha(p):
-    c, s = p.color, p.step
-    for side in (-1, 1):
-        lift = s * side * 8
-        p.limb([(side*12,4),(side*21,16-lift),(side*15,35-lift)], lit(c, -.32), 13)
-        p.limb([(side*16,-9),(side*32,4+lift),(side*30,22+lift)], lit(c, -.07), 15)
-        p.plate([(side*25,15+lift),(side*36,18+lift),(side*34,31+lift),(side*29,26+lift),(side*25,29+lift)], (201, 169, 123))
-    p.plate([(-24,-17),(-13,-28),(12,-27),(25,-17),(25,3),(12,17),(-11,16),(-25,3)], (135, 86, 65))
-    p.plate([(-19,-9),(-25,-29),(-11,-17),(8,-20),(20,-34),(22,-12),(17,2),(9,10),(-12,8)], lit(c, .12))
-    p.plate([(-11,-2),(11,-3),(14,9),(6,17),(-8,16),(-14,8)], (108, 62, 57))
-    p.line([(-13,-5),(-7,-2),(8,-2),(14,-6)], (255, 207, 126), 2.7)
-
-
-def warden(p):
-    c = p.color
-    legs(p, [-11, 12], [29, 30], [39, 40], lit(c, -.45), 13)
-    p.plate([(-29,-20),(-12,-30),(15,-30),(30,-17),(28,16),(11,25),(-14,25),(-30,13)], (92, 121, 119))
-    p.plate([(-17,-23),(13,-24),(22,-8),(16,7),(-14,7),(-22,-8)], lit(c, .05))
-    p.line([(-12,-15),(11,-16),(15,-7),(-11,-6)], lit(c, .36), 2.3)
-    for side in (-1, 1):
-        p.plate([(side*8, 1),(side*31,-9),(side*41,3),(side*40,20),(side*25,33),(side*8,23)], lit(c, .18))
-        p.line([(side*13,8),(side*28,5),(side*34,10),(side*24,17)], (80, 114, 110), 3)
-    p.plate([(-10,9),(9,9),(14,19),(8,28),(-8,28),(-13,19)], (72, 97, 97))
-    p.line([(-5,19),(5,19)], (223, 218, 150), 2.6)
-
-
-def oracle(p):
-    c = p.color
-    legs(p, [-22, -7, 7, 16], [28, 31, 33, 29], [42, 46, 45, 40], (118, 89, 75), 5)
-    p.flesh(0, -13, 24, 24, (129, 104, 91))
-    for x, y, r in [(-12,-18,8),(2,-26,7),(12,-15,8),(-2,-11,7),(-13,-5,6),(11,-1,6)]:
-        p.flesh(x, y + p.step * 1.6, r, r * 1.20, lit(c, .20))
-        p.oval(x + 2, y + 1, 1.8, 2, (141, 86, 84), None)
-    p.plate([(-18,0),(17,0),(21,16),(11,28),(-10,28),(-20,17)], (132, 97, 78))
-    for x in (-12,-4,4,12):
-        p.oval(x, 15, 2.7, 2.5, (246, 167, 99))
-
-
-def gate(p):
-    c, s = p.color, p.step
-    for side in (-1, 1):
-        p.limb([(side*15,14),(side*20,27+s*side*6),(side*21,36+s*side*6)], (111, 83, 63), 14)
-        p.plate([(side*17,-19),(side*43,-16),(side*47,-1),(side*39,18+s*side*4),(side*24,15),(side*19,1)], (142, 107, 76))
-        p.line([(side*30,-10),(side*38,-8),(side*35,8+s*side*4)], (205, 152, 99), 3)
-    p.plate([(-28,-12),(-25,-30),(-12,-42),(13,-42),(27,-28),(29,-8),(21,19),(8,27),(-12,27),(-24,15)], (147, 111, 77))
-    p.plate([(-19,-19),(19,-19),(17,16),(0,22),(-16,15)], (77, 64, 59))
-    for x in (-12,-4,4,12):
-        p.line([(x,-15),(x,11)], lit(c, -.07), 3.7)
-    p.plate([(-14,-33),(10,-35),(16,-25),(9,-15),(-8,-14),(-16,-23)], lit(c, .20))
-    p.line([(-8,-22),(9,-22)], (246, 194, 103), 2.9)
-
-
-def furnace(p):
-    c, s = p.color, p.step
-    p.limb([(-9,10),(-18,25-s*7),(-19,34-s*6)], (124, 75, 57), 14)
-    p.limb([(11,13),(20,24+s*7),(20,35+s*6)], (112, 70, 56), 16)
-    p.plate([(-28,-9),(-26,-27),(-12,-34),(8,-29),(25,-16),(30,6),(11,26),(-14,24),(-29,10)], (124, 76, 57))
-    p.plate([(-16,-13),(-8,-24),(11,-21),(20,-7),(15,17),(-13,17),(-20,6)], (94, 60, 51))
-    for y in (-9,-2,5,12):
-        p.line([(-13,y),(12,y-1)], lit(c, .31 + abs(s) * .24), 3)
-    p.plate([(-23,-12),(-38,-22),(-45,-15),(-42,8),(-28,11),(-21,2)], (141, 87, 62))
-    y = s * 6
-    p.plate([(21,-22+y),(40,-28+y),(48,-16+y),(46,14+y),(34,28+y),(20,19+y),(19,-3+y)], (154, 87, 58))
-    p.line([(27,-13+y),(39,-15+y),(40,0+y),(32,15+y)], (244, 139, 74), 4)
-    p.plate([(-10,-30),(8,-33),(13,-22),(4,-12),(-9,-17)], lit(c, .13))
-    p.line([(-7,-21),(7,-22)], (253, 199, 104), 2.5)
-
-
-def mire(p):
-    c, s = p.color, p.step
-    legs(p, [-4, 14], [31, 30], [47, 42], (113, 123, 69), 10)
-    p.flesh(0, 12, 24, 20, (120, 114, 69))
-    p.plate([(-43,-4),(-38,-20),(-24,-33),(5,-39),(31,-31),(43,-16),(45,-4),(31,6),(-26,9)], (126, 143, 78))
-    p.plate([(-38,-5),(-28,-22),(-10,-31),(13,-32),(25,-21),(19,-10),(-4,0)], (161, 164, 99))
-    for x,y,r in [(-23,-17,7),(-7,-25,6),(13,-22,8),(30,-12,6),(0,-7,5)]:
-        p.oval(x, y, r, r * .67, lit(c, .16))
-    p.line([(-21,9),(-10,13),(0,10+s*2),(11,13),(21,8)], (216, 189, 113), 3)
-    for x in (-10, 9):
-        p.oval(x, 19, 3.5, 3, (203, 234, 123))
-
-
-def signal(p):
-    c = p.color
-    for side in (-1, 1):
-        t = p.step * side * 5
-        p.limb([(side*6,-1),(side*26,4+t),(side*39,22+t),(side*43,35+t)], (111, 106, 138), 8)
-        p.joint(side*36, 22+t, 5, (102, 91, 131), c)
-    p.limb([(0,5),(8,20),(-3+p.sway*5,39)], (99, 94, 124), 9)
-    p.plate([(-10,-30),(6,-31),(15,4),(9,20),(-10,20),(-15,5)], (98, 87, 130))
-    for y, width in [(-29,13),(-21,22),(-12,26),(1,22)]:
-        p.oval(0, y, width, 5.4, (108, 92, 144))
-        p.line([(-width+2,y-1),(width-2,y-1)], lit(c, .22), 2.1)
-    p.plate([(-2,-47),(4,-45),(7,-27),(-5,-26)], lit(c, -.05))
-    x = 18 * p.sway
-    p.line([(2,-43),(x*.55,-34),(x*.60,-38),(x,-27)], (230, 209, 249), 2.2)
-    p.joint(0, 11, 6, (71, 65, 107), (242, 209, 255))
-
-
-def winter(p):
-    c, s = p.color, p.step
-    for side in (-1, 1):
-        y = 19 + s * side * 6
-        p.plate([(side*4, 5),(side*26,2),(side*35,y),(side*31,y+16),(side*13,y+19),(side*8,y)], (101, 141, 157))
-    p.plate([(-31,-15),(-20,-31),(-9,-24),(4,-39),(15,-26),(30,-32),(36,-13),(25,13),(5,20),(-23,15)], (103, 151, 171))
-    p.plate([(-20,-27),(-9,-26),(-1,-10),(-7,4),(-24,1),(-30,-12)], lit(c, .14))
-    p.plate([(16,-21),(30,-23),(44,-9),(45,11-s*4),(31,23-s*4),(15,7)], (151, 196, 206))
-    p.plate([(-24,-11),(-38,-19),(-46,-2),(-37,17+s*4),(-20,13)], (140, 184, 201))
-    p.plate([(-13,-16),(0,-35),(15,-17),(12,-1),(3,11),(-10,6)], (174, 212, 217))
-    p.line([(-7,-7),(7,-9)], (91, 140, 175), 3.2)
-
-
-def zero(p):
-    c, s = p.color, p.step
-    b = s * 4
-    for i, (x, y) in enumerate([(-37,-26),(-43,6),(-30,32),(29,29),(43,7),(36,-27)]):
-        ripple = math.sin(p.phase + i * .9) * 6
-        p.limb([(x*.28,y*.36+b),(x*.62,y*.70+b+ripple*.4),(x,y+ripple)], (137, 77, 77), 7)
-        p.plate([(x-4,y+ripple-4),(x+6,y+ripple),(x+4,y+ripple+5),(x-6,y+ripple+4)], (149, 104, 92))
-    p.plate([(-9,-39+b),(11,-40+b),(23,-21+b),(26,6+b),(9,29+b),(-10,27+b),(-25,4+b),(-20,-23+b)], (139, 83, 79))
-    p.plate([(-7,-34+b),(8,-34+b),(17,-18+b),(17,3+b),(5,22+b),(-8,16+b),(-16,-3+b),(-13,-21+b)], lit(c, .25))
-    p.oval(0, -5+b, 9 + abs(s) * 2, 18, (247, 194, 152))
-    p.oval(-2, -9+b, 3.8, 10, (255, 229, 185), None)
-    p.line([(-14,-9+b),(-8,-6+b),(-12,2+b),(-6,11+b)], (131, 70, 66), 2.2)
-    p.line([(15,-18+b),(11,-10+b),(14,-1+b),(8,9+b)], (151, 81, 69), 2.2)
-
-
-FORMS = {
-    "drifter": drifter, "runner": runner, "bulwark": bulwark, "cinder": cinder,
-    "frost": frost, "spitter": spitter, "split": split, "static": static,
-    "shield": shield, "lurker": lurker, "leech": leech, "husk": husk,
-    "alpha": alpha, "warden": warden, "oracle": oracle, "gate": gate,
-    "furnace": furnace, "mire": mire, "signal": signal, "winter": winter, "zero": zero,
+VARIANTS = {
+    "drifter": ["drifter-longcoat", "drifter-worker"],
+    "runner": ["runner-hood", "runner-tracksuit"],
 }
 
 
-def enemy_frame(spec, frame):
-    sprite = Sprite(spec["color"], frame)
-    FORMS[spec["id"]](sprite)
-    return sprite.image.resize((CELL, CELL), Image.Resampling.BOX)
+@dataclass(frozen=True)
+class Look:
+    coat: str
+    pants: str
+    skin: str
+    gear: str = ""
+    hair: str = "#483931"
+
+
+LOOKS = {
+    "drifter": Look("#657c77", "#524d4a", "#b8b396", hair="#473a30"),
+    "drifter-longcoat": Look("#716c53", "#4c5350", "#b6af95", "parka"),
+    "drifter-worker": Look("#727f69", "#3d494d", "#a69978", "apron"),
+    "runner": Look("#ad5843", "#354044", "#c5b69a", hair="#352b29"),
+    "runner-hood": Look("#85574a", "#474244", "#a49d87", "hoodie"),
+    "runner-tracksuit": Look("#a96849", "#4f4541", "#c5a995", "stripes"),
+    "bulwark": Look("#77744e", "#474943", "#baaa89", "harness"),
+    "cinder": Look("#6c5147", "#443d3a", "#a78d79", "burn", "#392e2c"),
+    "frost": Look("#657985", "#3f4e58", "#bbc2b7", "frost"),
+    "spitter": Look("#7d8759", "#545144", "#b3ba8b", "throat"),
+    "split": Look("#8b6d73", "#45404b", "#c2a698", "split"),
+    "static": Look("#6c6382", "#403d53", "#bbb0bb", "wire"),
+    "shield": Look("#777b51", "#565040", "#b6ae8e", "shield"),
+    "lurker": Look("#846455", "#3b3d36", "#bdad90", hair="#603d2e"),
+    "leech": Look("#a5977f", "#524149", "#bb9a8f", "medic", "#643b32"),
+    "husk": Look("#838780", "#4c5655", "#b9b5a8", "harness"),
+    "alpha": Look("#985748", "#4a423b", "#bd9e87", "stripes"),
+    "warden": Look("#566b67", "#414947", "#b4b3a0", "riot"),
+    "oracle": Look("#8b7862", "#57464a", "#bda88c", "split"),
+    "gate": Look("#7c6351", "#494440", "#bca48a", "chain"),
+    "furnace": Look("#824f42", "#483d3b", "#bf8b71", "burn"),
+    "mire": Look("#727b47", "#4c5140", "#b0b18b", "throat"),
+    "signal": Look("#766587", "#454250", "#baaab5", "wire"),
+    "winter": Look("#718d9a", "#475d66", "#b8c8c4", "frost"),
+    "zero": Look("#90645e", "#564047", "#d2b39f", "patient", "#705049"),
+}
+
+
+@dataclass(frozen=True)
+class Anatomy:
+    # Positions in atlas pixels. Limbs are listed left then right.
+    head: tuple
+    torso: tuple
+    shoulders: tuple
+    elbows: tuple
+    hands: tuple
+    knees: tuple
+    feet: tuple
+    stride: float
+    swing: float
+    face: str
+    arm_widths: tuple = (1, 1)
+    leg_width: float = 1
+
+
+ANATOMY = {
+    "drifter": Anatomy((-5,-29,.85,1.03,-3), (0,-3,.74,1.12),
+        ((-10,-11),(12,-15)), ((-19,2),(23,-5)), ((-15,22),(11,21)),
+        ((-8,19),(7,15)), ((-13,38),(8,34)), 7, .70, "bob", (.78,.85), .74),
+    "drifter-longcoat": Anatomy((3,-33,.74,.97,4), (0,-1,.85,1.37),
+        ((-13,-16),(14,-16)), ((-26,-3),(24,-7)), ((-32,10),(19,13)),
+        ((-9,21),(10,22)), ((-11,37),(12,36)), 5, .40, "hood", (.73,.81), .7),
+    "drifter-worker": Anatomy((4,-18,1.02,.86,-2), (1,2,1.12,1.01),
+        ((-19,-7),(20,-10)), ((-25,9),(30,7)), ((-26,26),(16,21)),
+        ((-13,20),(13,21)), ((-17,32),(15,33)), 5, .58, "cap", (1.11,.96), 1.08),
+    "runner": Anatomy((9,-8,.73,.84,4), (-2,-2,.77,.75),
+        ((-12,-11),(9,-10)), ((-25,-13),(22,9)), ((-21,2),(8,25)),
+        ((-12,14),(15,21)), ((-20,19),(20,31)), 14, .9, "cap", (.69,.72), .78),
+    "runner-hood": Anatomy((-5,6,.85,.80,-3), (0,-8,.89,.70),
+        ((-14,-14),(13,-13)), ((-28,-6),(24,-20)), ((-23,14),(28,-10)),
+        ((-10,11),(12,16)), ((-14,18),(15,31)), 12, .86, "hood", (.72,.82), .74),
+    "runner-tracksuit": Anatomy((6,-24,.74,.97,5), (0,-4,.74,.97),
+        ((-13,-13),(11,-14)), ((-23,4),(21,-4)), ((-11,21),(28,10)),
+        ((-9,17),(14,19)), ((-16,35),(16,26)), 11, 1.01, "cracked", (.65,.73), .71),
+    "bulwark": Anatomy((2,-27,.85,.86,0), (0,-1,1.35,1.16),
+        ((-21,-13),(21,-13)), ((-30,0),(27,2)), ((-25,15),(24,17)),
+        ((-15,23),(14,22)), ((-17,33),(16,33)), 5, .30, "respirator", (1.28,1.25), 1.22),
+    "cinder": Anatomy((-10,-22,.76,.94,-3), (0,-3,.77,1),
+        ((-11,-14),(12,-9)), ((-23,8),(20,3)), ((-24,30),(20,3)),
+        ((-6,21),(12,14)), ((-3,38),(15,31)), 6, .55, "charred", (.83,.85), .80),
+    "frost": Anatomy((0,-29,.85,.87,0), (0,-2,.94,1.10),
+        ((-16,-12),(15,-12)), ((-18,6),(17,7)), ((-6,7),(5,9)),
+        ((-6,21),(6,22)), ((-6,39),(7,39)), 4, .28, "hood", (.92,.92), .84),
+    "spitter": Anatomy((0,1,1.14,1.13,0), (0,-8,.97,1.12),
+        ((-14,-17),(15,-17)), ((-26,-7),(26,-7)), ((-31,13),(31,13)),
+        ((-7,13),(8,16)), ((-13,32),(13,30)), 2, 1.45, "gullet", (.74,.74), .72),
+    "split": Anatomy((9,-24,.83,1.01,1), (1,-2,1.18,.95),
+        ((-18,-12),(19,-11)), ((-32,4),(26,-2)), ((-34,24),(23,25)),
+        ((-13,18),(8,21)), ((-16,34),(10,37)), 6, .58, "cracked", (.90,1.15), .95),
+    "static": Anatomy((3,-30,.66,1.04,2), (0,-6,.56,1.18),
+        ((-8,-17),(9,-17)), ((-24,-15),(20,-24)), ((-32,2),(33,-25)),
+        ((-4,16),(8,19)), ((-3,33),(15,29)), 3, 1.70, "bandage", (.56,.53), .52),
+    "shield": Anatomy((10,-24,.80,.90,2), (1,-1,1.01,1.05),
+        ((-14,-10),(18,-12)), ((-23,3),(31,2)), ((-24,14),(33,18)),
+        ((-12,20),(12,20)), ((-14,35),(13,35)), 5, .42, "helmet", (1,1.08), 1.05),
+    "lurker": Anatomy((4,6,.82,.77,3), (0,-9,.88,.62),
+        ((-12,-11),(13,-10)), ((-26,-3),(25,4)), ((-36,23),(33,25)),
+        ((-14,-13),(16,-12)), ((-22,-25),(19,-28)), 8, 1.16, "blind", (.88,.96), .78),
+    "leech": Anatomy((-4,-32,.78,1.19,-2), (0,3,.74,1.38),
+        ((-11,-15),(12,-13)), ((-23,-1),(19,0)), ((-33,11),(30,19)),
+        ((-9,21),(8,19)), ((-12,37),(10,36)), 4, .40, "veil", (.67,.68), .66),
+    "husk": Anatomy((1,-27,.89,.94,-1), (0,-3,.91,1.17),
+        ((-14,-15),(15,-15)), ((-30,0),(30,-1)), ((-18,20),(21,21)),
+        ((-10,21),(10,21)), ((-12,39),(12,38)), 5, .74, "skull", (.72,.72), .72),
+    "alpha": Anatomy((-5,-2,.99,.92,-4), (-2,-11,1.29,.72),
+        ((-19,-15),(20,-15)), ((-33,-8),(29,-3)), ((-34,16),(34,28)),
+        ((-11,9),(13,11)), ((-15,27),(18,31)), 9, .92, "jaw", (1.48,1.54), 1.02),
+    "warden": Anatomy((-7,-21,.91,.86,-1), (-1,-3,1.22,1.05),
+        ((-18,-14),(19,-14)), ((-28,2),(32,0)), ((-29,18),(31,20)),
+        ((-13,20),(13,21)), ((-16,36),(16,36)), 4, .36, "visor", (1.30,1.24), 1.16),
+    "oracle": Anatomy((10,-10,.73,1.02,2), (2,-4,.93,1.12),
+        ((-15,-16),(16,-15)), ((-23,-4),(30,-4)), ((-21,23),(34,16)),
+        ((-8,16),(18,14)), ((-12,32),(23,30)), 5, .55, "veil", (.77,.84), .85),
+    "gate": Anatomy((0,-16,1.06,.89,0), (0,-3,1.78,1.26),
+        ((-25,-17),(25,-17)), ((-37,-3),(37,-3)), ((-36,22),(36,19)),
+        ((-16,20),(17,21)), ((-20,35),(21,36)), 5, .45, "jaw", (1.45,1.45), 1.35),
+    "furnace": Anatomy((-15,-27,.81,.92,-1), (-10,-1,1.12,1.08),
+        ((-26,-11),(9,-13)), ((-32,4),(28,-7)), ((-25,27),(37,8)),
+        ((-17,19),(11,17)), ((-19,34),(15,32)), 5, .45, "charred", (1.09,1.75), 1.14),
+    "mire": Anatomy((0,0,1.04,.83,0), (0,-5,1.52,1.10),
+        ((-23,-12),(23,-11)), ((-34,-1),(35,-1)), ((-34,20),(36,23)),
+        ((-14,16),(14,19)), ((-21,31),(21,34)), 4, .70, "gullet", (1.07,1.12), 1.1),
+    "signal": Anatomy((3,-24,.78,1.05,0), (0,-6,.83,1.34),
+        ((-11,-17),(13,-18)), ((-27,-6),(25,-12)), ((-37,6),(38,-3)),
+        ((-10,17),(10,20)), ((-11,39),(11,38)), 4, 1.20, "bandage", (.83,.85), .83),
+    "winter": Anatomy((0,-2,.93,.84,0), (0,-7,1.55,1.02),
+        ((-22,-15),(22,-15)), ((-34,0),(33,0)), ((-41,14),(39,21)),
+        ((-13,19),(13,20)), ((-17,32),(18,33)), 4, .62, "mask", (1.37,1.35), 1.28),
+    "zero": Anatomy((0,-33,.70,1.13,0), (0,-5,.62,1.39),
+        ((-10,-17),(10,-17)), ((-28,-18),(28,-18)), ((-43,-12),(43,-12)),
+        ((-5,15),(8,20)), ((-5,34),(15,29)), 2, 1.60, "blank", (.57,.57), .59),
+}
+
+def mix(a, b, amount):
+    return tuple(round(x + (y - x) * amount) for x, y in zip(a, b))
+
+
+def shade(color, amount):
+    return mix(color, LIGHT if amount >= 0 else INK, abs(amount))
+
+
+class Zombie:
+    def __init__(self, spec, frame):
+        self.look = look = LOOKS[spec["id"]]
+        self.kind = spec["id"]
+        self.rig = ANATOMY[self.kind]
+        self.coat = ImageColor.getrgb(look.coat)
+        self.pants = ImageColor.getrgb(look.pants)
+        self.skin = ImageColor.getrgb(look.skin)
+        self.hair = ImageColor.getrgb(look.hair)
+        self.accent = ImageColor.getrgb(spec["color"])
+        self.phase = frame * math.tau / WALK_FRAMES
+        self.step = math.sin(self.phase)
+        self.sway = math.cos(self.phase)
+        self.image = Image.new("RGBA", (CELL * SCALE, CELL * SCALE))
+        self.draw = ImageDraw.Draw(self.image)
+
+    def point(self, x, y):
+        return tuple(round((value + CELL / 2) * SCALE) for value in (x, y))
+
+    def line(self, points, color, width=1):
+        self.draw.line([self.point(*p) for p in points], fill=color, width=round(width * SCALE), joint="curve")
+
+    def shape(self, points, color, outline=None, width=1):
+        self.draw.polygon([self.point(*p) for p in points], fill=color, outline=outline, width=round(width * SCALE))
+
+    def oval(self, x, y, rx, ry, color):
+        self.draw.ellipse((*self.point(x - rx, y - ry), *self.point(x + rx, y + ry)), fill=color)
+
+    def segment(self, start, end, start_width, end_width, color):
+        x, y = start
+        ex, ey = end
+        length = max(1, math.hypot(ex - x, ey - y))
+        nx, ny = (ey - y) / length, (x - ex) / length
+        a = (x + nx * start_width, y + ny * start_width)
+        b = (ex + nx * end_width, ey + ny * end_width)
+        self.shape([a, b, (ex - nx * end_width, ey - ny * end_width),
+                    (x - nx * start_width, y - ny * start_width)], color, INK, 1.1)
+        self.line([a, b], shade(color, .21), 1.15)
+
+    def leg(self, side, x, y, stride):
+        rig = self.rig
+        sign = -1 if side == 0 else 1
+        cloth = shade(self.pants, .10 if side == 0 else -.21)
+        width = rig.leg_width
+        tx, ty, sx, sy = rig.torso
+        kx, ky = rig.knees[side]
+        fx, fy = rig.feet[side]
+        knee = (kx + x * .6, ky + stride * .50)
+        foot = (fx - self.sway * sign * min(3, rig.stride * .25), fy + stride)
+        self.segment((tx + x + sign * 6 * sx, ty + 9 * sy + y), knee, 5.8*width, 4.8*width, cloth)
+        self.oval(*knee, 4.4*width, 4.4*width, cloth)
+        self.segment(knee, foot, 4.6*width, 3.2*width, shade(cloth, -.12))
+        fx, fy = foot
+        self.shape([(fx-4*width,fy-3),(fx+3*width,fy-3),(fx+5*width,fy+5),
+                    (fx+2*width,fy+8),(fx-5*width,fy+6)], shade(cloth, -.53), INK)
+        self.line([(fx-3*width,fy+1),(fx+3*width,fy+1)], shade(cloth, .26), 1.2)
+
+    def arm(self, shoulder, elbow, wrist, side):
+        width = self.rig.arm_widths[side]
+        coat = shade(self.coat, .06 if side == 0 else -.21)
+        skin = shade(self.skin, -.12 if side == 0 else -.31)
+        self.segment(shoulder, elbow, 6*width, 4.2*width, coat)
+        self.oval(*elbow, 3.9*width, 3.9*width, skin)
+        if elbow == wrist:
+            self.oval(*elbow, 2.1, 2.6, BLOOD)
+            return
+        self.segment(elbow, wrist, 4.1*width, 2.9*width, skin)
+        x, y = wrist
+        if width > 1.3:
+            self.oval(x, y+3, 6*width, 5.8*width, INK)
+            self.oval(x-1, y+1.5, 4.6*width, 4.5*width, skin)
+            self.line([(x-3*width,y),(x+3*width,y-1)], shade(skin,.20), 2)
+            return
+        fingers = [(-3,-3),(2,-3),(5,2),(4,5),(2,3),(1,8),(-1,8),(-2,5),(-4,6),(-4,1)]
+        self.shape([(x+a*width,y+b*min(width,1.15)) for a,b in fingers], skin, INK)
+        self.line([(x-1,y-3),(x-1,y+3)], shade(skin, .25), 1.3)
+
+    def body(self, x, y):
+        tx, ty, sx, sy = self.rig.torso
+        x, y = x + tx, y + ty
+        def poly(points, color, outline=None):
+            self.shape([(x+a*sx, y+b*sy) for a, b in points], color, outline)
+
+        def mark(points, color, width=1):
+            self.line([(x+a*sx, y+b*sy) for a, b in points], color, width)
+
+        c = self.coat
+        poly([(-17,-13),(-11,-18),(2,-17),(15,-14),(18,-7),(14,6),(10,14),
+              (5,12),(1,17),(-4,13),(-11,16),(-15,9),(-17,0)], c, INK)
+        poly([(-16,-12),(-9,-16),(-7,-10),(-12,-3),(-14,6),(-16,1)], shade(c, .31))
+        poly([(4,-14),(15,-11),(16,-5),(11,11),(6,13),(4,7),(7,-4)], shade(c, -.33))
+        poly([(-6,-14),(5,-15),(7,-10),(1,-1),(-5,-6)], shade(self.skin, -.28), INK)
+        mark([(-10,-9),(-7,-4),(-4,0),(-6,7),(-3,13)], shade(c, .32), 1.5)
+        mark([(-14,4),(-10,5),(-11,8),(-6,9)], shade(c, -.45), 1.85)
+        mark([(4,3),(9,4),(8,7),(12,8)], shade(c, .22), 1.3)
+        poly([(-5,7),(-2,4),(0,7),(4,7),(1,11),(1,14),(-3,12)], BLOOD)
+
+        gear = self.look.gear
+        if gear in {"riot", "shield", "harness"}:
+            plate = shade(c, -.18)
+            poly([(-12,-10),(-7,-7),(6,-7),(11,-11),(12,6),(8,11),(-9,11),(-13,5)], plate, INK)
+            mark([(-11,-8),(-8,6),(-5,10)], shade(c, .35), 2.3)
+            mark([(9,-8),(7,7),(3,10)], shade(c, .23), 2.5)
+            mark([(-5,4),(5,4)], shade(self.accent, -.26), 2)
+        elif gear in {"medic", "stripes", "chain", "patient", "apron", "parka", "hoodie"}:
+            mark([(-13,-6),(-8,-1),(7,8)], shade(self.accent, .24), 2.9)
+            if gear == "medic":
+                mark([(6,-3),(12,-3)], TEETH, 2.2)
+                mark([(9,-6),(9,0)], TEETH, 2.2)
+            elif gear == "chain":
+                for a, b in [(-11,-5),(-7,-1),(-3,2),(1,5),(6,8)]:
+                    self.oval(x+a,y+b,2.45,1.8,INK)
+                    self.oval(x+a-.3,y+b-.35,1.3,.75,shade(self.accent,.26))
+            elif gear == "patient":
+                poly([(8,-8),(14,-7),(12,-3),(7,-4)], TEETH, INK)
+            elif gear == "apron":
+                poly([(-5,-11),(4,-10),(8,0),(11,11),(6,16),(-9,13),(-8,3)], shade(c,-.24),INK)
+                mark([(-4,-6),(-6,6),(-5,11)], shade(c,.36), 2)
+            elif gear in {"parka", "hoodie"}:
+                mark([(0,-12),(-2,-3),(0,10),(1,15)], shade(c,.47), 2.1)
+        elif gear == "burn":
+            poly([(-14,-8),(-9,-10),(-7,-5),(-8,3),(-5,5),(-9,10),(-14,7)], shade(c, -.50))
+            mark([(-13,-7),(-10,-3),(-13,1),(-9,5)], shade(self.accent, -.12), 1.7)
+            mark([(7,5),(10,1),(13,1)], shade(self.accent, -.25), 1.4)
+        elif gear == "frost":
+            poly([(-15,-12),(-8,-15),(-4,-9),(-10,-6),(0,-3),(-10,4),(-15,0)], shade(self.accent, .25))
+            mark([(10,-11),(13,-8),(9,-5),(13,-2)], shade(self.accent, .40), 2.4)
+            if self.kind == "winter":
+                poly([(-24,-12),(-21,-23),(-17,-18),(-10,-23),(-8,-12),
+                      (-13,-6),(-22,-7)], shade(self.accent, -.12), INK)
+                mark([(-21,-20),(-18,-13),(-11,-12)], shade(self.accent,.46), 2.1)
+        elif gear == "split":
+            for a, b, r in [(-12,-8,5),(-14,-2,4),(-9,3,3),(10,0,4)]:
+                self.oval(x+a,y+b,r,r * .8,shade(self.skin,-.28))
+                self.oval(x+a-1,y+b-1,r * .55,r * .42,shade(self.accent,.22))
+        elif gear == "wire":
+            mark([(-14,-10),(-8,-5),(-8,5),(0,11),(6,9),(10,2),(10,-10)], INK, 3)
+            mark([(-14,-10),(-8,-5),(-8,5),(0,11),(6,9),(10,2),(10,-10)], self.accent, 1.2)
+        elif gear == "throat":
+            poly([(-6,-12),(3,-13),(7,-4),(5,2),(-2,5),(-7,-2)], shade(self.skin,-.20), INK)
+            mark([(-3,-8),(-1,-2),(-3,1)], shade(self.accent,.18), 2.8)
+
+    def head(self, x, y, sx, sy, tilt, face):
+        def points(coords):
+            return [(x + a*sx + tilt*b/12, y + b*sy) for a,b in coords]
+
+        def poly(coords, color, outline=None):
+            self.shape(points(coords), color, outline)
+
+        def line(coords, color, width=1.3):
+            self.line(points(coords), color, width)
+
+        c = self.skin
+        if face in {"bob", "veil", "hood"}:
+            backing = shade(self.coat, -.40) if face == "hood" else shade(self.hair, -.20)
+            poly([(-13,-4),(-10,-13),(1,-16),(10,-11),(13,-2),(11,14),
+                  (6,17),(-1,12),(-12,16),(-15,8)], backing, INK)
+            line([(-12,1),(-10,-8),(-5,-12)], shade(backing,.34), 2)
+        if face == "jaw":
+            outline = [(-9,-10),(1,-12),(9,-10),(12,0),(13,7),(8,13),(-7,13),(-13,6),(-12,-3)]
+        elif face == "gullet":
+            outline = [(-11,-10),(2,-13),(11,-8),(13,1),(10,13),(4,17),(-7,15),(-13,6),(-12,-3)]
+        elif face in {"skull", "blank", "bandage"}:
+            outline = [(-8,-10),(-2,-13),(5,-12),(9,-8),(10,-2),(6,5),
+                       (5,12),(0,15),(-5,10),(-6,5),(-10,0)]
+        else:
+            outline = [(-8,-9),(-4,-12),(3,-12),(8,-9),(10,-3),(9,3),
+                       (6,10),(2,13),(-4,12),(-8,7),(-10,0)]
+        poly(outline, c, INK)
+        poly([(0,-10),(6,-9),(8,-6),(9,2),(5,10),(1,11),(2,6),(5,2),(3,-1)], shade(c, -.30))
+        poly([(-8,-7),(-5,-10),(1,-10),(3,-7),(-4,-5),(-7,-1)], shade(c, .33))
+        if face == "blank":
+            line([(-4,1),(3,1)], shade(c,-.40), 1.7)
+            line([(-2,7),(1,8)], BLOOD, 1.9)
+            return
+        if face == "bandage":
+            for offset in (-8,-2,4):
+                poly([(-9,offset),(-3,offset+2),(9,offset-1),(8,offset+3),
+                      (-5,offset+5),(-9,offset+3)], shade(c,.19), INK)
+            line([(-4,0),(3,-1)], self.accent, 1.6)
+            return
+        if face in {"cap", "helmet", "visor"}:
+            helmet = self.hair if face == "cap" else shade(self.coat,-.35)
+            poly([(-11,-2),(-11,-8),(-6,-13),(5,-13),(9,-9),(12,-4),(7,-3)], helmet, INK)
+            line([(-9,-6),(-5,-10),(2,-11)], shade(helmet,.37), 2)
+            if face == "visor":
+                poly([(-10,-3),(9,-4),(9,4),(4,8),(-7,6)], shade(helmet,-.12), INK)
+                line([(-7,-1),(-1,0),(6,-1)], shade(self.accent,.19), 2.4)
+                line([(1,0),(0,3),(3,6)], shade(helmet,.38), 1.2)
+                return
+            if face == "cap":
+                poly([(-2,-6),(9,-8),(17,-4),(14,-1),(4,-2)], shade(self.coat,.10), INK)
+        elif face in {"bob", "veil"}:
+            poly([(-10,-5),(-8,-11),(-3,-13),(5,-11),(7,-8),(3,-7),
+                  (-5,-3),(-8,2),(-9,8)], shade(self.hair,.12), INK)
+        elif face == "charred":
+            poly([(-10,-5),(-5,-11),(0,-12),(-2,-5),(1,1),(-3,7),(-8,5)], shade(c,-.65))
+            line([(-7,-7),(-4,-4),(-5,0),(-3,3)], shade(self.accent,.30), 1.6)
+        elif face == "cracked":
+            line([(4,-11),(1,-6),(4,-3),(0,2),(2,6)], BLOOD, 1.9)
+
+        if face in {"mask", "respirator"}:
+            poly([(-10,-5),(8,-6),(10,3),(6,10),(-6,10),(-10,4)], shade(self.coat,-.30), INK)
+            line([(-7,-2),(-1,-1),(6,-3)], shade(self.accent,.30), 2.3)
+            for offset in (-4, 0, 4):
+                line([(offset,3),(offset,7)], shade(self.coat,.43), 1.6)
+            return
+        if face == "blind":
+            poly([(-10,-3),(-4,-5),(8,-5),(10,-1),(3,2),(-7,3)], shade(c,-.52), INK)
+        else:
+            poly([(-7,-3),(-2,-2),(-1,0),(-3,2),(-6,1)], INK)
+            poly([(1,-2),(6,-4),(7,-1),(4,1),(1,1)], INK)
+            line([(-5,-1),(-4,-1)], TEETH)
+            if face not in {"charred","cracked"}:
+                line([(3,-1),(4,-1.4)], TEETH)
+        if face == "gullet":
+            poly([(-10,4),(-3,2),(7,1),(10,5),(7,13),(1,16),(-6,12)], shade(c,-.65), INK)
+            line([(-6,5),(-1,6),(5,4)], shade(self.accent,.41), 2.5)
+            line([(2,10),(4,14),(3,19)], self.accent, 2.5)
+        elif face in {"jaw", "blind", "skull"}:
+            poly([(-8,5),(-4,3),(5,4),(9,7),(4,11),(-4,10)], INK)
+            for tooth in (-5,-2,1,4):
+                line([(tooth,5),(tooth+1,8)], TEETH, 1.35)
+        else:
+            poly([(-6,6),(-2,5),(4,5),(5,7),(2,10),(-2,10)], BLOOD)
+            line([(-3,6),(2,6)], TEETH, 1.3)
+
+    def growth(self, x, y, rx, ry):
+        self.oval(x, y, rx+1, ry+1, INK)
+        self.oval(x, y, rx, ry, shade(self.coat,-.10))
+        self.oval(x-rx*.20,y-ry*.25,rx*.71,ry*.64,shade(self.accent,-.10))
+        self.line([(x-rx*.53,y-ry*.33),(x-rx*.18,y-ry*.60),(x+rx*.16,y-ry*.58)],
+                  shade(self.accent,.29), 1.8)
+
+    def back_details(self, x, y):
+        if self.kind in {"oracle", "mire"}:
+            clusters = {
+                "oracle": [(-11,-29,13,14),(-24,-22,10,12),(-35,-11,7,10),(-13,-5,10,12)],
+                "mire": [(-27,-18,11,15),(-14,-30,13,15),(6,-29,13,16),(24,-21,13,14),(33,-8,10,11)],
+            }[self.kind]
+            for gx,gy,rx,ry in clusters:
+                self.growth(x+gx, y+gy+self.sway*1.2, rx, ry)
+        elif self.kind == "signal":
+            for side, height in [(-1,30),(1,20)]:
+                pole = x + side*18
+                self.line([(pole,y-8),(pole+side*4,y-26),(pole+side*2,y-16-height)], INK, 4)
+                self.line([(pole+side*2,y-19),(pole+side*2,y-16-height)], self.accent, 1.8)
+                self.line([(pole-side*6,y-7-height),(pole+side*9,y-10-height)], shade(self.accent,.34), 2.7)
+        elif self.kind == "winter":
+            self.shape([(x-41,y-9),(x-32,y-25),(x-23,y-43),(x-18,y-30),(x-7,y-38),
+                        (x+1,y-20),(x+15,y-34),(x+25,y-28),(x+36,y-39),
+                        (x+44,y-13),(x+26,y-4),(x-24,y+1)], shade(self.accent,-.23), INK, 1.4)
+            self.line([(x-36,y-11),(x-24,y-37),(x-24,y-17),(x-8,y-25),
+                       (x-3,y-11),(x+18,y-27),(x+21,y-13),(x+37,y-29)], shade(self.accent,.43), 2.5)
+        elif self.kind == "zero":
+            for side in (-1,1):
+                for offset in (0, 8):
+                    sway = self.step * 6 * side
+                    self.line([(x+side*6,y-14),(x+side*(15+offset),y+3),
+                               (x+side*(13+offset)+sway,y+20),(x+side*(23+offset)+sway,y+42-offset)], INK, 4)
+                    self.line([(x+side*6,y-14),(x+side*(15+offset),y+3),
+                               (x+side*(13+offset)+sway,y+20),(x+side*(23+offset)+sway,y+42-offset)],
+                              shade(self.accent,-.18), 2)
+        elif self.kind == "leech":
+            self.shape([(x-11,y-13),(x+10,y-13),(x+16,y+13),(x+22,y+36),(x+14,y+33),
+                        (x+9,y+41),(x+1,y+34),(x-9,y+41),(x-11,y+33),(x-22,y+36),(x-17,y+15)],
+                       shade(self.coat,-.21), INK)
+            self.line([(x-13,y+12),(x-18,y+32)], shade(self.coat,.24), 2.2)
+        elif self.kind == "husk":
+            for side in (-1,1):
+                for index in range(3):
+                    sx, sy = x+side*12, y-17+index*8
+                    self.shape([(sx,sy+6),(sx+side*(15-index*2),sy-8),
+                                (sx+side*(16-index*2),sy-3),(sx+side*4,sy+8)],
+                               shade(self.skin,.16-index*.08), INK)
+
+    def front_details(self, x, y):
+        if self.kind == "split":
+            self.growth(x-17,y-11,10,11)
+            self.head(x-15,y-18,.72,.75,-4,"skull")
+        elif self.kind == "shield":
+            sx, sy = x-22, y+6-self.step*2
+            self.shape([(sx-15,sy-23),(sx+9,sy-25),(sx+16,sy-14),(sx+12,sy+22),
+                        (sx+2,sy+29),(sx-15,sy+21),(sx-19,sy-12)], shade(self.coat,-.14), INK, 1.6)
+            self.line([(sx-14,sy-16),(sx-11,sy+19),(sx+1,sy+23)], shade(self.coat,.53), 3)
+            self.line([(sx-14,sy-11),(sx+11,sy-13)], LIGHT, 3.4)
+        elif self.kind == "furnace":
+            sx, sy = x+32, y+5+self.sway*3
+            self.shape([(sx-13,sy-14),(sx-5,sy-22),(sx+9,sy-18),(sx+16,sy-8),(sx+13,sy+10),
+                        (sx+5,sy+22),(sx-10,sy+19),(sx-16,sy+9)], shade(self.skin,-.23), INK, 2)
+            self.shape([(sx-12,sy-11),(sx-4,sy-18),(sx+6,sy-15),(sx+11,sy-8),
+                        (sx+7,sy+6),(sx-6,sy+9)], shade(self.skin,.07))
+            self.line([(sx-7,sy-14),(sx+1,sy-8),(sx-4,sy-2),(sx+3,sy+2),(sx-1,sy+13)],
+                      shade(self.accent,.32), 3.4)
+        elif self.kind == "warden":
+            for side in (-1,1):
+                sx, sy = x+side*26, y-8+side*self.step*2
+                self.shape([(sx-side*6,sy-11),(sx+side*7,sy-12),(sx+side*14,sy-5),
+                            (sx+side*11,sy+7),(sx+side*3,sy+10),(sx-side*7,sy+4)],
+                           shade(self.coat,-.05),INK,1.7)
+                self.line([(sx-side*4,sy-8),(sx+side*7,sy-8),(sx+side*10,sy-5)],
+                          shade(self.accent,.21),2.5)
+        elif self.kind == "gate":
+            for side in (-1, 1):
+                sx = x + side*27
+                self.shape([(sx-side*7,y-16),(sx-side*3,y-27),(sx+side*7,y-25),
+                            (sx+side*12,y-17),(sx+side*5,y-10),(sx-side*6,y-11)],
+                           shade(self.coat,-.15), INK, 1.5)
+                self.line([(sx-side*2,y-24),(sx+side*6,y-22)], shade(self.accent,.26), 2.8)
+            for i in range(-4, 5):
+                cx = x + i*6
+                cy = y + 14 + (4-abs(i))*2 + i*self.step*.8
+                self.oval(cx,cy,4.1,3.1,INK)
+                self.oval(cx,cy-.35,2.6,1.6,shade(self.accent,.30))
+                self.oval(cx,cy+.4,1.35,.75,shade(self.coat,-.49))
+        elif self.kind == "drifter":
+            self.shape([(x-3,y-16),(x+3,y-13),(x+2,y+4),(x-4,y+8),(x-7,y+4)],
+                       shade(self.coat,.30),INK)
+        elif self.kind == "runner":
+            self.line([(x-11,y-6),(x-7,y+5),(x+6,y+6)], shade(self.accent,.55), 3.0)
+
+    def paint(self):
+        rig = self.rig
+        x = self.sway * (1.1 if rig.leg_width > 1.1 else 2)
+        y = abs(self.step) * (2.5 if self.kind in {"runner","lurker"} else 1.4)
+        if self.kind in TIMED_FORMS or self.kind == "spitter":
+            y = self.step * 2.5
+        stride = self.step * rig.stride
+        far = 0 if stride > 0 else 1
+        self.back_details(x, y)
+        for side in (far, 1-far):
+            self.leg(side, x, y, stride if side else -stride)
+
+        def draw_arm(side):
+            swing = (stride if side == 0 else -stride) * rig.swing
+            sx, sy = rig.shoulders[side]
+            ex, ey = rig.elbows[side]
+            wx, wy = rig.hands[side]
+            elbow = (x+ex, y+ey+swing*.65)
+            wrist = (x+wx, y+wy+swing)
+            if (wx,wy) == (ex,ey):
+                wrist = elbow
+            self.arm((x+sx,y+sy), elbow, wrist, side)
+
+        draw_arm(far)
+        self.body(x, y)
+        draw_arm(1-far)
+        self.front_details(x, y)
+        hx, hy, sx, sy, tilt = rig.head
+        self.head(x+hx, y+hy, sx, sy, tilt+self.sway*1.6, rig.face)
+        return self.image.resize((CELL, CELL), Image.Resampling.BOX)
+
+
+def enemy_frame(spec, frame, variant=None):
+    return Zombie(spec if variant is None else {**spec, "id": variant}, frame).paint()

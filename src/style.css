@@ -407,7 +407,7 @@ kbd { display: inline-grid; place-items: center; min-width: 23px; min-height: 22
 .battle-tools, .battle-loadout { position: absolute; top: var(--rail-offset); display: grid; gap: 5px; }
 .battle-tools { left: var(--hud-edge); }
 .battle-tools .icon-button[aria-expanded="true"] { color: #ffdc9c; border-color: #edb46f; background: linear-gradient(#6a482a, #382d21); }
-.battle-loadout { right: var(--hud-edge); justify-items: end; }
+.battle-loadout { right: var(--hud-edge); justify-items: end; gap: 4px; }
 .skill-slot {
   position: relative;
   display: grid;
@@ -424,25 +424,23 @@ kbd { display: inline-grid; place-items: center; min-width: 23px; min-height: 22
 .skill-slot svg { width: 19px; height: 19px; }
 .skill-portrait { display: block; width: 100%; height: 100%; object-fit: contain; }
 button.skill-slot {
-  width: clamp(72px, 16vw, 86px);
-  height: 53px;
-  grid-template-rows: 34px auto;
+  width: clamp(44px, 12vw, 52px);
+  height: 44px;
+  grid-template-rows: 25px auto;
   align-content: end;
-  padding: 2px 3px 4px;
+  padding: 2px 1px 3px;
   background: linear-gradient(150deg, color-mix(in srgb, var(--rarity) 22%, #223035), #101b20 73%);
 }
-button.skill-slot .skill-portrait { width: 66%; height: 34px; }
-.skill-slot b { font-size: 10px; white-space: nowrap; color: #fff3dc; }
+button.skill-slot .skill-portrait { width: 78%; height: 25px; }
+.skill-slot b { max-width: 100%; overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; color: #fff3dc; }
 .skill-slot .skill-level { position: absolute; right: 3px; top: 3px; font: 800 8px var(--mono); color: var(--rarity); }
-.skill-slot .skill-standby { position: absolute; top: 3px; left: 3px; display: none; color: #dbe7d7; font-size: 8px; }
+.skill-slot .skill-standby { position: absolute; top: 4px; left: 4px; display: none; width: 4px; height: 4px; border-radius: 50%; background: #dbe7d7; }
 .skill-slot.awaiting-target .skill-standby { display: block; }
 .skill-slot i { position: absolute; inset: auto 0 0; height: 2px; width: calc(var(--charge, 1) * 100%); background: var(--rarity); }
 .skill-slot:hover { border-color: #ffedc7; }
 .skill-slot[aria-pressed="true"] { border-color: #fff1c8; box-shadow: 0 0 0 1px var(--rarity), inset 0 0 0 2px #152023b8; }
 .range-preview { position: absolute; bottom: 82px; left: var(--hud-edge); display: flex; align-items: center; gap: 6px; padding: 4px 5px 4px 9px; background: #172326ed; border: 1px solid #87917c; color: #fff1d0; font-size: 11px; }
 .range-preview .secondary { min-height: 27px; padding: 3px 6px; font-size: 11px; }
-button.weapon-slot { height: 57px; grid-template-rows: 38px auto; }
-button.weapon-slot .skill-portrait { height: 38px; }
 .empty-slot { --rarity: #b8c0aa; background: #1a2425ce; border-color: #8c938172; color: #bbc3b179; }
 .empty-slot svg { width: 12px; height: 12px; }
 .damage-panel {
@@ -650,6 +648,17 @@ button.weapon-slot .skill-portrait { height: 38px; }
   .stage-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .brand { gap: 5px; }
   .brand-type strong { letter-spacing: .06em; }
+}
+@media (max-width: 780px) and (orientation: portrait) {
+  .combat-main { height: 100dvh; }
+  .combat-layout { width: 100%; height: 100%; }
+  .combat-layout::before, .combat-layout::after { display: none; }
+  .battlefield {
+    --hud-edge: max(7px, env(safe-area-inset-left), env(safe-area-inset-right));
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
 }
 @media (max-height: 470px) and (min-width: 781px) {
   .combat-layout { grid-template-columns: 145px auto 145px; }

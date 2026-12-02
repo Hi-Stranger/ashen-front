@@ -36,9 +36,13 @@ const opened = (page) => page.locator('dialog[open]');
 async function checkCombatControls(page, mobile = false) {
   const action = (locator) => mobile ? locator.tap() : locator.click();
   const battlefield = await page.locator('.battlefield').boundingBox();
+  if (mobile) {
+    assert.deepEqual(battlefield, { x: 0, y: 0, ...page.viewportSize() });
+    assert.deepEqual(await page.locator('#arena canvas').boundingBox(), battlefield);
+  }
   const speed = button(page, '切换战斗速度');
   const damage = button(page, '伤害统计');
-  const enemies = button(page, '怪物介绍');
+  const enemies = button(page, '丧尸情报');
   const rifle = button(page, '哨戒步枪 Lv.1');
   assert.equal(await rifle.locator('b').textContent(), '哨戒步枪');
   assert.match(await rifle.locator('.skill-portrait').getAttribute('src'), /skills\/rifle\.webp$/);
@@ -80,12 +84,12 @@ async function checkCombatControls(page, mobile = false) {
   assert.match(await rangePreview.locator('strong').textContent(), /有效范围/);
   await action(rangePreview.getByRole('button', { name: '技能详情' }));
   assert.equal(await overview.locator('.overview-card.inspected').getAttribute('data-skill'), 'rifle');
-  assert.match(await overview.locator('.overview-card.inspected .skill-trigger').textContent(), /画面下方 73%/);
+  assert.match(await overview.locator('.overview-card.inspected .skill-trigger').textContent(), /画面下方 90%/);
   await page.keyboard.press('Escape');
   await overview.waitFor({ state: 'hidden' });
   await action(rifle);
   await rangePreview.waitFor({ state: 'hidden' });
-  log.actions.push({ label: mobile ? 'mobile' : 'desktop', verified: '倍率循环、开局五个空槽、实时伤害和筛选、怪物与技能详情、暂停与恢复' });
+  log.actions.push({ label: mobile ? 'mobile' : 'desktop', verified: '倍率循环、开局五个空槽、实时伤害和筛选、丧尸与技能详情、暂停与恢复' });
 }
 
 async function waitForResult(page, label, capture) {

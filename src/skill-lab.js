@@ -159,12 +159,12 @@ export async function openSkillLab(app, skin, onSound, onExit) {
           ${toggle('lab-auto', '按冷却自动施放')}
         </section>
         <section class="lab-panel" aria-labelledby="lab-target-title">
-          <div class="lab-section-head"><h2 id="lab-target-title">怪物靶场</h2><button class="secondary" id="lab-reset">重置靶场</button></div>
-          <button class="picker-face" id="lab-enemy" aria-label="选择怪物类型" aria-haspopup="dialog">${pickerFace(enemyById[run.enemyId], enemyTile)}</button>
+          <div class="lab-section-head"><h2 id="lab-target-title">丧尸靶场</h2><button class="secondary" id="lab-reset">重置靶场</button></div>
+          <button class="picker-face" id="lab-enemy" aria-label="选择丧尸类型" aria-haspopup="dialog">${pickerFace(enemyById[run.enemyId], enemyTile)}</button>
           <div class="lab-count"><span>目标数量</span><div class="segments" id="lab-count" role="group" aria-label="目标数量">
             ${[1, 2, 3, 4, 5].map((value) => `<button data-count="${value}" aria-pressed="${value === run.targetCount}">${value}</button>`).join('')}
           </div></div>
-          ${toggle('lab-move', '怪物向防线移动')}
+          ${toggle('lab-move', '丧尸向防线移动')}
         </section>
         <section class="lab-panel" aria-labelledby="lab-result-title">
           <h2 id="lab-result-title">命中记录</h2>
@@ -195,7 +195,7 @@ export async function openSkillLab(app, skin, onSound, onExit) {
     const state = cooldown > 0 ? `冷却 ${(Math.ceil(cooldown * 10) / 10).toFixed(1)} s`
       : hasTarget ? '可以施放'
       : !run.enemies.length ? '目标补充中'
-      : run.skill.groundOnly && enemyById[run.enemyId].airborne ? '请选择地面怪物' : '目标未进入射程';
+      : run.skill.groundOnly && enemyById[run.enemyId].airborne ? '请选择地面丧尸' : '目标未进入射程';
     if (ready.textContent !== state) ready.textContent = state;
     fire.setAttribute('aria-disabled', String(disabled));
     hit.textContent = run.lastDamage ? number.format(run.lastDamage) : '—';
@@ -266,7 +266,7 @@ export async function openSkillLab(app, skin, onSound, onExit) {
     };
   }
   bindPicker('lab-skill', '选择测试技能', skills, skillTile, () => run.skillId, (id) => { run.skillId = id; reset(true); });
-  bindPicker('lab-enemy', '选择怪物类型', enemies, enemyTile, () => run.enemyId, (id) => { run.enemyId = id; reset(); });
+  bindPicker('lab-enemy', '选择丧尸类型', enemies, enemyTile, () => run.enemyId, (id) => { run.enemyId = id; reset(); });
   get('lab-defaults').onclick = () => { delete run.edits[run.skillId]; reset(true); };
   get('lab-reset').onclick = () => reset();
   get('lab-count').onclick = ({ target, currentTarget }) => {

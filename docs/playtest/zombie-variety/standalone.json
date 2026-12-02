@@ -1,0 +1,20 @@
+{
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "renderer": "webgl",
+  "variants": {
+    "drifter": [
+      "drifter",
+      "drifter-longcoat",
+      "drifter-worker"
+    ],
+    "runner": [
+      "runner",
+      "runner-hood",
+      "runner-tracksuit"
+    ]
+  },
+  "errors": []
+}

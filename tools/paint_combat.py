@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
 
-from paint_enemies import CELL, TIMED_FORMS, WALK_FRAMES, enemy_frame
+from paint_enemies import CELL, TIMED_FORMS, VARIANTS, WALK_FRAMES, enemy_frame
 
 PROJECT = Path(__file__).resolve().parents[1]
 ART = PROJECT / "public" / "art"
@@ -297,31 +297,32 @@ def contact_shadow():
 
 def write_atlas():
     specs = json.loads((PROJECT / "src" / "data" / "enemies.json").read_text(encoding="utf-8"))
+    variants = {enemy: [enemy, *alternates] for enemy, alternates in VARIANTS.items()}
+    forms = [(name, spec) for spec in specs for name in variants.get(spec["id"], [spec["id"]])]
     frames = {
-        f"{spec['id']}-{i}": enemy_frame(spec, i)
-        for spec in specs for i in range(WALK_FRAMES)
+        f"{name}-{i}": enemy_frame(spec, i, name)
+        for name, spec in forms for i in range(WALK_FRAMES)
     }
     frames.update(turret_parts())
     frames["contact-shadow"] = contact_shadow()
     stride, columns = 132, 14
     height = math.ceil(len(frames) / columns) * (CELL + 4)
     sheet = Image.new("RGBA", (columns*stride, height))
-    data = {"frames": {}, "animations": {}, "enemyVisuals": {}, "meta": {"image": "combat.webp", "scale": "1",
+    data = {"frames": {}, "animations": {}, "enemyVisuals": {}, "variants": variants, "meta": {"image": "combat.webp", "scale": "1",
             "size": {"w": sheet.width, "h": sheet.height}}}
     for index, (name, frame) in enumerate(frames.items()):
         x = (index % columns)*stride + 2
         y = (index // columns)*(CELL+4) + 2
         sheet.paste(frame, (x, y))
         data["frames"][name] = {"frame": {"x": x, "y": y, "w": frame.width, "h": frame.height}}
-    for spec in specs:
-        enemy = spec["id"]
+    for enemy, spec in forms:
         poses = [f"{enemy}-{i}" for i in range(WALK_FRAMES)]
         data["animations"][enemy] = poses
         bounds = [frames[pose].getchannel("A").point(lambda alpha: 255 if alpha >= 96 else 0).getbbox() for pose in poses]
         data["enemyVisuals"][enemy] = {
             "top": min(box[1] for box in bounds) - CELL // 2,
             "shadowWidth": round(max(box[2] - box[0] for box in bounds) * .81),
-            "timed": enemy in TIMED_FORMS,
+            "timed": spec["id"] in TIMED_FORMS,
         }
     sheet.save(ART / "combat.webp", lossless=True, method=6)
     (ART / "combat.json").write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")

@@ -3,6 +3,7 @@ import './mobile-ui.css';
 import './hangar.css';
 import './portrait.css';
 import './tabletop.css';
+import './workshop.css';
 import { stages, campaign, progression, skillById } from './config.js';
 import { activeSkin, equipmentAction, openProfile, rank, recordBattle, research, stats } from './profile.js';
 import { Battle } from './battle.js';
@@ -201,7 +202,7 @@ function tick(dt, updateHUD) {
   if (boss) notice(`第 ${boss.wave} 波首领出现 · ${boss.name}`);
   else if (nextWave) {
     const wave = run.stage.waves[nextWave.wave - 1];
-    notice(wave.boss ? `第 ${nextWave.wave} 波 · 首领来袭` : `第 ${nextWave.wave} 波感染潮`);
+    notice(wave.boss ? `第 ${nextWave.wave} 波 · 首领来袭` : `第 ${nextWave.wave} 波尸潮`);
   }
   if (run.state === 'selecting' && screen !== 'choices') {
     syncHUD(true);
@@ -247,7 +248,7 @@ async function launch(stage) {
     host.dataset.seed = String(run.seed);
     app.querySelector('.deployment-screen').remove();
     app.querySelector('.combat-main').inert = false;
-    notice('第 1 波感染潮');
+    notice('第 1 波尸潮');
   } catch (error) {
     console.error(error);
     endBattle();

@@ -1,0 +1,126 @@
+{
+  "url": "http://192.168.0.8:4190/",
+  "frames": [
+    {
+      "name": "map",
+      "width": 390,
+      "height": 844,
+      "fullPage": false
+    },
+    {
+      "name": "guide",
+      "width": 390,
+      "height": 844,
+      "fullPage": false
+    },
+    {
+      "name": "equipment",
+      "width": 390,
+      "height": 844,
+      "fullPage": true
+    },
+    {
+      "name": "item",
+      "width": 390,
+      "height": 844,
+      "fullPage": false
+    },
+    {
+      "name": "base",
+      "width": 390,
+      "height": 844,
+      "fullPage": true
+    },
+    {
+      "name": "achievements",
+      "width": 390,
+      "height": 844,
+      "fullPage": false
+    },
+    {
+      "name": "bestiary",
+      "width": 390,
+      "height": 844,
+      "fullPage": true
+    },
+    {
+      "name": "settings",
+      "width": 390,
+      "height": 844,
+      "fullPage": false
+    },
+    {
+      "name": "lab",
+      "width": 390,
+      "height": 844,
+      "fullPage": true
+    },
+    {
+      "name": "skill-picker",
+      "width": 390,
+      "height": 844,
+      "fullPage": false
+    },
+    {
+      "name": "enemy-picker",
+      "width": 390,
+      "height": 844,
+      "fullPage": false
+    },
+    {
+      "name": "battle",
+      "width": 390,
+      "height": 844,
+      "fullPage": false
+    },
+    {
+      "name": "pause",
+      "width": 390,
+      "height": 844,
+      "fullPage": false
+    },
+    {
+      "name": "damage",
+      "width": 390,
+      "height": 844,
+      "fullPage": false
+    },
+    {
+      "name": "overview",
+      "width": 390,
+      "height": 844,
+      "fullPage": false
+    },
+    {
+      "name": "upgrade",
+      "width": 390,
+      "height": 844,
+      "fullPage": false
+    }
+  ],
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "verified": "切页、选关、镶嵌拆卸、升级、图鉴、开关、技能和怪物选择、战斗情报与暂停"
+    },
+    {
+      "width": 320,
+      "height": 660,
+      "verified": "切页、选关、镶嵌拆卸、升级、图鉴、开关、技能和怪物选择、战斗情报与暂停"
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "verified": "切页、选关、镶嵌拆卸、升级、图鉴、开关、技能和怪物选择、战斗情报与暂停"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "verified": "切页、选关、镶嵌拆卸、升级、图鉴、开关、技能和怪物选择、战斗情报与暂停"
+    }
+  ],
+  "errors": [],
+  "resources": [],
+  "pass": true
+}

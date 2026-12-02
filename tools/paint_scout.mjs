@@ -7,6 +7,7 @@ const palettes = {
   field: { sun: '#d4b381', body: '#9e784f', shadow: '#69513e', edge: '#392e2a', hem: '#4b4b43', accent: '#d58745' },
   frost: { sun: '#adc3c6', body: '#608288', shadow: '#415b69', edge: '#2f3943', hem: '#3c4a52', accent: '#dfa35e' },
   ember: { sun: '#d9a288', body: '#a06151', shadow: '#704840', edge: '#472f31', hem: '#4d3a3b', accent: '#dba262' },
+  dusk: { sun: '#bfabd1', body: '#806b9b', shadow: '#534464', edge: '#3c3049', hem: '#4d415f', accent: '#e1a5ed' },
 };
 const artwork = await readFile(new URL('./scout-rear.svg', import.meta.url), 'utf8');
 const art = new URL('../public/art/', import.meta.url);

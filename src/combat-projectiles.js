@@ -63,7 +63,7 @@ export function drawProjectile(g, p) {
     part([[21,15],[30,19],[27,12],[21,8]], '#fff0b1');
     return;
   }
-  if (skill.id === 'shear') {
+  if (skill.id === 'shear' || skill.id === 'vortex') {
     const spin = p.age * 28;
     for (let n = 0; n < 3; n++) {
       const a = spin + n * TAU / 3;

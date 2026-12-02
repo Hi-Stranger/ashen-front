@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
+import { gemAffixKey } from '../src/gems.js';
 
 const url = process.env.ASHEN_TEST_URL ?? 'http://127.0.0.1:4173/';
 const directory = resolve(process.env.ASHEN_TEST_OUT ?? 'docs/playtest/armory');
@@ -67,7 +68,7 @@ try {
   await click('reroll-preview', headGem.id);
   await click('gem-reroll', headGem.id);
   const rerolled = await save();
-  assert.notEqual(rerolled.gems.find((item) => item.id === headGem.id).affixes[0].stat, headGem.affixes[0].stat);
+  assert.notEqual(gemAffixKey(rerolled.gems.find((item) => item.id === headGem.id).affixes[0]), gemAffixKey(headGem.affixes[0]));
   assert.equal(rerolled.intel, 14);
   await click('gem-targets', headGem.id);
   await click('gem-socket', headGem.id);
@@ -120,7 +121,7 @@ try {
   assert.equal((await save()).skin, 'frost');
   await close();
   await nav('core');
-  assert.equal(await page.locator('.core-skills button').count(), 8);
+  assert.equal(await page.locator('.core-skills button').count(), 11);
   await click('core-skill', 'ember');
   await click('core-tune', 'ember');
   assert.equal((await save()).coreLevels.ember, 1);

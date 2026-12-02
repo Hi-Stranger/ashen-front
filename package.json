@@ -11,6 +11,7 @@
     "check:campaign": "node tools/check-campaign.mjs",
     "check:browser": "node tools/playtest.mjs",
     "check:armory": "node tools/playtest-armory.mjs",
+    "check:shop": "node tools/playtest-shop.mjs",
     "check:effects": "node tools/playtest-effects.mjs"
   },
   "dependencies": {

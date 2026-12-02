@@ -24,6 +24,18 @@ export function drawZone(ground, air, zone, time) {
   const opacity = Math.min(1, life * 2);
   const growth = Math.min(1, .23 + age * 3.6);
   const extent = radius * growth;
+  if (skill.id === 'arc') {
+    ground.circle(x, y, extent).fill({ color: '#6f66d8', alpha: opacity * .18 })
+      .stroke({ color: lightning, width: 2, alpha: opacity * .65 });
+    for (let n = 0; n < 4; n += 1) {
+      const angle = n * TAU / 4 + time * 3;
+      const dx = Math.cos(angle) * extent;
+      const dy = Math.sin(angle) * extent;
+      air.moveTo(x, y).lineTo(x + dx * .52 - dy * .14, y + dy * .52 + dx * .14).lineTo(x + dx, y + dy)
+        .stroke({ color: '#e2ddff', width: 2, alpha: opacity * .85 });
+    }
+    return;
+  }
   if (skill.id === 'vortex') {
     for (let n = 0; n < 3; n++) {
       const a = time * 3 + n * TAU / 3;

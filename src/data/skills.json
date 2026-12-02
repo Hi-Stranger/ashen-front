@@ -29,7 +29,7 @@
     "interval": 3.35,
     "radius": 105,
     "count": 0,
-    "description": "命中时引爆，点燃范围内的感染者。",
+    "description": "榴弹直击时击退并点燃目标，爆炸波及周围感染者。",
     "speed": 510,
     "maxLevel": 5,
     "unlock": 2,

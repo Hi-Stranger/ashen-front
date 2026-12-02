@@ -345,6 +345,13 @@
 .gem-effects h3, .gem-related h3 { padding: 4px 5px; font-size: 13px; color: #5b4b3e; background: #d5c8ae; }
 .gem-effects p, .gem-related p { padding: 4px; font-size: 12px; }
 .gem-effects p b { color: #7e4a18; }
+.gem-wishes-link { display: flex; padding-inline: 13px; }
+.gem-wish-intro { padding: 10px 12px; font-size: 13px; }
+.gem-wish-list { max-height: min(50dvh,390px); overflow: auto; padding: 0 9px; }
+.gem-wish-list label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 10px; background: #e8dcc3; font-size: 14px; }
+.gem-wish-list label:nth-child(even) { background: #ddcfb4; }
+.gem-wish-list label:has(:checked) { background: #f6dda2; }
+.gem-wish-list input { width: 18px; height: 18px; flex: 0 0 18px; accent-color: #8b541c; }
 .gem-skill { display: inline-flex; align-items: center; gap: 4px; padding: 4px; font-size: 11px; }
 .gem-skill img { width: 30px; height: 30px; object-fit: cover; border-radius: 50%; }
 .gem-related > div { display: flex; align-items: center; gap: 5px; border-bottom: 2px solid var(--rarity); margin-top: 3px; background: #fff7e4; }
@@ -370,20 +377,26 @@
 .core-detail { display: flex; align-items: center; gap: 10px; padding: 12px; }
 .core-detail img { width: 75px; aspect-ratio: 1; height: auto; object-fit: cover; border-radius: 6px; }
 .core-detail p { margin-top: 4px; font-size: 13px; }
+.core-skill-readout { padding: 0 12px; }
+.core-skill-readout h3 { margin: 8px 0 3px; font-size: 14px; }
+.core-skill-readout dl, .core-skill-readout dd { margin: 0; }
+.core-skill-readout dl > div { display: grid; grid-template-columns: 1fr 62px 54px; padding: 4px 7px; font-size: 13px; }
+.core-skill-readout dl > div:nth-child(odd) { background: #dfd0b5; }
+.core-delta { color: #276741; font-weight: 850; text-align: right; }
+.core-skill-readout ul { list-style: none; padding: 0; display: grid; gap: 3px; }
+.core-perk-list { max-height: min(28dvh, 214px); overflow-y: auto; }
+.core-skill-readout li { display: grid; grid-template-columns: 41px 1fr; gap: 5px; padding: 6px 7px; background: #d8cbb8; font-size: 13px; }
+.core-skill-readout .core-perk-active { color: #3f4428; background: #e8dbad; }
+.core-skill-readout p { margin-top: 6px; font-size: 13px; }
 .character-stats { padding: 12px; }
 .character-stats p { display: flex; justify-content: space-between; padding: 5px; border-bottom: 1px solid #cdb99b; }
 
-.supply-case { text-align: center; padding: 14px 6px; background: radial-gradient(ellipse at center 25%,#9b6e42,#654530 50%,#3b2a20); border-bottom: 1px solid #be8a58; }
-.supply-case img { width: 95px; height: 80px; object-fit: contain; filter: drop-shadow(0 5px 6px #291a14); }
-.supply-case h1 { color: #ffe5b1; font-size: 24px; }
-.supply-case p { color: #ebcfab; font-size: 13px; margin-top: 3px; }
 .supply-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; padding: 10px; }
 .supply-card {
   display: grid; justify-items: center; grid-template-rows: auto auto 1fr auto; text-align: center; gap: 3px;
   padding: 8px; border: 1px solid #a78056; background: linear-gradient(150deg,#674d37,#463024); border-radius: 5px;
 }
 .supply-card img { width: 62px; height: 62px; object-fit: contain; }
-.supply-card h2 { font-size: 15px; color: #ffebb9; }
 .supply-card p { font-size: 12px; color: #dfc6a6; }
 .supply-card button { margin-top: 4px; }
 .deployment-screen .deployment-landscape { filter: brightness(.8); }

@@ -5,15 +5,20 @@ import './portrait.css';
 import './tabletop.css';
 import './workshop.css';
 import './armory.css';
+import './shop.css';
 import { stages, campaign, progression, skillById } from './config.js';
-import { activeSkin, equipmentAction, openProfile, rank, recordBattle, research, stats } from './profile.js';
+import { activeSkin, canUseLook, equipmentAction, openProfile, recordBattle, research, stats } from './profile.js';
+import { chestLooks, coreLooks, outfitList } from './appearances.js';
+import { gemAffixKey, gemAffixText } from './gems.js';
 import { buySupply, fuseItems, fusionPlan, gemAction, switchLoadout, tuneCore } from './armory.js';
 import { Battle } from './battle.js';
 import { gameAudio } from './audio.js';
 import { archiveView, battlefield, campaignView, choicesView, clock, commandBackdrop, damageView, deploymentView, header, icon,
   itemView, loadoutView, modal, overviewView, researchView, resultView, routeView, skillArt } from './views.js';
-import { appearanceView, characterView, coreSkins, coreView, fusionView, gemDetailView, gemTargetsView, rerollView,
-  storeView, tuneView, workbenchView } from './armory-view.js';
+import { appearanceView, characterView, coreView, fusionView, gemDetailView, gemTargetsView, rerollView,
+  tuneView, wishListView, workbenchView } from './armory-view.js';
+import { claimLevelPack, claimShopOffer, drawChest, shopItems, shopOffers } from './shop.js';
+import { shopConfirmView, shopItemView, shopOddsView, shopRefreshClock, shopResultView, storeView } from './shop-view.js';
 
 const app = document.querySelector('#app');
 const profile = openProfile();
@@ -21,11 +26,15 @@ const audio = gameAudio();
 let page = 'campaign';
 let selected = profile.data.unlocked;
 let archiveTab = 'achievements';
+let shopTab = 'resources';
+let shopPackStage;
+let shopRefreshTimer;
 let bagTab = 'gems';
 const bagFilter = { open: false, slot: 'all', quality: new Set() };
 let forgeId;
 let forgeMode = 'enhance';
 let pendingFusion;
+let pendingWishes;
 let arena;
 let run;
 let hud;
@@ -40,7 +49,8 @@ let damageFilter = 'all';
 let damageMarkup = '';
 let rangeSkill;
 
-function renderHome(focusAction, focusId) {
+function renderHome(focusAction, focusId, focusMethod) {
+  clearInterval(shopRefreshTimer);
   const p = profile.data;
   const stage = stages[selected - 1] ?? stages[0];
   const bagScroll = app.querySelector('.bag-content')?.scrollTop;
@@ -49,7 +59,7 @@ function renderHome(focusAction, focusId) {
     campaign: () => campaignView(p, stage),
     equipment: () => characterView(p, bagTab, bagFilter),
     workbench: () => workbenchView(p, p.gear.find(({ id }) => id === forgeId), forgeMode),
-    store: () => storeView(p),
+    store: () => storeView(p, shopTab, shopPackStage),
     core: () => coreView(p),
     research: () => researchView(p),
     archive: () => archiveView(p, archiveTab),
@@ -58,11 +68,21 @@ function renderHome(focusAction, focusId) {
   app.innerHTML = `${header(page, p)}<main class="base-content page-${page}">${view[page]()}</main>
     <div class="command-backdrop backdrop-${page}" style="--cover: url('${commandBackdrop(page)}')" aria-hidden="true"></div>
     <div id="dialog-host"></div><div class="toast" role="status" hidden></div>`;
+  const refresh = app.querySelector('#shop-refresh');
+  if (page === 'store' && (shopTab === 'resources' || refresh)) {
+    const day = new Date().toDateString();
+    shopRefreshTimer = setInterval(() => {
+      const now = new Date();
+      if (!screen && now.toDateString() !== day) renderHome();
+      else if (refresh) refresh.textContent = shopRefreshClock(now);
+    }, 1000);
+  }
   if (bagScroll !== undefined) app.querySelector('.bag-content')?.scrollTo(0, bagScroll);
   if (forgeScroll !== undefined) app.querySelector('.forge-tray')?.scrollTo(forgeScroll, 0);
   if (focusAction) {
     const buttons = app.querySelectorAll(`[data-action="${focusAction}"]`);
-    [...buttons].find((button) => focusId ? button.dataset.id === focusId : !button.classList.contains('brand'))?.focus({ preventScroll: true });
+    [...buttons].find((button) => (focusId ? button.dataset.id === focusId : !button.classList.contains('brand'))
+      && (!focusMethod || button.dataset.method === focusMethod))?.focus({ preventScroll: true });
   }
 }
 
@@ -355,6 +375,51 @@ function previewFusion(gem, id) {
   showDialog(fusionView(plan, gem), 'fusion');
 }
 
+function shopClick(button) {
+  const { action, id, method, context, stage } = button.dataset;
+  if (!action.startsWith('shop-')) return false;
+  const p = profile.data;
+  if (action === 'shop-item') showDialog(shopItemView(p, id, context, stage), 'shop-item');
+  else if (action === 'shop-tab') {
+    shopTab = id;
+    renderHome(action, id);
+    window.scrollTo(0, 0);
+  } else if (action === 'shop-pack-preview') {
+    shopPackStage = id;
+    renderHome(action, id);
+  }
+  else if (action === 'shop-jump') document.getElementById(`shop-${id}`)?.scrollIntoView({ block: 'start' });
+  else if (action === 'shop-odds') showDialog(shopOddsView(p, id), action);
+  else if (action === 'shop-look') {
+    const core = chestLooks[id].type === 'core';
+    changePage(core ? 'core' : 'equipment');
+    showDialog(appearanceView(p, core), core ? 'core-skins' : 'outfits');
+  } else if (action === 'shop-bag') {
+    setBagTab('gems');
+    changePage('equipment');
+  } else if (action === 'shop-pack' || action === 'shop-offer' || (action === 'shop-draw' && method === 'ten')) {
+    showDialog(shopConfirmView(p, action, id), 'shop-confirm');
+  } else if (action === 'shop-draw' || (action === 'shop-draw-confirm' && screen === 'shop-confirm')) {
+    const drawMethod = method ?? 'ten';
+    let rewards;
+    transaction((next) => { rewards = drawChest(next, id, drawMethod); return rewards; }, () => {
+      closeDialog(false);
+      renderHome('shop-draw', id, drawMethod);
+      showDialog(shopResultView(id, rewards), 'shop-result');
+    });
+  } else if (screen === 'shop-confirm' && (action === 'shop-pack-confirm' || action === 'shop-offer-confirm')) {
+    const pack = action === 'shop-pack-confirm';
+    let quantity;
+    transaction((next) => pack ? claimLevelPack(next, id) : (quantity = claimShopOffer(next, id)), () => {
+      if (pack) shopPackStage = id;
+      closeDialog(false);
+      renderHome(pack ? 'shop-pack-preview' : 'shop-offer', id);
+      notify(pack ? '礼包已发放' : `${shopItems[shopOffers[id].item].name} ×${quantity.toLocaleString('zh-CN')} 已领取`);
+    });
+  }
+  return true;
+}
+
 function armoryClick(button) {
   const { action, id, target, index } = button.dataset;
   const p = profile.data;
@@ -412,15 +477,35 @@ function armoryClick(button) {
     }, '合成完成');
     return true;
   }
-  if (['gem-targets', 'reroll-preview', 'gem-lock', 'gem-reroll', 'gem-socket', 'gem-remove'].includes(action)) {
+  if (action.startsWith('gem-wishes')) {
+    const gem = p.gems.find((item) => item.id === id);
+    if (!gem) return true;
+    if (action === 'gem-wishes') {
+      pendingWishes = new Set(p.gemWishes);
+      showDialog(wishListView(gem, pendingWishes), 'gem-wishes');
+    } else if (screen === 'gem-wishes' && action === 'gem-wishes-reset') {
+      pendingWishes.clear();
+      showDialog(wishListView(gem, pendingWishes), 'gem-wishes');
+    } else if (screen === 'gem-wishes') {
+      transaction((next) => { next.gemWishes = [...pendingWishes]; }, () => showDialog(rerollView(profile.data, gem), 'reroll'));
+    }
+    return true;
+  }
+  if (['gem-targets', 'reroll-preview', 'gem-lock', 'gem-reroll', 'gem-refresh', 'gem-socket', 'gem-remove'].includes(action)) {
     const gem = p.gems.find((item) => item.id === id);
     if (!gem) return true;
     if (action === 'gem-targets') showDialog(gemTargetsView(p, gem), 'gem-targets');
     else if (action === 'reroll-preview') showDialog(rerollView(p, gem), 'reroll');
     else transaction((next) => action === 'gem-remove'
       ? equipmentAction(next, 'unsocket', target, undefined, Number(index))
-      : gemAction(next, action, id, target, Number(index)), () => refreshItem('gem', id),
-    { 'gem-lock': gem.locked ? '宝石已解锁' : '宝石已锁定', 'gem-reroll': '词条已更新', 'gem-socket': '宝石已镶嵌', 'gem-remove': '宝石已拆卸' }[action]);
+      : gemAction(next, action, id, target, Number(index)), () => {
+      refreshItem('gem', id);
+      const messages = { 'gem-lock': gem.locked ? '宝石已解锁' : '宝石已锁定', 'gem-reroll': '词条已更新', 'gem-refresh': '技能词条已更新',
+        'gem-socket': '宝石已镶嵌', 'gem-remove': '宝石已拆卸' };
+      const rolled = profile.data.gems.find((item) => item.id === id)?.affixes[0];
+      const matched = (action === 'gem-reroll' || action === 'gem-refresh') && rolled && p.gemWishes.includes(gemAffixKey(rolled));
+      notify(matched ? `洗出关注词条 · ${gemAffixText(rolled)}` : messages[action]);
+    });
     return true;
   }
   if (action === 'core-skill' || action === 'core-tune') {
@@ -438,7 +523,8 @@ function armoryClick(button) {
   }
   if (action === 'core-skin') {
     transaction((next) => {
-      if (rank(next) < (coreSkins.find(([key]) => key === id)?.[2] ?? Infinity)) return '指挥等级不足';
+      const look = coreLooks.find(([key]) => key === id);
+      if (!look || !canUseLook(next, id, look[2])) return '幻形尚未解锁';
       next.coreSkin = id;
     }, () => {
       closeDialog(false);
@@ -448,7 +534,7 @@ function armoryClick(button) {
     return true;
   }
   if (action === 'buy-supply') {
-    transaction((next) => buySupply(next, id), () => renderHome(action, id), id === 'starter' ? '新兵补给已领取' : '兑换成功');
+    transaction((next) => buySupply(next, id), () => renderHome(action, id), id === 'starter' ? '新兵补给已领取' : '补给已领取');
     return true;
   }
   if (action === 'loadouts') {
@@ -467,8 +553,8 @@ function armoryClick(button) {
     const skill = skillById.rifle;
     armoryDialog(skill.name, `<div class="core-detail">${skillArt(skill.id)}<div><p>${skill.description}</p><p>每局初始装备，可通过局内升级提高射击性能。</p></div></div>`, action);
   } else if (action === 'character-stats') {
-    const { power, crit, health, critDamage } = stats(p);
-    armoryDialog('角色属性', `<div class="character-stats">${[['伤害加成', power], ['防线生命加成', health], ['暴击率', crit], ['暴击额外伤害', critDamage]]
+    const { power, crit, health, critDamage, area } = stats(p);
+    armoryDialog('角色属性', `<div class="character-stats">${[['伤害加成', power], ['防线生命加成', health], ['暴击率', crit], ['暴击额外伤害', critDamage], ['范围加成', area]]
       .map(([name, value]) => `<p>${name}<b>${(value * 100).toFixed(1)}%</b></p>`).join('')}</div>`, action);
   } else return false;
   return true;
@@ -515,6 +601,7 @@ app.addEventListener('click', (event) => {
   if (action === 'quit-game') return window.chrome?.webview?.postMessage('quit-game');
   if (['campaign', 'equipment', 'core', 'store', 'research', 'archive'].includes(action)) return changePage(action);
   if (action === 'close') return screen === 'pause' || screen === 'exit' ? resume() : closeDialog();
+  if (shopClick(button)) return;
   if (armoryClick(button)) return;
   if (action === 'region') {
     const region = campaign.find((sector) => sector.code === id);
@@ -562,7 +649,8 @@ app.addEventListener('click', (event) => {
   }
   if (action === 'upgrade') return transaction((p) => research(p, id), () => renderHome(action, id), '设施已升级');
   if (action === 'skin') return transaction((p) => {
-    if (rank(p) < progression.skins.find(([key]) => key === id)[3]) return '指挥等级不足';
+    const look = outfitList.find(([key]) => key === id);
+    if (!look || !canUseLook(p, id, look[3])) return '时装尚未解锁';
     p.skin = id;
   }, () => {
     const opened = screen === 'outfits';
@@ -601,6 +689,18 @@ app.addEventListener('cancel', (event) => {
   if (screen === 'pause' || screen === 'exit' || screen === 'overview') return resume();
   closeDialog();
 }, true);
+
+app.addEventListener('change', (event) => {
+  const input = event.target;
+  if (screen !== 'gem-wishes' || input.name !== 'gem-wish') return;
+  if (!input.checked) pendingWishes.delete(input.value);
+  else if (pendingWishes.size < 20) pendingWishes.add(input.value);
+  else {
+    input.checked = false;
+    return notify('最多可关注 20 条词条');
+  }
+  app.querySelector('#gem-wish-count').textContent = `${pendingWishes.size}/20`;
+});
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'F11' && window.chrome?.webview) {

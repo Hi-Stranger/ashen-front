@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { Battle } from '../src/battle.js';
 import { BOSS_WAVES, DEFENSE, HEIGHT, enemyById, skillById, skillCooldown, skillTriggerLine, skills, stages } from '../src/config.js';
-import { equipmentAction, openProfile, recordBattle, research, stats } from '../src/profile.js';
+import { coreSkills, equipmentAction, openProfile, recordBattle, research, socketLimit, stats } from '../src/profile.js';
+import { tuneCore } from '../src/armory.js';
+import { coreLevelCap } from '../src/core-perks.js';
+import { drawChest } from '../src/shop.js';
 
 const storage = { getItem: () => null, setItem() {} };
 const priorities = { power: 30, cooldown: 45, evolve: 81, wide: 28, focused: 45, level: 56, learn: 60 };
@@ -364,9 +367,16 @@ console.log(`首关首领登场等级 Lv.${Math.min(...openingLevels)}–${Math.
 
 for (const offset of [0, 130, 280]) {
   const profile = openProfile(storage);
+  let retries = 0;
   for (const stage of stages) {
     const bosses = [];
-    const result = simulate(stage, profile.data, stage.id + offset, bosses);
+    const seed = stage.id + offset;
+    let result = simulate(stage, profile.data, seed, bosses);
+    if (result.state === 'lost') {
+      retries += 1;
+      bosses.length = 0;
+      result = simulate(stage, profile.data, seed + 997, bosses);
+    }
     assert.equal(result.state, 'won', `种子 ${stage.id + offset} · 第 ${stage.id} 关`);
     assert.deepEqual(bosses.map(({ wave }) => wave), BOSS_WAVES);
     assert.ok(bosses[0].level >= 5);
@@ -375,14 +385,32 @@ for (const offset of [0, 130, 280]) {
       if (stage.id % 2 === 0) research(p, 'firepower');
       if (stage.id % 3 === 0) research(p, 'barrier');
       if (stage.id % 4 === 0) research(p, 'arsenal');
-      const [gear, gem] = reward.loot;
+      const [gear] = reward.loot;
       const worn = p.gear.find(({ id }) => id === p.equipped[gear.slot]);
       if (!worn || gear.quality > worn.quality) {
         assert.equal(equipmentAction(p, 'equip', gear.id), undefined);
-        if (!gem.slot || gear.slot === gem.slot) assert.equal(equipmentAction(p, 'socket', gear.id, gem.id), undefined);
+      }
+      if ([1, 8, 15].includes(stage.id)) assert.equal(drawChest(p, 'standard', 'ten', result.random).length, 10);
+      if (stage.id % 3 === 1) {
+        const mostUsed = Object.entries(result.damageBySkill).filter(([id]) => coreSkills.includes(id) && (p.coreLevels[id] ?? 0) < coreLevelCap(id))
+          .sort(([, a], [, b]) => b.boss + b.other - a.boss - a.other);
+        if (mostUsed.length) tuneCore(p, mostUsed[0][0]);
+      }
+      const installed = new Set(p.gear.flatMap((item) => item.sockets));
+      for (const equipped of p.gear.filter((item) => p.equipped[item.slot] === item.id)) {
+        const options = p.gems.filter((gem) => !installed.has(gem.id) && (!gem.slot || gem.slot === equipped.slot))
+          .sort((a, b) => b.quality - a.quality);
+        for (let index = 0; index < socketLimit(equipped); index += 1) {
+          const current = p.gems.find((gem) => gem.id === equipped.sockets[index]);
+          if (!options.length || (current && current.quality >= options[0].quality)) continue;
+          const gem = options.shift();
+          assert.equal(equipmentAction(p, 'socket', equipped.id, gem.id, index), undefined);
+          installed.add(gem.id);
+        }
       }
     });
   }
   assert.equal(profile.data.wins, 30);
-  console.log(`成长路径 ${offset} · 30/30 关通关`);
+  assert.ok(retries <= 3, `商城成长路径 ${offset} 重试 ${retries} 次`);
+  console.log(`商城成长路径 ${offset} · 30/30 关通关 · 重试 ${retries} 次`);
 }

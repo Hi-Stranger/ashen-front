@@ -6,8 +6,10 @@ import {
   Bomb, Wind, BatteryCharging, Wrench, X, TriangleAlert, Package, Star, Coins, Cable, CircleDot, Radio,
   ChartNoAxesColumnIncreasing,
 } from 'lucide';
-import { campaign, enemies, enemyById, progression, stages, elements, skillById, skillCooldown, WEAPON_SLOTS } from './config.js';
-import { rank, itemName, upgradeCost, activeSkin, gearAffix, socketIds, socketLimit } from './profile.js';
+import { campaign, enemies, enemyById, progression, stages, elements, skillById, WEAPON_SLOTS } from './config.js';
+import { gemAffixText, gemColors } from './gems.js';
+import { outfitList } from './appearances.js';
+import { rank, itemName, upgradeCost, activeSkin, canUseLook, gearAffix, socketIds, socketLimit } from './profile.js';
 
 const iconByName = {
   shield: Shield, crosshair: Crosshair, factory: Factory, waves: Waves, 'radio-tower': RadioTower, biohazard: Biohazard,
@@ -32,7 +34,7 @@ const inventorySource = (name) => asset(`inventory/${name}.webp`);
 export const inventoryArt = (name) => `<img class="inventory-art" src="${inventorySource(name)}" alt="" width="128" height="128" draggable="false">`;
 export const skillArt = (id) => `<img class="skill-portrait" src="${asset(`skills/${id}.webp`)}" alt="" width="96" height="62" draggable="false">`;
 const itemArt = (item) => inventoryArt(item.gem ? `gem-${item.quality}` : `gear-${item.slot}`);
-const rarityStyle = (item) => `--rarity:${progression.quality[item.quality][1]}`;
+const rarityStyle = (item) => `--rarity:${item.gem ? gemColors[item.quality] : progression.quality[item.quality][1]}`;
 const itemLabel = (item) => itemName(item) + (item.level ? ` +${item.level}` : '');
 const brand = `<span class="brand-mark"><img src="${asset('emblem.png')}" alt="" width="48" height="48"></span>
   <span class="brand-type"><strong>灰烬防线</strong><small>ASHEN FRONT</small></span>`;
@@ -132,10 +134,11 @@ export function routeView(p, stage) {
 }
 
 function affixList(item) {
+  if (item.gem) return item.affixes.map((affix) => `<span>${gemAffixText(affix)}</span>`).join('');
   return item.affixes.map((affix) => {
     const stat = progression.affixes.find(([key]) => key === affix.stat);
-    const percent = Number(((item.gem ? affix.value : gearAffix(item, affix)) * 100).toFixed(1));
-    return `<span>${affix.skill ? skillById[affix.skill].name + '伤害' : stat[1]} <b>+${percent}%</b></span>`;
+    const percent = Number((gearAffix(item, affix) * 100).toFixed(1));
+    return `<span>${affix.skill && affix.stat === 'power' ? skillById[affix.skill].name + '伤害' : stat[1]} <b>${percent < 0 ? '−' : '+'}${Math.abs(percent)}%</b></span>`;
   }).join('');
 }
 
@@ -154,9 +157,12 @@ export function researchView(p) {
         <button class="secondary" data-action="upgrade" data-id="${id}" ${level < required || current >= max ? 'disabled' : ''}>
         ${level < required ? icon('lock') + ` 指挥等级 ${required}` : current >= max ? '已满级' : price}</button></section>`;
     }).join('')}</div>
-    <section class="panel skins"><div class="panel-title"><h2>角色时装</h2><span>${activeSkin(p)[1]}</span></div><div class="skin-grid">${progression.skins.map(([id, label, color, required]) => `
-      <button class="equip-slot ${p.skin === id ? 'current' : ''}" style="--rarity:${color}" data-action="skin" data-id="${id}" ${level < required ? 'disabled' : ''}>
-      <span class="skin-art">${inventoryArt(`skin-${id}`)}${level < required ? icon('lock') : ''}</span><strong>${label}</strong><small>${p.skin === id ? '使用中' : '指挥等级 ' + required}</small></button>`).join('')}</div></section>`;
+    <section class="panel skins"><div class="panel-title"><h2>角色时装</h2><span>${activeSkin(p)[1]}</span></div><div class="skin-grid">${outfitList.map(([id, label, color, required]) => {
+      const available = canUseLook(p, id, required);
+      const hint = p.skin === id ? '使用中' : available ? '可使用' : required == null ? '璀璨宝箱掉落' : '指挥等级 ' + required;
+      return `<button class="equip-slot ${p.skin === id ? 'current' : ''}" style="--rarity:${color}" data-action="skin" data-id="${id}" ${available ? '' : 'disabled'}>
+        <span class="skin-art">${inventoryArt(`skin-${id}`)}${available ? '' : icon('lock')}</span><strong>${label}</strong><small>${hint}</small></button>`;
+    }).join('')}</div></section>`;
 }
 
 export function archiveView(p, tab) {
@@ -319,7 +325,7 @@ export function overviewView(run, tab, selectedSkill) {
       <p>${notes.length ? notes.join(' · ') : `基础攻击 ${enemy.damage}`}</p></div></article>`;
   }) : Object.entries(run.loadout).map(([id, weapon]) => {
     const spec = skillById[id];
-    const cooldown = Math.round(skillCooldown(spec, weapon, run.stats.cooldown) * 100) / 100;
+    const cooldown = Math.round(run.cooldownFor(spec, weapon) * 100) / 100;
     const depth = Math.round(spec.triggerDepth * 1000) / 10;
     const range = spec.triggerDepth === 1 / 3 ? '画面下方 1/3' : `画面下方 ${depth}%`;
     const effect = spec.stunTime ? `电击命中停顿 ${spec.stunTime} 秒 · 首领受控时间较短`
@@ -337,7 +343,7 @@ export function overviewView(run, tab, selectedSkill) {
 }
 
 export function choicesView(run) {
-  const typeLabel = { learn: '新技能', level: '等级强化', evolve: '技能进阶', focused: '互斥词条', wide: '互斥词条', repair: '防线支援', power: '全局强化', cooldown: '全局强化' };
+  const typeLabel = { learn: '新技能', level: '等级强化', evolve: '技能进阶', focused: '互斥词条', wide: '互斥词条', overcharge: '技能改装', repair: '防线支援', power: '全局强化', cooldown: '全局强化' };
   return modal('选择战术强化', `<p class="modal-note">已升至 Lv. ${run.level}。选择一项强化并继续防守。</p>
     <div class="choice-list">${run.offer.map(({ type, spec, name, text, icon: image }, i) => `
       <button class="choice" data-action="choose" data-id="${i}" style="--rarity:${spec ? elements[spec.element].color : '#edbb73'}">
@@ -350,7 +356,7 @@ export function resultView(run, reward, stars) {
       <div class="result-stars" aria-label="${stars} 星">${won ? Array.from({length: 3}, (_, i) => `<span class="${i < stars ? 'lit' : ''}">${icon('star')}</span>`).join('') : ''}</div>
       <p class="result-note">${run.stage.name} · ${clock(run.time)} · 击败 ${run.kills} 名敌人</p>
       <div class="result-rewards"><span>${icon('coins')} +${reward.scrap} 合金</span><span>${icon('gem')} +${reward.intel} 情报</span><span>${icon('zap')} +${reward.xp} 经验</span></div>
-      ${won ? `<div class="result-rewards"><span>${icon('wrench')} +${reward.parts} 强化零件</span><span>${icon('cpu')} +${reward.chips} 核心芯片</span></div>` : ''}
+      ${won ? `<div class="result-rewards"><span>${icon('wrench')} +${reward.parts} 强化零件</span><span>${icon('cpu')} +${reward.chips} 核心芯片</span>${reward.diamonds ? `<span>${icon('gem')} +${reward.diamonds} 钻石</span>` : ''}</div>` : ''}
       ${reward.loot.length ? `<div class="result-loot">${reward.loot.map((item) => `<div style="${rarityStyle(item)}"><span class="item-art">${itemArt(item)}</span><strong>${itemName(item)}</strong></div>`).join('')}</div>` : ''}
       <div class="modal-actions"><button class="secondary" data-action="return">返回指挥部</button>
       <button class="primary" data-action="${won && run.stage.id < stages.length ? 'next' : 'retry'}">${icon('play')} ${won && run.stage.id < stages.length ? '下一关' : '再试一次'}</button></div>`, { fixed: true, className: `battle-modal result-modal ${won ? 'victory' : 'defeat'}` });

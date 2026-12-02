@@ -11,6 +11,7 @@ COATS = {
     "field": ("#99734a", "#dec189", "#5f4d40", "#e5b169"),
     "frost": ("#476879", "#a3c6cb", "#374751", "#8ed9ee"),
     "ember": ("#8c4943", "#dc987c", "#573332", "#e79479"),
+    "dusk": ("#655480", "#b8a1c8", "#473856", "#f0b4f6"),
 }
 
 
@@ -95,9 +96,9 @@ def scout(coat):
     return image
 
 
-def reactor(hot):
+def reactor(hot, palette=None):
     image, d, p = scale_draw((400,310))
-    dark, metal, bright = ("#502a26", "#b8754a", "#ffc467") if hot else ("#2c3b46", "#648591", "#75e9f0")
+    dark, metal, bright = palette or (("#502a26", "#b8754a", "#ffc467") if hot else ("#2c3b46", "#648591", "#75e9f0"))
     for sign in [-1,1]:
         def side(points, color, edge=INK, width=5):
             p([(200+sign*x,y) for x,y in points],color,edge,width)
@@ -130,6 +131,8 @@ def main():
         )
     for name in ("standard","ember"):
         reactor(name == "ember").save(ART / f"reactor-{name}.webp", quality=94)
+    reactor(False, ("#373050", "#8f78ba", "#bfddff")).save(ART / "reactor-astral.webp", quality=94)
+    reactor(False, ("#592c35", "#bc5861", "#ff9a7f")).save(ART / "reactor-crimson.webp", quality=94)
 
 
 if __name__ == "__main__":

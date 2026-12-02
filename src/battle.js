@@ -16,6 +16,7 @@ function advanceEnemyMotion(enemy, time, dt) {
   enemy.freeze = Math.max(0, enemy.freeze - dt);
   enemy.stun = Math.max(0, enemy.stun - dt);
   if (enemy.freeze > 0 || enemy.stun > 0) return 'frozen';
+  if (!enemy.speedScale) return 'idle';
   const { spec } = enemy;
   const stop = spec.power === 'ranged' ? DEFENSE - 156 : DEFENSE - 12;
   if (enemy.y >= stop) return 'stopped';
@@ -49,14 +50,14 @@ function interceptAngle(target, speed, time, dt) {
   }
 }
 
-function projectileContact(x, y, dx, dy, enemy, justFired, fraction) {
+function projectileContact(x, y, dx, dy, enemy, justFired, fraction, size) {
   const startX = justFired ? enemy.x : enemy.previousX;
   const startY = justFired ? enemy.y : enemy.previousY;
   const rx = x - startX;
   const ry = y - startY + flightHeight(enemy);
   const vx = dx - (enemy.x - startX) * fraction;
   const vy = dy - (enemy.y - startY) * fraction;
-  const outside = rx * rx + ry * ry - (enemy.radius + 9) ** 2;
+  const outside = rx * rx + ry * ry - (enemy.radius + 9 * size) ** 2;
   if (outside <= 0) return 0;
   const dot = rx * vx + ry * vy;
   if (dot >= 0) return;
@@ -117,6 +118,10 @@ export class Battle {
     this.updateProjectiles(dt);
     this.updateZones(dt);
     this.enemies = this.enemies.filter((enemy) => enemy.hp > 0);
+    this.finishStep(dt);
+  }
+
+  finishStep(dt) {
     if (this.wave === this.stage.waves.length - 1 && this.spawnIndex >= this.waveSpawnCount && !this.enemies.length) {
       this.clearIn -= dt;
       if (this.clearIn <= 0) {
@@ -163,17 +168,19 @@ export class Battle {
     const hp = totalHP - armor;
     this.seen.add(id);
     x ??= 74 + this.random() * (WIDTH - 148);
-    this.enemies.push({
+    const enemy = {
       id: this.nextId++, spec, hp, maxHP: hp, armor, maxArmor: armor, size, radius: 20 * size, waveIndex,
       speedScale, damage: Math.round(spec.damage * attackScale * Math.sqrt(strength)),
       x, y, previousX: x, previousY: y,
       drift: (this.random() - .5) * 1.1, phase: this.random() * 6,
       attackIn: .2, slow: 0, freeze: 0, stun: 0, burn: 0, burnTick: 0, burnDamage: 0, flash: 0,
-    });
+    };
+    this.enemies.push(enemy);
     if (spec.rank === 'boss') this.events.push({ kind: 'boss', name: spec.name, wave: waveIndex + 1 });
+    return enemy;
   }
 
-  updateEnemies(dt) {
+  updateEnemies(dt, attack = true) {
     for (const enemy of this.enemies) {
       if (enemy.hp <= 0) continue;
       enemy.previousX = enemy.x;
@@ -193,7 +200,7 @@ export class Battle {
       const motion = advanceEnemyMotion(enemy, this.time, dt);
       if (motion === 'frozen') continue;
       if (spec.power === 'heal') enemy.hp = Math.min(enemy.maxHP, enemy.hp + enemy.maxHP * .022 * dt);
-      if (motion === 'stopped') {
+      if (motion === 'stopped' && attack) {
         enemy.attackIn -= dt;
         if (enemy.attackIn > 0) continue;
         enemy.attackIn += spec.rank === 'boss' ? .88 : 1.12;
@@ -207,12 +214,16 @@ export class Battle {
     }
   }
 
-  updateWeapons(dt) {
+  weaponSpec(id) { return skillById[id]; }
+
+  hasTarget(skill) { return this.enemies.some((enemy) => inTriggerRange(skill, enemy)); }
+
+  updateWeapons(dt, firing = true) {
     const targets = this.enemies.filter((enemy) => enemy.hp > 0).sort((a, b) => b.y - a.y);
     for (const [id, weapon] of Object.entries(this.loadout)) {
       weapon.cooldown = Math.max(0, weapon.cooldown - dt);
-      if (weapon.cooldown > 0 || !targets.length) continue;
-      const skill = skillById[id];
+      if (!firing || weapon.cooldown > 0 || !targets.length) continue;
+      const skill = this.weaponSpec(id);
       const inRange = targets.filter((enemy) => inTriggerRange(skill, enemy));
       if (!inRange.length) continue;
       const { level, doctrine, evolved } = weapon;
@@ -232,13 +243,14 @@ export class Battle {
 
   fire(shot, target, targets, dt) {
     const { skill, count, radius } = shot;
+    const size = skill.size ?? 1;
     if (skill.mode === 'chain') {
       const hit = new Set();
       let from = TURRET;
       let to = target;
       for (let i = 0; to && i < count; i++) {
         const point = targetPoint(to);
-        this.events.push({ kind: 'beam', skill: skill.id, element: skill.element, ...point, from, link: i });
+        this.events.push({ kind: 'beam', skill: skill.id, element: skill.element, ...point, from, link: i, size });
         this.impact(to, shot, 1 - i * .10);
         hit.add(to.id);
         from = point;
@@ -252,7 +264,7 @@ export class Battle {
       const hits = targets.filter((enemy) => Math.abs((enemy.x - TURRET.x) * vy - (aimY(enemy) - TURRET.y) * vx) / length <= radius);
       const span = Math.min(skill.range / length, (TURRET.y - skillTriggerLine(skill)) / -vy);
       const end = skill.id === 'lance' ? targetPoint(target) : { x: TURRET.x + vx * span, y: TURRET.y + vy * span };
-      this.events.push({ kind: 'beam', skill: skill.id, element: skill.element, x: end.x, y: end.y, from: TURRET, link: 0,
+      this.events.push({ kind: 'beam', skill: skill.id, element: skill.element, x: end.x, y: end.y, from: TURRET, link: 0, size,
         targetId: skill.id === 'lance' ? target.id : undefined });
       for (const enemy of (skill.id === 'lance' ? [target] : hits.slice(0, count))) this.impact(enemy, shot);
     } else if (skill.mode === 'zone' || skill.id === 'drop') {
@@ -296,7 +308,7 @@ export class Battle {
       const hits = [];
       for (const enemy of this.enemies) {
         if (!canHit(p.shot.skill, enemy) || p.hit.has(enemy.id)) continue;
-        const t = projectileContact(x, y, dx, dy, enemy, justFired, fraction);
+        const t = projectileContact(x, y, dx, dy, enemy, justFired, fraction, p.shot.skill.size ?? 1);
         if (t !== undefined) hits.push({ enemy, t });
       }
       hits.sort((a, b) => a.t - b.t);

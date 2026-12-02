@@ -30,7 +30,7 @@ const briefing = (code) => asset(code === '01' ? 'checkpoint.webp' : `briefing-$
 export const commandBackdrop = (page, stage) => briefing({ equipment: '02', research: '04', archive: '05' }[page] ?? stage.region.code);
 const inventorySource = (name) => asset(`inventory/${name}.webp`);
 const inventoryArt = (name) => `<img class="inventory-art" src="${inventorySource(name)}" alt="" width="128" height="128" draggable="false">`;
-const skillArt = (id) => `<img class="skill-portrait" src="${asset(`skills/${id}.webp`)}" alt="" width="96" height="62" draggable="false">`;
+export const skillArt = (id) => `<img class="skill-portrait" src="${asset(`skills/${id}.webp`)}" alt="" width="96" height="62" draggable="false">`;
 const itemArt = (item) => inventoryArt(item.gem ? `gem-${item.quality}` : `gear-${item.slot}`);
 const rarityStyle = (item) => `--rarity:${progression.quality[item.quality][1]}`;
 const itemLabel = (item) => itemName(item) + (item.level ? ` +${item.level}` : '');
@@ -41,6 +41,7 @@ const nav = [
   ['equipment', 'backpack', '装备'],
   ['research', 'cpu', '基地'],
   ['archive', 'book', '档案'],
+  ['skill-lab', 'target', '技能调试'],
 ];
 
 export function header(page, p) {

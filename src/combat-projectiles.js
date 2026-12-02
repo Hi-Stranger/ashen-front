@@ -15,27 +15,28 @@ function shell(g, x, y, angle, scale, color) {
 
 export function drawProjectile(g, p) {
   const { skill } = p.shot;
+  const size = skill.size ?? 1;
   const { x, y, vx, vy } = p;
   const angle = Math.atan2(vy, vx);
   const c = Math.cos(angle);
   const s = Math.sin(angle);
-  const part = stamp(g, x, y, angle);
+  const part = stamp(g, x, y, angle, size);
   if (skill.id === 'ember') {
     for (let n = 4; n >= 0; n--) {
-      const d = 23 + n * 9;
-      const sway = Math.sin(p.age * 24 - n * 1.1) * n * 1.5;
-      g.circle(x - c * d - s * sway, y - s * d + c * sway, 3 + n * 1.7)
+      const d = (23 + n * 9) * size;
+      const sway = Math.sin(p.age * 24 - n * 1.1) * n * 1.5 * size;
+      g.circle(x - c * d - s * sway, y - s * d + c * sway, (3 + n * 1.7) * size)
         .fill({ color: '#b68560', alpha: .34 - n * .049 });
     }
     part([[-20,-5],[-36,-3],[-50,0],[-35,4],[-20,5]], '#ff9b4b', undefined, .82);
-    shell(g, x, y, angle, 1, '#f79a4a');
+    shell(g, x, y, angle, size, '#f79a4a');
     return;
   }
   if (skill.id === 'rime') {
     for (let n = 0; n < 5; n++) {
-      const d = 18 + n * 11;
-      const offset = Math.sin(p.age * 21 - n * 1.5) * (4 + n * 2);
-      stamp(g, x - c * d - s * offset, y - s * d + c * offset, angle)
+      const d = (18 + n * 11) * size;
+      const offset = Math.sin(p.age * 21 - n * 1.5) * (4 + n * 2) * size;
+      stamp(g, x - c * d - s * offset, y - s * d + c * offset, angle, size)
         ([[7,0],[0,-4],[-7,0],[0,4]], ice, undefined, .66 - n * .11);
     }
     part([[-20,0],[-11,-9],[6,-12],[25,0],[6,12],[-11,9]], '#5cc7df', '#213c51');
@@ -66,12 +67,12 @@ export function drawProjectile(g, p) {
     const spin = p.age * 28;
     for (let n = 0; n < 3; n++) {
       const a = spin + n * TAU / 3;
-      const blade = stamp(g, x, y, a);
+      const blade = stamp(g, x, y, a, size);
       blade([[5,4],[16,-4],[29,-2],[27,7],[20,14],[7,11]], '#79bea5', '#254a43');
       blade([[16,-4],[29,-2],[27,7],[20,11],[26,0]], '#e6ffeb');
-      arc(g, x, y, 34, a - .90, a + .66, '#aff9d3', 3, .68);
+      arc(g, x, y, 34 * size, a - .90, a + .66, '#aff9d3', 3 * size, .68);
     }
-    g.circle(x, y, 8).fill('#293d3a').stroke({ color: '#c7efd2', width: 2 });
+    g.circle(x, y, 8 * size).fill('#293d3a').stroke({ color: '#c7efd2', width: 2 * size });
     part([[-27,-14],[-53,-20],[-37,-10]], '#b5f6cf', undefined, .53);
     part([[-27,14],[-56,22],[-38,9]], '#b5f6cf', undefined, .48);
     return;
@@ -88,7 +89,7 @@ export function drawProjectile(g, p) {
   if (skill.id === 'drone') {
     const fan = (p.index - (p.salvo - 1) * .5) * 18;
     const offset = fan * Math.max(0, 1 - p.age * 2.9);
-    const dart = stamp(g, x - s * offset, y + c * offset, angle);
+    const dart = stamp(g, x - s * offset, y + c * offset, angle, size);
     dart([[-25,0],[-7,-3],[8,0],[-7,3]], '#fbf4b9');
     dart([[-39,0],[-5,-2],[-5,2]], '#91f4e0', undefined, .61);
     if (p.age < .42) {
@@ -98,7 +99,7 @@ export function drawProjectile(g, p) {
       const behind = d * Math.min(.88, p.age * 2.2) + 36;
       const u = x - c * behind - s * separation;
       const v = y - s * behind + c * separation - 9;
-      drawDrone(g, u, v, angle + fan * p.age * .032, p.age, Math.min(1, retreat * 4));
+      drawDrone(g, u, v, angle + fan * p.age * .032, p.age, Math.min(1, retreat * 4), size);
     }
     return;
   }
@@ -108,8 +109,8 @@ export function drawProjectile(g, p) {
   }
 }
 
-function drawDrone(g, x, y, angle, age, alpha) {
-  const part = stamp(g, x, y, angle);
+function drawDrone(g, x, y, angle, age, alpha, size) {
+  const part = stamp(g, x, y, angle, size);
   part([[-14,0],[-9,-6],[0,-6],[8,-3],[15,0],[8,3],[0,6],[-9,6]], '#656f6a', '#142425', alpha);
   for (const side of [-1, 1]) {
     const w = side * (11 + 4 * Math.sin(age * 57));
@@ -135,5 +136,5 @@ export function drawDrop(g, zone) {
     g.circle(x + sx - d * .47, y + sy - d * .88, 5 + n * 2).fill({ color: '#bba48d', alpha: .31 - n * .047 });
   }
   line(g, x + sx - 13, y + sy - 26, x + sx - 30, y + sy - 57, '#ffb955', 5, .85);
-  shell(g, x + sx, y + sy, 1.08, 1.35, '#ffad58');
+  shell(g, x + sx, y + sy, 1.08, 1.35 * (zone.shot.skill.size ?? 1), '#ffad58');
 }

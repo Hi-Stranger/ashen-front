@@ -253,6 +253,13 @@ export async function createArena(host, run, skin, onFrame, onSound) {
   return {
     renderer: app.renderer.name,
     previewRange(id) { drawRange(range, skillById[id]); },
+    resetEffects() {
+      bursts = [];
+      recoil = 0;
+      aim = run.angle;
+      for (const { text } of floaters) text.destroy();
+      floaters.length = 0;
+    },
     destroy() { app.destroy(true, { children: true }); },
   };
 }

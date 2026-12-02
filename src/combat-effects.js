@@ -246,14 +246,14 @@ function drawHit(g, b, alpha) {
   }
 }
 
-function drawLaser(g, from, x, y, age, alpha) {
+function drawLaser(g, from, x, y, age, alpha, size) {
   const angle = Math.atan2(y - from.y, x - from.x);
   const length = Math.hypot(x - from.x, y - from.y);
-  const width = 5 + 15 * alpha;
+  const width = (5 + 15 * alpha) * size;
   const beam = stamp(g, from.x, from.y, angle);
   beam([[0,-width],[length,-width*.65],[length,width*.65],[0,width]], '#ff562e', undefined, alpha * .32);
   beam([[0,-width*.39],[length,-width*.24],[length,width*.24],[0,width*.39]], '#ff9b3e', undefined, alpha * .92);
-  line(g, from.x, from.y, x, y, '#fff2ba', 5 * alpha, alpha);
+  line(g, from.x, from.y, x, y, '#fff2ba', 5 * alpha * size, alpha);
   for (let n = 0; n < 5; n++) {
     const d = ((n / 5 + age * 2.9) % 1) * length;
     const v = (n % 2 ? -1 : 1) * width;
@@ -262,18 +262,19 @@ function drawLaser(g, from, x, y, age, alpha) {
   star(g, from.x, from.y, 31 * alpha, angle, '#ffc36d', alpha, 5);
 }
 
-function drawLance(g, from, x, y, age, alpha) {
+function drawLance(g, from, x, y, age, alpha, size) {
   const angle = Math.atan2(y - from.y, x - from.x);
   const distance = Math.hypot(x - from.x, y - from.y);
   const part = stamp(g, x, y, angle);
   const fletching = Math.min(95, distance * .55);
-  part([[-distance,0],[-fletching,-15*alpha],[-21,-10*alpha],[0,0],[-21,10*alpha],[-fletching,15*alpha]],
+  const width = alpha * size;
+  part([[-distance,0],[-fletching,-15*width],[-21,-10*width],[0,0],[-21,10*width],[-fletching,15*width]],
     '#aa8dff', undefined, alpha * .72);
-  part([[-distance,0],[-24,-4*alpha],[0,0],[-24,4*alpha]], '#f3eaff', undefined, alpha);
+  part([[-distance,0],[-24,-4*width],[0,0],[-24,4*width]], '#f3eaff', undefined, alpha);
   const radius = 18 + 24 * Math.max(0, 1 - age * 6);
   for (let n = 0; n < 4; n++) {
     const a = n * TAU / 4 + age * 3;
-    const bracket = stamp(g, x, y, a);
+    const bracket = stamp(g, x, y, a, size);
     bracket([[radius,-9],[radius+3,-9],[radius+3,-2],[radius+9,-2],[radius+9,1],[radius,1]], '#d7c5ff', undefined, alpha);
   }
 }
@@ -315,9 +316,10 @@ export function drawBurst(g, burst, recoil, target) {
       const offset = Math.min(MUZZLE_DISTANCE - recoil, Math.hypot(x - from.x, y - from.y) * .48);
       from = { x: from.x + Math.cos(angle) * offset, y: from.y + Math.sin(angle) * offset };
     }
-    if (skill === 'arc') drawBolt(g, { ...burst, from, age: age - delay }, fade, 1);
-    if (skill === 'lance') drawLance(g, from, target?.x ?? x, target?.y ?? y, age, fade);
-    if (skill === 'beam') drawLaser(g, from, x, y, age, fade);
+    const size = burst.size ?? 1;
+    if (skill === 'arc') drawBolt(g, { ...burst, from, age: age - delay }, fade, size);
+    if (skill === 'lance') drawLance(g, from, target?.x ?? x, target?.y ?? y, age, fade, size);
+    if (skill === 'beam') drawLaser(g, from, x, y, age, fade, size);
   } else if (kind === 'blast') drawBlast(g, burst, alpha);
   else if (kind === 'hit') drawHit(g, burst, alpha);
   else if (kind === 'deploy') {

@@ -239,6 +239,25 @@ async function launch(stage) {
   }
 }
 
+async function launchSkillLab() {
+  if (loading || run) return;
+  closeDialog(false);
+  audio.unlock();
+  loading = true;
+  try {
+    const { openSkillLab } = await import('./skill-lab.js');
+    await openSkillLab(app, activeSkin(profile.data), (effect) => {
+      if (!profile.data.muted) audio.play(effect);
+    }, () => changePage(page));
+  } catch (error) {
+    console.error(error);
+    changePage(page);
+    notify('初始化技能调试场失败，请重试。');
+  } finally {
+    loading = false;
+  }
+}
+
 function pause() {
   if (loading || run?.state !== 'playing') return;
   run.pause();
@@ -306,6 +325,7 @@ app.addEventListener('click', (event) => {
   const button = event.target.closest('[data-action]');
   if (!button || button.disabled) return;
   const { action, id } = button.dataset;
+  if (action === 'skill-lab') return void launchSkillLab();
   if (['campaign', 'equipment', 'research', 'archive'].includes(action)) return changePage(action);
   if (action === 'close') return screen === 'pause' || screen === 'exit' ? resume() : closeDialog();
   if (action === 'region') {

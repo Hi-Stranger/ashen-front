@@ -1,7 +1,7 @@
-import { elements, TURRET } from './config.js';
+import { elements, SCOUT } from './config.js';
 import { TAU, arc, line, noise, stamp, star } from './combat-drawing.js';
 
-const MUZZLE_DISTANCE = 89;
+const MUZZLE_DISTANCE = 74;
 const lightning = '#a996ff';
 const ice = '#8deaff';
 
@@ -181,7 +181,7 @@ function drawBlast(g, b, alpha) {
 
 function drawHit(g, b, alpha) {
   const { x, y, skill, age } = b;
-  const angle = b.angle ?? Math.atan2(y - TURRET.y, x - TURRET.x);
+  const angle = b.angle ?? Math.atan2(y - SCOUT.y, x - SCOUT.x);
   const part = stamp(g, x, y, angle);
   const distance = age * 89;
   switch (skill) {
@@ -329,15 +329,15 @@ export function drawBurst(g, burst, recoil, target) {
       const dy = Math.sin(burst.angle);
       const d = 29 + age * 188;
       const v = shift * (27 + age * 38);
-      line(g, TURRET.x + dx * d - dy * v, TURRET.y + dy * d + dx * v,
-        TURRET.x + dx * (d-16) - dy * v, TURRET.y + dy * (d-16) + dx * v, '#7cdbc9', 4, alpha * .69);
+      line(g, SCOUT.x + dx * d - dy * v, SCOUT.y + dy * d + dx * v,
+        SCOUT.x + dx * (d-16) - dy * v, SCOUT.y + dy * (d-16) + dx * v, '#7cdbc9', 4, alpha * .69);
     }
   }
   else if (kind === 'fire') {
     const c = Math.cos(burst.angle);
     const s = Math.sin(burst.angle);
-    const px = TURRET.x + c * (MUZZLE_DISTANCE - recoil);
-    const py = TURRET.y + s * (MUZZLE_DISTANCE - recoil);
+    const px = SCOUT.x + c * (MUZZLE_DISTANCE - recoil);
+    const py = SCOUT.y + s * (MUZZLE_DISTANCE - recoil);
     if (skill === 'crawler') {
       for (const sign of [-1, 1]) {
         const spread = sign * (17 + age * 65);

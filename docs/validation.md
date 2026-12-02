@@ -84,3 +84,12 @@
 - 21 个战斗类型各有不同骨架比例、头部造型和动作。游荡与疾奔丧尸各有三套出场外观，按已有战斗种子决定，同一只丧尸在一局内使用同一套图。图鉴使用各类型代表造型。200 帧均在 112 × 112 图块内保留至少 2 像素边距。[彩色造型](playtest/zombie-variety/portraits.png) · [纯剪影](playtest/zombie-variety/silhouettes.png)
 - 在 390 × 844 Chrome 触控模拟中，用种子 1050923446 启动生产构建。对比第 4 秒的旧版与新版，查看第 9 秒两波混合尸群，打开战场情报检查肖像。两种基础丧尸同时保留旧衣与步态的类别辨识，可从脸型、重心和肢体伸展分辨变体。Windows 独立版也实际加载新版图集和战场情报。[旧版首关](playtest/zombies/after-390.jpg) · [新版首关](playtest/zombie-variety/after-390.jpg) · [混合尸群](playtest/zombie-variety/horde-390.jpg) · [独立版日志](playtest/zombie-variety/standalone.json)
 - 战役模拟、14 项技能特效和生产构建浏览器回归通过。桌面走完三次首领战并获胜，手机视口完成失败、重试及退出，两端均无页面或资源错误。手机端通过触控模拟验收。[第 20 波](playtest/zombie-variety/boss-desktop.jpg) · [浏览器日志](playtest/zombie-variety/browser.json)
+
+## 动画美术统一
+
+以用户提供的小尺寸青肤丧尸图为目标。战斗沿用现有的斜俯视与脚底轴心，用较大的头部和清晰眼白保留手机上的人脸辨识度。角色以温暖的左上主光、偏冷的暗部和低对比局部反光塑形。衣料和板甲用不同的褶皱、缝线和高光表达，保留各类型原有的体型和步态。
+
+- 21 类丧尸的 25 套造型共 200 帧重绘，图鉴肖像从同一图集提取。哨兵三套服装同步更新战斗小人、角色立绘和头像。两种反应核心同样使用新的面光处理。全部素材在仓库内由 Pillow 生成，图集保留了透明边缘与现有动画索引。[角色和丧尸](playtest/animation-art/zombie-preview.png) · [角色页](playtest/animation-art/scout-390.jpg)
+- 五区继续用本区色调。路面中轴增加柔光，边缘压暗并增加碎石，让团战中敌人与弹道可读。五张地区简报绘入对应区域的丧尸，战役地图的任务卡显示本关首领肖像。320 × 660、390 × 844 和 1440 × 900 三个浏览器视口通过任务卡资源与宽度检查。[任务卡](playtest/animation-art/mission-390.jpg) · [任务卡日志](playtest/animation-art/mission.json)
+- 390 × 844 Chrome 触控模拟使用首关种子 1050923446。对照第 4 秒的旧版与新版，补拍第 9 秒尸群和丧尸情报。200 帧检查通过，显著不透明像素未接触各自图块边界。Windows 实际启动并打开任务卡、出战与丧尸情报。手机端使用模拟触控。[改动前](playtest/animation-art/before-390.jpg) · [改动后](playtest/animation-art/after-390.jpg) · [尸潮](playtest/animation-art/horde-390.jpg) · [Windows 验证](playtest/animation-art/standalone.json)
+- 30 关战役模拟、角色与武备触控试玩及生产浏览器回归通过。桌面完成首关胜利与三次首领战，触控视口完成失败、重试与退出，五区均完成 WebGL 出战检查。浏览器日志无页面或资源错误。[浏览器全流程](playtest/animation-art/browser.json) · [角色与武备](playtest/animation-art/armory.json)

@@ -4,12 +4,16 @@ import './hangar.css';
 import './portrait.css';
 import './tabletop.css';
 import './workshop.css';
+import './armory.css';
 import { stages, campaign, progression, skillById } from './config.js';
 import { activeSkin, equipmentAction, openProfile, rank, recordBattle, research, stats } from './profile.js';
+import { buySupply, fuseItems, fusionPlan, gemAction, switchLoadout, tuneCore } from './armory.js';
 import { Battle } from './battle.js';
 import { gameAudio } from './audio.js';
-import { archiveView, battlefield, campaignView, choicesView, clock, commandBackdrop, damageView, deploymentView, equipmentView, header, icon,
-  itemView, loadoutView, modal, overviewView, researchView, resultView, routeView } from './views.js';
+import { archiveView, battlefield, campaignView, choicesView, clock, commandBackdrop, damageView, deploymentView, header, icon,
+  itemView, loadoutView, modal, overviewView, researchView, resultView, routeView, skillArt } from './views.js';
+import { appearanceView, characterView, coreSkins, coreView, fusionView, gemDetailView, gemTargetsView, rerollView,
+  storeView, tuneView, workbenchView } from './armory-view.js';
 
 const app = document.querySelector('#app');
 const profile = openProfile();
@@ -17,6 +21,11 @@ const audio = gameAudio();
 let page = 'campaign';
 let selected = profile.data.unlocked;
 let archiveTab = 'achievements';
+let bagTab = 'gems';
+const bagFilter = { open: false, slot: 'all', quality: new Set() };
+let forgeId;
+let forgeMode = 'enhance';
+let pendingFusion;
 let arena;
 let run;
 let hud;
@@ -34,15 +43,23 @@ let rangeSkill;
 function renderHome(focusAction, focusId) {
   const p = profile.data;
   const stage = stages[selected - 1] ?? stages[0];
+  const bagScroll = app.querySelector('.bag-content')?.scrollTop;
+  const forgeScroll = app.querySelector('.forge-tray')?.scrollLeft;
   const view = {
     campaign: () => campaignView(p, stage),
-    equipment: () => equipmentView(p),
+    equipment: () => characterView(p, bagTab, bagFilter),
+    workbench: () => workbenchView(p, p.gear.find(({ id }) => id === forgeId), forgeMode),
+    store: () => storeView(p),
+    core: () => coreView(p),
     research: () => researchView(p),
     archive: () => archiveView(p, archiveTab),
   };
+  app.dataset.page = page;
   app.innerHTML = `${header(page, p)}<main class="base-content page-${page}">${view[page]()}</main>
     <div class="command-backdrop backdrop-${page}" style="--cover: url('${commandBackdrop(page)}')" aria-hidden="true"></div>
     <div id="dialog-host"></div><div class="toast" role="status" hidden></div>`;
+  if (bagScroll !== undefined) app.querySelector('.bag-content')?.scrollTo(0, bagScroll);
+  if (forgeScroll !== undefined) app.querySelector('.forge-tray')?.scrollTo(forgeScroll, 0);
   if (focusAction) {
     const buttons = app.querySelectorAll(`[data-action="${focusAction}"]`);
     [...buttons].find((button) => focusId ? button.dataset.id === focusId : !button.classList.contains('brand'))?.focus({ preventScroll: true });
@@ -91,10 +108,11 @@ function transaction(action, onSuccess, message) {
   if (message) notify(message);
 }
 
-function changePage(next) {
+function changePage(next, focusAction = next) {
+  if (next !== 'equipment') bagFilter.open = false;
   page = next;
   closeDialog(false);
-  renderHome(next);
+  renderHome(focusAction);
   window.scrollTo(0, 0);
 }
 
@@ -232,7 +250,8 @@ async function launch(stage) {
   accumulator = 0;
   damageFilter = 'all';
   damageMarkup = '';
-  app.innerHTML = `<main class="combat-main" inert>${battlefield(stage, profile.data)}</main>${deploymentView(stage)}
+  delete app.dataset.page;
+  app.innerHTML = `<main class="combat-main" inert>${battlefield(stage, profile.data)}</main>${deploymentView(stage, profile.data)}
     <div id="dialog-host"></div><div class="toast" role="status" hidden></div>`;
   window.scrollTo(0, 0);
   hud = Object.fromEntries(hudIds.map((id) => [id, document.getElementById(id)]));
@@ -265,6 +284,7 @@ async function launchSkillLab() {
   loading = true;
   try {
     const { openSkillLab } = await import('./skill-lab.js');
+    delete app.dataset.page;
     await openSkillLab(app, activeSkin(profile.data), (effect) => {
       if (!profile.data.muted) audio.play(effect);
     }, () => changePage(page));
@@ -311,14 +331,154 @@ function endBattle() {
 
 function presentItem(action, id) {
   const item = (action === 'gem' ? profile.data.gems : profile.data.gear).find((entry) => entry.id === id);
-  if (item) showDialog(itemView(profile.data, item), action);
+  if (item) showDialog(action === 'gem' ? gemDetailView(profile.data, item) : itemView(profile.data, item), action);
+}
+
+function refreshItem(action, id) {
+  const source = modalInvoker?.dataset;
+  closeDialog(false);
+  renderHome(source?.action ?? action, source?.id ?? id);
+  presentItem(action, id);
+}
+
+function setBagTab(tab) {
+  bagTab = tab;
+  bagFilter.slot = 'all';
+  bagFilter.quality.clear();
+  bagFilter.open = false;
+}
+
+function previewFusion(gem, id) {
+  const plan = fusionPlan(profile.data, gem, id);
+  if (!plan.length) return notify('需要三件同品质、同部位的闲置物品');
+  pendingFusion = { gem, id, preview: new Set(plan.flat().map((item) => item.id)) };
+  showDialog(fusionView(plan, gem), 'fusion');
+}
+
+function armoryClick(button) {
+  const { action, id, target, index } = button.dataset;
+  const p = profile.data;
+  const armoryDialog = (title, body, name) => showDialog(modal(title, body, { className: 'armory-modal' }), name);
+  if (action === 'bag-tab' || action === 'empty-slot') {
+    setBagTab(action === 'empty-slot' ? 'gear' : id);
+    if (action === 'empty-slot') bagFilter.slot = id;
+    renderHome('bag-tab', bagTab);
+    app.querySelector('.bag-content').scrollTop = 0;
+    return true;
+  }
+  if (action.startsWith('filter-')) {
+    if (action === 'filter-toggle') bagFilter.open = !bagFilter.open;
+    if (action === 'filter-slot' || action === 'filter-reset') bagFilter.slot = id ?? 'all';
+    if (action === 'filter-quality' || action === 'filter-reset') {
+      if (!id || id === 'all') bagFilter.quality.clear();
+      else if (!bagFilter.quality.delete(Number(id))) bagFilter.quality.add(Number(id));
+    }
+    renderHome(action, id);
+    app.querySelector('.bag-content').scrollTop = 0;
+    return true;
+  }
+  if (action === 'workbench-open') {
+    forgeId = id ?? Object.values(p.equipped)[0] ?? p.gear[0]?.id;
+    if (page !== 'workbench') forgeMode = 'enhance';
+    if (p.gear.some((item) => item.id === forgeId)) {
+      if (page === 'workbench') renderHome(action, forgeId);
+      else changePage('workbench', 'workbench-back');
+      app.querySelector('.forge-tray .marked')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    return true;
+  }
+  if (action === 'workbench-back') {
+    changePage('equipment', 'workbench-open');
+    return true;
+  }
+  if (action === 'workbench-mode') {
+    forgeMode = id;
+    renderHome(action, id);
+    return true;
+  }
+  if (['enhance', 'enhance-all', 'promote'].includes(action)) {
+    transaction((next) => equipmentAction(next, action, id), () => renderHome(action, id), action === 'promote' ? '装备已升品' : '装备已强化');
+    return true;
+  }
+  if (action === 'batch-fusion' || action === 'single-fusion') {
+    previewFusion(screen === 'gem' || (action === 'batch-fusion' && bagTab === 'gems'), id);
+    return true;
+  }
+  if (action === 'confirm-fusion' && screen === 'fusion') {
+    const { gem, id: anchor, preview } = pendingFusion;
+    transaction((next) => fuseItems(next, gem, anchor, preview), () => {
+      closeDialog(false);
+      renderHome('batch-fusion');
+    }, '合成完成');
+    return true;
+  }
+  if (['gem-targets', 'reroll-preview', 'gem-lock', 'gem-reroll', 'gem-socket', 'gem-remove'].includes(action)) {
+    const gem = p.gems.find((item) => item.id === id);
+    if (!gem) return true;
+    if (action === 'gem-targets') showDialog(gemTargetsView(p, gem), 'gem-targets');
+    else if (action === 'reroll-preview') showDialog(rerollView(p, gem), 'reroll');
+    else transaction((next) => action === 'gem-remove'
+      ? equipmentAction(next, 'unsocket', target, undefined, Number(index))
+      : gemAction(next, action, id, target, Number(index)), () => refreshItem('gem', id),
+    { 'gem-lock': gem.locked ? '宝石已解锁' : '宝石已锁定', 'gem-reroll': '词条已更新', 'gem-socket': '宝石已镶嵌', 'gem-remove': '宝石已拆卸' }[action]);
+    return true;
+  }
+  if (action === 'core-skill' || action === 'core-tune') {
+    if (action === 'core-skill') showDialog(tuneView(p, id), 'core-tune');
+    else transaction((next) => tuneCore(next, id), () => {
+      closeDialog(false);
+      renderHome('core-skill', id);
+      showDialog(tuneView(profile.data, id), 'core-tune');
+    }, '核心已升级');
+    return true;
+  }
+  if (action === 'outfits' || action === 'core-skins') {
+    showDialog(appearanceView(p, action === 'core-skins'), action);
+    return true;
+  }
+  if (action === 'core-skin') {
+    transaction((next) => {
+      if (rank(next) < (coreSkins.find(([key]) => key === id)?.[2] ?? Infinity)) return '指挥等级不足';
+      next.coreSkin = id;
+    }, () => {
+      closeDialog(false);
+      renderHome('core-skins');
+      showDialog(appearanceView(profile.data, true), 'core-skins');
+    }, '核心幻形已更换');
+    return true;
+  }
+  if (action === 'buy-supply') {
+    transaction((next) => buySupply(next, id), () => renderHome(action, id), id === 'starter' ? '新兵补给已领取' : '兑换成功');
+    return true;
+  }
+  if (action === 'loadouts') {
+    const other = p.reserve;
+    armoryDialog('装备方案', `<div class="armory-options">${[0, 1].map((index) => `<button class="armory-option"
+      data-action="switch-loadout" data-id="${index}" ${index === p.loadout ? 'disabled' : ''}>${icon('shield')}<span><strong>方案 ${index + 1}</strong>
+      <small>${index === p.loadout ? '使用中' : Object.keys(other).length + ' / 6 件已装备'}</small></span></button>`).join('')}</div>`, action);
+    return true;
+  }
+  if (action === 'switch-loadout') {
+    transaction(switchLoadout, () => { closeDialog(false); renderHome('loadouts'); }, '已切换装备方案');
+    return true;
+  }
+  if (action === 'core-info') armoryDialog('核心加成', '<p class="armory-note">每次校准提升对应技能 4% 伤害和全局 1% 暴击伤害。基地中的反应核心设施也会提高全局暴击伤害。</p>', action);
+  else if (action === 'rifle-info') {
+    const skill = skillById.rifle;
+    armoryDialog(skill.name, `<div class="core-detail">${skillArt(skill.id)}<div><p>${skill.description}</p><p>每局初始装备，可通过局内升级提高射击性能。</p></div></div>`, action);
+  } else if (action === 'character-stats') {
+    const { power, crit, health, critDamage } = stats(p);
+    armoryDialog('角色属性', `<div class="character-stats">${[['伤害加成', power], ['防线生命加成', health], ['暴击率', crit], ['暴击额外伤害', critDamage]]
+      .map(([name, value]) => `<p>${name}<b>${(value * 100).toFixed(1)}%</b></p>`).join('')}</div>`, action);
+  } else return false;
+  return true;
 }
 
 function guide() {
   showDialog(modal('新兵手册', `<div class="guide-steps">
-    <div>${icon('target')}<p><strong>守住防线</strong><span>哨枪会自动攻击，清理所有波次与首领即获胜。</span></p></div>
+    <div>${icon('target')}<p><strong>守住防线</strong><span>侦察兵会自动攻击，清理所有波次与首领即获胜。</span></p></div>
     <div>${icon('zap')}<p><strong>战中强化</strong><span>升级时点击强化或按 1、2、3。热能对减速目标、电弧对灼烧目标造成额外伤害。</span></p></div>
-    <div>${icon('shield')}<p><strong>整备基地</strong><span>回收的装备和晶体可在仓库使用，合金可用于提升基地设施。</span></p></div>
+    <div>${icon('shield')}<p><strong>整备基地</strong><span>回收的装备和宝石可在角色页使用，合金可用于提升基地设施。</span></p></div>
     <div>${icon('pause')}<p><strong>控制战斗</strong><span>按 Esc 暂停或继续。使用左侧倍率按钮切换 1×、1.5×、2×。</span></p></div></div>
     <div class="modal-actions"><button class="primary" data-action="close">明白</button></div>`), 'guide');
 }
@@ -353,8 +513,9 @@ app.addEventListener('click', (event) => {
     return renderHome(action, id);
   }
   if (action === 'quit-game') return window.chrome?.webview?.postMessage('quit-game');
-  if (['campaign', 'equipment', 'research', 'archive'].includes(action)) return changePage(action);
+  if (['campaign', 'equipment', 'core', 'store', 'research', 'archive'].includes(action)) return changePage(action);
   if (action === 'close') return screen === 'pause' || screen === 'exit' ? resume() : closeDialog();
+  if (armoryClick(button)) return;
   if (action === 'region') {
     const region = campaign.find((sector) => sector.code === id);
     const unfinished = region.stages.find((stage) => !profile.data.cleared[stage.id]);
@@ -403,7 +564,12 @@ app.addEventListener('click', (event) => {
   if (action === 'skin') return transaction((p) => {
     if (rank(p) < progression.skins.find(([key]) => key === id)[3]) return '指挥等级不足';
     p.skin = id;
-  }, () => renderHome(action, id), '涂装已更换');
+  }, () => {
+    const opened = screen === 'outfits';
+    closeDialog(false);
+    renderHome(opened ? 'outfits' : action, opened ? undefined : id);
+    if (opened) showDialog(appearanceView(profile.data, false), 'outfits');
+  }, '时装已更换');
   if (action === 'claim') return transaction((p) => {
     const [, , , stat, total, reward] = progression.achievements.find(([key]) => key === id);
     const value = stat === 'cleared' ? Object.keys(p.cleared).length : p[stat];
@@ -416,15 +582,14 @@ app.addEventListener('click', (event) => {
     for (const option of button.parentElement.children) option.setAttribute('aria-pressed', String(option === button));
     return;
   }
-  if (action === 'confirm-salvage') return showDialog(modal('分解装备？', `<p class="modal-note">分解后装备将折返合金，晶体退回库存。</p>
+  if (action === 'confirm-salvage') return showDialog(modal('分解装备？', `<p class="modal-note">分解后可获得合金和强化零件，已镶嵌宝石会退回背包。</p>
     <div class="modal-actions"><button class="secondary" data-action="item" data-id="${id}">取消</button><button class="primary" data-action="salvage" data-id="${id}">确认分解</button></div>`), 'salvage');
-  if (['equip', 'enhance', 'salvage', 'socket', 'unsocket', 'fuse-gem', 'fuse-gear'].includes(action)) {
+  if (['equip', 'salvage', 'socket', 'unsocket'].includes(action)) {
     const gem = document.querySelector('.gem-option[aria-pressed="true"]')?.dataset.id;
-    return transaction((p) => equipmentAction(p, action, id, gem), () => {
-      const reopen = ['equip', 'enhance', 'socket', 'unsocket'].includes(action);
+    return transaction((p) => equipmentAction(p, action, id, gem, button.dataset.index === undefined ? undefined : Number(button.dataset.index)), () => {
+      if (action !== 'salvage') return refreshItem('item', id);
       closeDialog(false);
-      renderHome(reopen ? 'item' : 'equipment', reopen ? id : undefined);
-      if (reopen) presentItem('item', id);
+      renderHome('bag-tab', bagTab);
     }, '仓库已更新');
   }
 });

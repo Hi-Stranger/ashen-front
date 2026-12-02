@@ -10,13 +10,15 @@ from dataclasses import dataclass
 
 from PIL import Image, ImageColor, ImageDraw
 
+from animation_paint import paint, silhouette
+
 CELL = 112
 WALK_FRAMES = 8
 SCALE = 3
-INK = (29, 27, 27)
-LIGHT = (239, 213, 169)
+INK = (32, 29, 38)
+LIGHT = (244, 224, 198)
 BLOOD = (91, 45, 43)
-TEETH = (218, 197, 163)
+TEETH = (225, 221, 197)
 TIMED_FORMS = {"static", "signal", "zero"}
 VARIANTS = {
     "drifter": ["drifter-longcoat", "drifter-worker"],
@@ -34,31 +36,31 @@ class Look:
 
 
 LOOKS = {
-    "drifter": Look("#657c77", "#524d4a", "#b8b396", hair="#473a30"),
-    "drifter-longcoat": Look("#716c53", "#4c5350", "#b6af95", "parka"),
-    "drifter-worker": Look("#727f69", "#3d494d", "#a69978", "apron"),
-    "runner": Look("#ad5843", "#354044", "#c5b69a", hair="#352b29"),
-    "runner-hood": Look("#85574a", "#474244", "#a49d87", "hoodie"),
-    "runner-tracksuit": Look("#a96849", "#4f4541", "#c5a995", "stripes"),
-    "bulwark": Look("#77744e", "#474943", "#baaa89", "harness"),
-    "cinder": Look("#6c5147", "#443d3a", "#a78d79", "burn", "#392e2c"),
-    "frost": Look("#657985", "#3f4e58", "#bbc2b7", "frost"),
-    "spitter": Look("#7d8759", "#545144", "#b3ba8b", "throat"),
-    "split": Look("#8b6d73", "#45404b", "#c2a698", "split"),
-    "static": Look("#6c6382", "#403d53", "#bbb0bb", "wire"),
-    "shield": Look("#777b51", "#565040", "#b6ae8e", "shield"),
-    "lurker": Look("#846455", "#3b3d36", "#bdad90", hair="#603d2e"),
-    "leech": Look("#a5977f", "#524149", "#bb9a8f", "medic", "#643b32"),
-    "husk": Look("#838780", "#4c5655", "#b9b5a8", "harness"),
-    "alpha": Look("#985748", "#4a423b", "#bd9e87", "stripes"),
-    "warden": Look("#566b67", "#414947", "#b4b3a0", "riot"),
-    "oracle": Look("#8b7862", "#57464a", "#bda88c", "split"),
-    "gate": Look("#7c6351", "#494440", "#bca48a", "chain"),
-    "furnace": Look("#824f42", "#483d3b", "#bf8b71", "burn"),
-    "mire": Look("#727b47", "#4c5140", "#b0b18b", "throat"),
-    "signal": Look("#766587", "#454250", "#baaab5", "wire"),
-    "winter": Look("#718d9a", "#475d66", "#b8c8c4", "frost"),
-    "zero": Look("#90645e", "#564047", "#d2b39f", "patient", "#705049"),
+    "drifter": Look("#657c77", "#524d4a", "#83b6ad", hair="#473a30"),
+    "drifter-longcoat": Look("#716c53", "#4c5350", "#9bbbab", "parka"),
+    "drifter-worker": Look("#727f69", "#3d494d", "#88a397", "apron"),
+    "runner": Look("#ad5843", "#354044", "#9ec4b0", hair="#352b29"),
+    "runner-hood": Look("#85574a", "#474244", "#819e94", "hoodie"),
+    "runner-tracksuit": Look("#a96849", "#4f4541", "#a4c4b2", "stripes"),
+    "bulwark": Look("#77744e", "#474943", "#a6b5a0", "harness"),
+    "cinder": Look("#6c5147", "#443d3a", "#a88a82", "burn", "#392e2c"),
+    "frost": Look("#657985", "#3f4e58", "#a5cbd1", "frost"),
+    "spitter": Look("#7d8759", "#545144", "#a4c793", "throat"),
+    "split": Look("#8b6d73", "#45404b", "#bc9b9b", "split"),
+    "static": Look("#6c6382", "#403d53", "#b3b1cf", "wire"),
+    "shield": Look("#777b51", "#565040", "#a0b2a3", "shield"),
+    "lurker": Look("#846455", "#3b3d36", "#a9a3a0", hair="#603d2e"),
+    "leech": Look("#a5977f", "#524149", "#b9afa7", "medic", "#643b32"),
+    "husk": Look("#838780", "#4c5655", "#c2c2b6", "harness"),
+    "alpha": Look("#985748", "#4a423b", "#aa9184", "stripes"),
+    "warden": Look("#566b67", "#414947", "#8ea9a5", "riot"),
+    "oracle": Look("#8b7862", "#57464a", "#b5a994", "split"),
+    "gate": Look("#7c6351", "#494440", "#b1a286", "chain"),
+    "furnace": Look("#824f42", "#483d3b", "#bb8b7b", "burn"),
+    "mire": Look("#727b47", "#4c5140", "#a7c785", "throat"),
+    "signal": Look("#766587", "#454250", "#b2b2ca", "wire"),
+    "winter": Look("#718d9a", "#475d66", "#a5ced1", "frost"),
+    "zero": Look("#90645e", "#564047", "#d2b8b1", "patient", "#705049"),
 }
 
 
@@ -80,22 +82,22 @@ class Anatomy:
 
 
 ANATOMY = {
-    "drifter": Anatomy((-5,-29,.85,1.03,-3), (0,-3,.74,1.12),
+    "drifter": Anatomy((-5,-25,1.13,1.13,-3), (0,-3,.74,1.12),
         ((-10,-11),(12,-15)), ((-19,2),(23,-5)), ((-15,22),(11,21)),
         ((-8,19),(7,15)), ((-13,38),(8,34)), 7, .70, "bob", (.78,.85), .74),
-    "drifter-longcoat": Anatomy((3,-33,.74,.97,4), (0,-1,.85,1.37),
+    "drifter-longcoat": Anatomy((3,-29,.97,1.10,4), (0,-1,.85,1.37),
         ((-13,-16),(14,-16)), ((-26,-3),(24,-7)), ((-32,10),(19,13)),
         ((-9,21),(10,22)), ((-11,37),(12,36)), 5, .40, "hood", (.73,.81), .7),
-    "drifter-worker": Anatomy((4,-18,1.02,.86,-2), (1,2,1.12,1.01),
+    "drifter-worker": Anatomy((4,-18,1.13,1.02,-2), (1,2,1.12,1.01),
         ((-19,-7),(20,-10)), ((-25,9),(30,7)), ((-26,26),(16,21)),
         ((-13,20),(13,21)), ((-17,32),(15,33)), 5, .58, "cap", (1.11,.96), 1.08),
-    "runner": Anatomy((9,-8,.73,.84,4), (-2,-2,.77,.75),
+    "runner": Anatomy((9,-9,.92,.98,4), (-2,-2,.77,.75),
         ((-12,-11),(9,-10)), ((-25,-13),(22,9)), ((-21,2),(8,25)),
         ((-12,14),(15,21)), ((-20,19),(20,31)), 14, .9, "cap", (.69,.72), .78),
-    "runner-hood": Anatomy((-5,6,.85,.80,-3), (0,-8,.89,.70),
+    "runner-hood": Anatomy((-5,6,1.02,.98,-3), (0,-8,.89,.70),
         ((-14,-14),(13,-13)), ((-28,-6),(24,-20)), ((-23,14),(28,-10)),
         ((-10,11),(12,16)), ((-14,18),(15,31)), 12, .86, "hood", (.72,.82), .74),
-    "runner-tracksuit": Anatomy((6,-24,.74,.97,5), (0,-4,.74,.97),
+    "runner-tracksuit": Anatomy((6,-22,.95,1.06,5), (0,-4,.74,.97),
         ((-13,-13),(11,-14)), ((-23,4),(21,-4)), ((-11,21),(28,10)),
         ((-9,17),(14,19)), ((-16,35),(16,26)), 11, 1.01, "cracked", (.65,.73), .71),
     "bulwark": Anatomy((2,-27,.85,.86,0), (0,-1,1.35,1.16),
@@ -104,7 +106,7 @@ ANATOMY = {
     "cinder": Anatomy((-10,-22,.76,.94,-3), (0,-3,.77,1),
         ((-11,-14),(12,-9)), ((-23,8),(20,3)), ((-24,30),(20,3)),
         ((-6,21),(12,14)), ((-3,38),(15,31)), 6, .55, "charred", (.83,.85), .80),
-    "frost": Anatomy((0,-29,.85,.87,0), (0,-2,.94,1.10),
+    "frost": Anatomy((0,-27,1.00,1.05,0), (0,-2,.94,1.10),
         ((-16,-12),(15,-12)), ((-18,6),(17,7)), ((-6,7),(5,9)),
         ((-6,21),(6,22)), ((-6,39),(7,39)), 4, .28, "hood", (.92,.92), .84),
     "spitter": Anatomy((0,1,1.14,1.13,0), (0,-8,.97,1.12),
@@ -188,10 +190,20 @@ class Zombie:
         self.draw.line([self.point(*p) for p in points], fill=color, width=round(width * SCALE), joint="curve")
 
     def shape(self, points, color, outline=None, width=1):
-        self.draw.polygon([self.point(*p) for p in points], fill=color, outline=outline, width=round(width * SCALE))
+        pixels = [self.point(*p) for p in points]
+        span = min(max(axis)-min(axis) for axis in zip(*pixels))
+        if span < 8:
+            self.draw.polygon(pixels, fill=color, outline=outline, width=round(width * SCALE))
+            return
+        paint(self.image, pixels, color, outline, round(width*SCALE),
+              radius=SCALE * (1.35 if outline else .85))
 
     def oval(self, x, y, rx, ry, color):
-        self.draw.ellipse((*self.point(x - rx, y - ry), *self.point(x + rx, y + ry)), fill=color)
+        pixels = [self.point(x-rx,y-ry), self.point(x+rx,y+ry)]
+        if min(rx,ry) < 2 or color == INK:
+            self.draw.ellipse((*pixels[0],*pixels[1]), fill=color)
+            return
+        paint(self.image, pixels, color, oval=True)
 
     def segment(self, start, end, start_width, end_width, color):
         x, y = start
@@ -202,7 +214,9 @@ class Zombie:
         b = (ex + nx * end_width, ey + ny * end_width)
         self.shape([a, b, (ex - nx * end_width, ey - ny * end_width),
                     (x - nx * start_width, y - ny * start_width)], color, INK, 1.1)
-        self.line([a, b], shade(color, .21), 1.15)
+        crease = ((a[0]*.77+b[0]*.23, a[1]*.77+b[1]*.23),
+                  (a[0]*.31+b[0]*.69, a[1]*.31+b[1]*.69))
+        self.line(crease, shade(color, .22), 1.05)
 
     def leg(self, side, x, y, stride):
         rig = self.rig
@@ -240,7 +254,8 @@ class Zombie:
             return
         fingers = [(-3,-3),(2,-3),(5,2),(4,5),(2,3),(1,8),(-1,8),(-2,5),(-4,6),(-4,1)]
         self.shape([(x+a*width,y+b*min(width,1.15)) for a,b in fingers], skin, INK)
-        self.line([(x-1,y-3),(x-1,y+3)], shade(skin, .25), 1.3)
+        self.line([(x-1,y-3),(x-2,y),(x-1,y+3)], shade(skin, .42), 1.2)
+        self.line([(x-2,y+4),(x-1,y+3),(x+1,y+3)], shade(skin, -.36), .8)
 
     def body(self, x, y):
         tx, ty, sx, sy = self.rig.torso
@@ -262,6 +277,10 @@ class Zombie:
         mark([(4,3),(9,4),(8,7),(12,8)], shade(c, .22), 1.3)
         poly([(-5,7),(-2,4),(0,7),(4,7),(1,11),(1,14),(-3,12)], BLOOD)
 
+        mark([(-13,-11),(-9,-13),(-6,-12)], shade(c,.41), 1.2)
+        mark([(8,-4),(11,-2),(14,-3)], shade(c,-.30), 1.05)
+        mark([(-9,10),(-8,12),(-6,12)], shade(c,.36), 1.1)
+        mark([(4,11),(7,8),(11,9)], shade(c,-.43), 1)
         gear = self.look.gear
         if gear in {"riot", "shield", "harness"}:
             plate = shade(c, -.18)
@@ -335,7 +354,9 @@ class Zombie:
                        (6,10),(2,13),(-4,12),(-8,7),(-10,0)]
         poly(outline, c, INK)
         poly([(0,-10),(6,-9),(8,-6),(9,2),(5,10),(1,11),(2,6),(5,2),(3,-1)], shade(c, -.30))
-        poly([(-8,-7),(-5,-10),(1,-10),(3,-7),(-4,-5),(-7,-1)], shade(c, .33))
+        poly([(-8,-7),(-5,-10),(1,-10),(3,-7),(-4,-5),(-7,-1)], shade(c, .34))
+        poly([(-9,1),(-5,1),(-3,4),(-5,8),(-8,6)], shade(c,.20))
+        poly([(3,1),(7,0),(8,3),(5,6),(2,5)], shade(c,-.13))
         if face == "blank":
             line([(-4,1),(3,1)], shade(c,-.40), 1.7)
             line([(-2,7),(1,8)], BLOOD, 1.9)
@@ -360,6 +381,8 @@ class Zombie:
         elif face in {"bob", "veil"}:
             poly([(-10,-5),(-8,-11),(-3,-13),(5,-11),(7,-8),(3,-7),
                   (-5,-3),(-8,2),(-9,8)], shade(self.hair,.12), INK)
+            line([(-10,-4),(-7,-10),(-3,-12),(3,-11)], shade(self.hair,.52), 1.4)
+            line([(-12,8),(-11,3),(-10,1)], shade(self.hair,.45), 1.2)
         elif face == "charred":
             poly([(-10,-5),(-5,-11),(0,-12),(-2,-5),(1,1),(-3,7),(-8,5)], shade(c,-.65))
             line([(-7,-7),(-4,-4),(-5,0),(-3,3)], shade(self.accent,.30), 1.6)
@@ -375,11 +398,15 @@ class Zombie:
         if face == "blind":
             poly([(-10,-3),(-4,-5),(8,-5),(10,-1),(3,2),(-7,3)], shade(c,-.52), INK)
         else:
-            poly([(-7,-3),(-2,-2),(-1,0),(-3,2),(-6,1)], INK)
-            poly([(1,-2),(6,-4),(7,-1),(4,1),(1,1)], INK)
-            line([(-5,-1),(-4,-1)], TEETH)
+            poly([(-8,-3),(-4,-5),(-1,-3),(-.5,0),(-3,2),(-6,1)], shade(c,-.72))
+            poly([(1,-2),(5,-4),(8,-3),(7,0),(4,2),(1,1)], shade(c,-.69))
+            poly([(-6.8,-2),(-4,-3),(-2.3,-1.5),(-3.4,.5),(-5.8,.3)], TEETH)
+            line([(-4,-2),(-4,-.8)], INK, 1.05)
             if face not in {"charred","cracked"}:
-                line([(3,-1),(4,-1.4)], TEETH)
+                poly([(2.2,-1.6),(5.6,-2.7),(6.6,-1.1),(4.4,.4),(2.5,.1)], shade(TEETH,-.15))
+                line([(4.8,-2),(4.8,-.8)], INK, 1.05)
+            line([(-.7,-.6),(-1.8,2),(-.2,3)], shade(c,.37), 1.15)
+            line([(1.1,2.2),(.2,3.7),(-1.2,3.6)], shade(c,-.48), .95)
         if face == "gullet":
             poly([(-10,4),(-3,2),(7,1),(10,5),(7,13),(1,16),(-6,12)], shade(c,-.65), INK)
             line([(-6,5),(-1,6),(5,4)], shade(self.accent,.41), 2.5)
@@ -389,8 +416,10 @@ class Zombie:
             for tooth in (-5,-2,1,4):
                 line([(tooth,5),(tooth+1,8)], TEETH, 1.35)
         else:
-            poly([(-6,6),(-2,5),(4,5),(5,7),(2,10),(-2,10)], BLOOD)
-            line([(-3,6),(2,6)], TEETH, 1.3)
+            poly([(-6,6),(-2,5),(4,5),(5,7),(2,9),(-2,10)], shade(BLOOD,-.34))
+            line([(-3,6),(2,6)], TEETH, 1.15)
+            line([(-2,10),(1,10),(3,9)], shade(c,.36), 1)
+            line([(-6,3),(-6.5,4.3)], shade(c,.44), .9)
 
     def growth(self, x, y, rx, ry):
         self.oval(x, y, rx+1, ry+1, INK)
@@ -515,7 +544,7 @@ class Zombie:
         self.front_details(x, y)
         hx, hy, sx, sy, tilt = rig.head
         self.head(x+hx, y+hy, sx, sy, tilt+self.sway*1.6, rig.face)
-        return self.image.resize((CELL, CELL), Image.Resampling.BOX)
+        return silhouette(self.image, INK).resize((CELL, CELL), Image.Resampling.LANCZOS)
 
 
 def enemy_frame(spec, frame, variant=None):

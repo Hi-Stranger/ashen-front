@@ -7,7 +7,7 @@ import {
   ChartNoAxesColumnIncreasing,
 } from 'lucide';
 import { campaign, enemies, enemyById, progression, stages, elements, skillById, skillCooldown, WEAPON_SLOTS } from './config.js';
-import { rank, itemName, gearCost, upgradeCost, activeSkin } from './profile.js';
+import { rank, itemName, upgradeCost, activeSkin, gearAffix, socketIds, socketLimit } from './profile.js';
 
 const iconByName = {
   shield: Shield, crosshair: Crosshair, factory: Factory, waves: Waves, 'radio-tower': RadioTower, biohazard: Biohazard,
@@ -25,9 +25,9 @@ export const icon = (name) => iconByName[name] ?? Crosshair;
 const n = (value) => value.toLocaleString('zh-CN');
 const stageCode = (value) => String(value).padStart(2, '0');
 const artRoot = new URL('art/', new URL(import.meta.env.BASE_URL, document.baseURI));
-const asset = (name) => new URL(name, artRoot).href;
+export const asset = (name) => new URL(name, artRoot).href;
 const briefing = (code) => asset(code === '01' ? 'checkpoint.webp' : `briefing-${Number(code)}.webp`);
-export const commandBackdrop = (page) => page === 'campaign' ? asset('hangar.webp') : briefing({ equipment: '02', research: '04', archive: '05' }[page]);
+export const commandBackdrop = (page) => briefing({ campaign: '01', equipment: '02', workbench: '02', store: '03', core: '04', research: '04', archive: '05' }[page]);
 const inventorySource = (name) => asset(`inventory/${name}.webp`);
 export const inventoryArt = (name) => `<img class="inventory-art" src="${inventorySource(name)}" alt="" width="128" height="128" draggable="false">`;
 export const skillArt = (id) => `<img class="skill-portrait" src="${asset(`skills/${id}.webp`)}" alt="" width="96" height="62" draggable="false">`;
@@ -37,22 +37,24 @@ const itemLabel = (item) => itemName(item) + (item.level ? ` +${item.level}` : '
 const brand = `<span class="brand-mark"><img src="${asset('emblem.png')}" alt="" width="48" height="48"></span>
   <span class="brand-type"><strong>灰烬防线</strong><small>ASHEN FRONT</small></span>`;
 const nav = [
-  ['campaign', 'facility-firepower', '战役'],
-  ['equipment', 'facility-arsenal', '装备'],
-  ['research', 'facility-mech', '基地'],
-  ['archive', 'facility-core', '档案'],
+  ['store', 'tabletop-supply', '商城'],
+  ['equipment', 'skin-field', '角色'],
+  ['campaign', 'facility-firepower', '战斗'],
+  ['core', 'facility-core', '核心'],
+  ['research', 'tabletop-1', '基地'],
 ];
 
 export function header(page, p) {
   return `<header class="topbar"><div class="topbar-inner">
-    <button class="brand" data-action="campaign" aria-label="灰烬防线首页">
-      ${brand}
-      ${page === 'campaign' ? `<span class="command-rank" aria-label="指挥等级 ${rank(p)}">Lv.${rank(p)}</span>` : ''}
+    <button class="brand command-identity" data-action="equipment" aria-label="角色资料">
+      <span class="command-avatar">${inventoryArt('skin-' + activeSkin(p)[0])}<b>${rank(p)}</b></span>
+      <span class="brand-type"><strong>灰烬防线</strong><progress aria-label="指挥等级进度" max="95" value="${p.xp % 95}"></progress></span>
     </button>
     <nav class="navigation" aria-label="基地导航">${nav.map(([id, image, label]) => `
-      <button data-action="${id}" class="nav-item ${id === page ? 'active' : ''}" ${id === page ? 'aria-current="page"' : ''}>${inventoryArt(image)}<span>${label}</span></button>`).join('')}</nav>
+      <button data-action="${id}" class="nav-item ${id === page || (id === 'research' && page === 'archive') ? 'active' : ''}" ${id === page ? 'aria-current="page"' : ''}>
+        ${image.startsWith('tabletop-') ? `<img class="inventory-art" src="${asset(image + '.webp')}" alt="">` : inventoryArt(id === 'equipment' ? 'skin-' + activeSkin(p)[0] : image)}<span>${label}</span></button>`).join('')}</nav>
     <div class="top-right">
-      <div class="resources"><span title="合金" aria-label="合金">${icon('coins')}<strong>${n(p.scrap)}</strong></span><span title="情报" aria-label="情报">${icon('gem')}<strong>${n(p.intel)}</strong></span></div>
+      <div class="resources"><span title="情报" aria-label="情报">${icon('gem')}<strong>${n(p.intel)}</strong></span><span title="合金" aria-label="合金">${icon('coins')}<strong>${n(p.scrap)}</strong></span><span title="核心芯片" aria-label="核心芯片">${icon('cpu')}<strong>${n(p.chips)}</strong></span></div>
       <button class="icon-button settings" data-action="settings" aria-label="游戏设置" title="游戏设置">${icon('settings')}</button>
     </div>
   </div></header>`;
@@ -93,9 +95,10 @@ export function campaignView(p, stage) {
   </section>`;
 }
 
-export function deploymentView(stage) {
+export function deploymentView(stage, p) {
   return `<div class="deployment-screen" role="status">
-    <img src="${asset('deployment.webp')}" alt="" width="760" height="1350">
+    <img class="deployment-landscape" src="${briefing(stage.region.code)}" alt="" width="960" height="420">
+    <img class="deployment-scout" src="${asset('scout-' + activeSkin(p)[0] + '.webp')}" alt="" width="360" height="520">
     <div class="deployment-brand">${brand}</div>
     <div class="deployment-status"><strong>正在部署防线</strong><span>${stage.name}</span>
       <progress aria-label="战场资源加载中"></progress></div>
@@ -121,49 +124,25 @@ export function routeView(p, stage) {
         aria-label="第 ${entry.id} 关 ${entry.name}${unavailable ? '（未解锁）' : ''}">
         <span class="route-medal">${icon(unavailable ? 'lock' : p.cleared[entry.id] ? 'check' : 'target')}<b>${stageCode(entry.id)}</b></span><span class="route-name">${entry.name}</span></button>`;
     }).join('')}</div>
-    <div class="route-brief"><div><h3>${stage.name}</h3><p>${region.description}</p>
+    <div class="route-brief"><div class="route-brief-content">
+      <div class="route-boss-art">${inventoryArt(`enemy-${boss.id}`)}</div><div><h3>${stage.name}</h3><p>${region.description}</p>
       <p>${stage.waves.length} 波 · ${boss.name} · <span class="boss-schedule">${bossWaves.join(' / ')} 波</span></p>
-      <div class="route-rewards">${icon('coins')} ${stage.scrap} ${icon('gem')} ${stage.intel}</div></div>
+      <div class="route-rewards">${icon('coins')} ${stage.scrap} ${icon('gem')} ${stage.intel}</div></div></div>
       ${deployButton(stage.id > p.unlocked)}</div>`, { className: 'route-modal' });
 }
 
 function affixList(item) {
   return item.affixes.map((affix) => {
     const stat = progression.affixes.find(([key]) => key === affix.stat);
-    const skill = { rifle: '哨戒步枪', ember: '余烬榴弹', rime: '零度弹', needle: '磁轨长钉', shear: '风切轮' };
-    const percent = Number((affix.value * (1 + item.level * .20) * 100).toFixed(1));
-    return `<span>${affix.skill ? skill[affix.skill] + '伤害' : stat[1]} <b>+${percent}%</b></span>`;
+    const percent = Number(((item.gem ? affix.value : gearAffix(item, affix)) * 100).toFixed(1));
+    return `<span>${affix.skill ? skillById[affix.skill].name + '伤害' : stat[1]} <b>+${percent}%</b></span>`;
   }).join('');
-}
-
-export function equipmentView(p) {
-  const { slots } = progression;
-  const equipped = new Set(Object.values(p.equipped));
-  const socketed = new Set(p.gear.map(({ socket }) => socket));
-  const card = (item) => {
-    const status = item.gem ? socketed.has(item.id) && '已镶嵌' : equipped.has(item.id) && '已装备';
-    return `<button class="loot-card" data-action="${item.gem ? 'gem' : 'item'}" data-id="${item.id}" style="${rarityStyle(item)}">
-      <span class="item-art">${itemArt(item)}</span><span class="loot-copy"><strong>${itemLabel(item)}</strong><small>${affixList(item)}</small>
-      ${status ? `<span class="loot-status">${icon('check')} ${status}</span>` : ''}</span>${icon('chevron')}</button>`;
-  };
-  return `${heading('战备仓库', '装备与晶体', 2)}
-    <div class="work-grid"><section class="panel equipment-rack"><div class="panel-title"><h2>${icon('shield')} 已装备</h2><span>${equipped.size} / ${slots.length}</span></div>
-    <div class="equipment-slots">${slots.map(([id, label]) => {
-      const item = p.gear.find((item) => p.equipped[id] === item.id);
-      return `<button class="equip-slot" ${item ? `data-action="item" data-id="${item.id}" style="${rarityStyle(item)}"` : 'disabled'}>
-        <span class="slot-art">${inventoryArt(`gear-${id}`)}</span><strong>${label}</strong><small>${item ? itemLabel(item) : '空置'}</small></button>`;
-    }).join('')}</div></section>
-    <section class="panel gear-inventory"><div class="panel-title"><h2>${icon('backpack')} 装备库存</h2><span>${p.gear.length} 件</span></div>
-    <div class="loot-list">${p.gear.length ? p.gear.map(card).join('') :
-      `<div class="empty">${icon('box')}<strong>装备库存为空</strong><p>通关战役以回收装备。</p><button class="secondary" data-action="campaign">前往战役</button></div>`}</div></section>
-    <section class="panel gem-inventory"><div class="panel-title"><h2>${icon('gem')} 晶体库存</h2><span>${p.gems.length} 枚</span></div>
-    <div class="gems-list">${p.gems.length ? p.gems.map(card).join('') : `<p class="empty-line">${inventoryArt('gem-0')} 通关后可回收晶体。</p>`}</div></section></div>`;
 }
 
 export function researchView(p) {
   const level = rank(p);
   return `${heading('前线工事', '基地设施', 5,
-    `<div class="campaign-progress"><div><span>指挥等级</span><strong>Lv. ${level}</strong></div><progress aria-label="指挥等级进度" value="${p.xp % 95}" max="95"></progress></div>`)}
+    `<button class="secondary" data-action="archive">${icon('book')} 档案</button>`)}
     <div class="facility-grid">${progression.upgrades.map((upgrade) => {
       const [id, name,, description,, max, required] = upgrade;
       const current = p.upgrades[id] ?? 0;
@@ -175,7 +154,7 @@ export function researchView(p) {
         <button class="secondary" data-action="upgrade" data-id="${id}" ${level < required || current >= max ? 'disabled' : ''}>
         ${level < required ? icon('lock') + ` 指挥等级 ${required}` : current >= max ? '已满级' : price}</button></section>`;
     }).join('')}</div>
-    <section class="panel skins"><div class="panel-title"><h2>哨兵涂装</h2><span>${activeSkin(p)[1]}</span></div><div class="skin-grid">${progression.skins.map(([id, label, color, required]) => `
+    <section class="panel skins"><div class="panel-title"><h2>角色时装</h2><span>${activeSkin(p)[1]}</span></div><div class="skin-grid">${progression.skins.map(([id, label, color, required]) => `
       <button class="equip-slot ${p.skin === id ? 'current' : ''}" style="--rarity:${color}" data-action="skin" data-id="${id}" ${level < required ? 'disabled' : ''}>
       <span class="skin-art">${inventoryArt(`skin-${id}`)}${level < required ? icon('lock') : ''}</span><strong>${label}</strong><small>${p.skin === id ? '使用中' : '指挥等级 ' + required}</small></button>`).join('')}</div></section>`;
 }
@@ -206,21 +185,26 @@ export function modal(title, body, options = {}) {
 }
 
 function socketControl(p, item) {
-  const socket = p.gems.find(({ id }) => id === item.socket);
-  if (socket) {
-    return `<span style="${rarityStyle(socket)}"><span class="item-art">${itemArt(socket)}</span>${itemName(socket)}</span>
-      <button class="secondary" data-action="unsocket" data-id="${item.id}">拆卸</button>`;
-  }
-  const installed = new Set(p.gear.map(({ socket }) => socket));
+  const sockets = socketIds(item);
+  const limit = socketLimit(item);
+  const inUse = sockets.filter(Boolean).length;
+  const rows = sockets.map((id, index) => {
+    const socket = p.gems.find((gem) => gem.id === id);
+    return socket ? `<div class="socket-installed"><span style="${rarityStyle(socket)}"><span class="item-art">${itemArt(socket)}</span>
+      ${index + 1} · ${itemName(socket)}</span><button class="secondary" data-action="unsocket" data-id="${item.id}" data-index="${index}">拆卸</button></div>` : '';
+  }).join('');
+  const installed = new Set(p.gear.flatMap(socketIds));
   const available = p.gems.filter((gem) => (!gem.slot || gem.slot === item.slot) && !installed.has(gem.id));
-  if (!available.length) return `<span>${icon('gem')} 晶体插槽</span><small>暂无兼容晶体</small>`;
-  return `<div class="socket-heading"><strong>${icon('gem')} 晶体插槽</strong>
-    <button class="secondary" data-action="socket" data-id="${item.id}">镶嵌</button></div>
-    <div class="gem-options" role="group" aria-label="选择晶体">${available.map((gem, index) => `
+  const canAdd = inUse < limit && available.length > 0;
+  return `<div class="socket-heading"><strong>${icon('gem')} 宝石孔位 ${inUse} / ${limit}</strong>
+    ${canAdd ? `<button class="secondary" data-action="socket" data-id="${item.id}">镶嵌</button>` : ''}</div>
+    ${rows}${inUse < limit && !available.length ? '<small>暂无可镶嵌的宝石</small>' : ''}
+    ${limit < 5 ? '<small>升品和每 4 级强化可解锁更多孔位。</small>' : ''}
+    ${canAdd ? `<div class="gem-options" role="group" aria-label="选择宝石">${available.map((gem, index) => `
       <button class="gem-option" data-action="gem-pick" data-id="${gem.id}" style="${rarityStyle(gem)}" aria-pressed="${index === 0}">
         <span class="item-art">${itemArt(gem)}</span><span><strong>${itemName(gem)}</strong><small>${affixList(gem)}</small></span>
         ${icon('check')}
-      </button>`).join('')}</div>`;
+      </button>`).join('')}</div>` : ''}`;
 }
 
 export function itemView(p, item) {
@@ -228,12 +212,12 @@ export function itemView(p, item) {
   const equipped = p.equipped[item.slot] === item.id;
   return modal(itemLabel(item), `<div class="item-head" style="${rarityStyle(item)}"><span class="item-art">${itemArt(item)}</span>
     <div><strong>${slot ? slot[1] : '通用部位'}${equipped ? ' · 已装备' : ''}</strong><small>${affixList(item)}</small></div></div>
-    ${item.gem ? '' : `<div class="socket-row">${socketControl(p, item)}</div>`}
+    <div class="socket-row">${socketControl(p, item)}</div>
     <div class="modal-actions">
-    ${item.gem ? '' : `<button class="primary" data-action="equip" data-id="${item.id}">${equipped ? '卸下' : '装备'}</button>
-    <button class="secondary" data-action="enhance" data-id="${item.id}">${icon('coins')} ${gearCost(item)} · 强化</button>
-    <button class="secondary" data-action="confirm-salvage" data-id="${item.id}">分解</button>`}
-    <button class="secondary" data-action="${item.gem ? 'fuse-gem' : 'fuse-gear'}" data-id="${item.id}">三合一</button></div>`, { className: 'item-modal' });
+    <button class="primary" data-action="equip" data-id="${item.id}">${equipped ? '卸下' : '装备'}</button>
+    <button class="armory-gold" data-action="workbench-open" data-id="${item.id}">${icon('wrench')} 锻造</button>
+    <button class="secondary" data-action="confirm-salvage" data-id="${item.id}">分解</button>
+    <button class="secondary" data-action="single-fusion" data-id="${item.id}">三合一</button></div>`, { className: 'item-modal' });
 }
 
 export const clock = (value) => `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
@@ -366,6 +350,7 @@ export function resultView(run, reward, stars) {
       <div class="result-stars" aria-label="${stars} 星">${won ? Array.from({length: 3}, (_, i) => `<span class="${i < stars ? 'lit' : ''}">${icon('star')}</span>`).join('') : ''}</div>
       <p class="result-note">${run.stage.name} · ${clock(run.time)} · 击败 ${run.kills} 名敌人</p>
       <div class="result-rewards"><span>${icon('coins')} +${reward.scrap} 合金</span><span>${icon('gem')} +${reward.intel} 情报</span><span>${icon('zap')} +${reward.xp} 经验</span></div>
+      ${won ? `<div class="result-rewards"><span>${icon('wrench')} +${reward.parts} 强化零件</span><span>${icon('cpu')} +${reward.chips} 核心芯片</span></div>` : ''}
       ${reward.loot.length ? `<div class="result-loot">${reward.loot.map((item) => `<div style="${rarityStyle(item)}"><span class="item-art">${itemArt(item)}</span><strong>${itemName(item)}</strong></div>`).join('')}</div>` : ''}
       <div class="modal-actions"><button class="secondary" data-action="return">返回指挥部</button>
       <button class="primary" data-action="${won && run.stage.id < stages.length ? 'next' : 'retry'}">${icon('play')} ${won && run.stage.id < stages.length ? '下一关' : '再试一次'}</button></div>`, { fixed: true, className: `battle-modal result-modal ${won ? 'victory' : 'defeat'}` });

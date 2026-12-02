@@ -1,4 +1,4 @@
-import { TURRET } from './config.js';
+import { SCOUT } from './config.js';
 import { TAU, arc, line, stamp } from './combat-drawing.js';
 
 const ice = '#8deaff';
@@ -95,7 +95,7 @@ export function drawProjectile(g, p) {
     if (p.age < .42) {
       const retreat = 1 - Math.min(1, p.age / .42);
       const separation = fan * (.68 + p.age * 3.5);
-      const d = Math.hypot(x - TURRET.x, y - TURRET.y + 24);
+      const d = Math.hypot(x - SCOUT.x, y - SCOUT.y + 24);
       const behind = d * Math.min(.88, p.age * 2.2) + 36;
       const u = x - c * behind - s * separation;
       const v = y - s * behind + c * separation - 9;

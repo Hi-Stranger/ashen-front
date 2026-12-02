@@ -1,0 +1,466 @@
+{
+  "url": "http://127.0.0.1:4214/",
+  "browser": "158.0.8127.107",
+  "actions": [
+    {
+      "label": "desktop",
+      "startupMs": 239
+    },
+    {
+      "label": "desktop",
+      "launchMs": 434,
+      "seed": "1050923446",
+      "renderer": "webgl"
+    },
+    {
+      "label": "desktop",
+      "verified": "倍率循环、开局五个空槽、实时伤害和筛选、丧尸与技能详情、暂停与恢复"
+    },
+    {
+      "label": "desktop",
+      "frameStats": {
+        "p50": 6.099999999999454,
+        "p95": 6.199999999999818,
+        "samples": 60
+      }
+    },
+    {
+      "label": "desktop",
+      "upgrade": 1,
+      "selection": "新技能磁轨长钉长钉直线贯穿多个目标。2"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 2,
+      "selection": "新技能余烬榴弹命中时引爆，点燃范围内的感染者。2"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 3,
+      "selection": "新技能旋涡炮用持续旋流牵制目标并造成伤害。2"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 4,
+      "selection": "新技能 · 仅对地烈焰地带生成火区，持续灼伤踏入的地面敌人。3"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 5,
+      "selection": "等级强化旋涡炮升至 Lv.2 · 提高伤害与攻速1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 6,
+      "selection": "互斥词条旋涡炮 · 高载本局该技能额外获得 27% 伤害。2"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 7,
+      "selection": "等级强化旋涡炮升至 Lv.3 · 提高伤害与攻速2"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 8,
+      "selection": "等级强化磁轨长钉升至 Lv.2 · 提高伤害与攻速1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 9,
+      "selection": "等级强化磁轨长钉升至 Lv.3 · 提高伤害与攻速2"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 10,
+      "selection": "等级强化磁轨长钉升至 Lv.4 · 提高伤害与攻速2"
+    },
+    {
+      "label": "desktop",
+      "bossWave": 10,
+      "level": "Lv. 11",
+      "timer": "01:23"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 11,
+      "selection": "等级强化旋涡炮升至 Lv.4 · 提高伤害与攻速2"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 12,
+      "selection": "等级强化 · 仅对地烈焰地带升至 Lv.2 · 提高伤害与攻速2"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 13,
+      "selection": "新技能零度弹霜弹爆裂并使群体减速和冻结。1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 14,
+      "selection": "等级强化磁轨长钉升至 Lv.5 · 提高伤害与攻速2"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 15,
+      "selection": "互斥词条磁轨长钉 · 高载本局该技能额外获得 27% 伤害。1"
+    },
+    {
+      "label": "desktop",
+      "bossWave": 15,
+      "level": "Lv. 16",
+      "timer": "02:15"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 16,
+      "selection": "等级强化旋涡炮升至 Lv.5 · 提高伤害与攻速1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 17,
+      "selection": "技能进阶旋涡炮升至 Lv.5 后获得额外的伤害、范围与频率。1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 18,
+      "selection": "互斥词条 · 仅对地烈焰地带 · 高载本局该技能额外获得 27% 伤害。1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 19,
+      "selection": "技能进阶磁轨长钉升至 Lv.5 后获得额外的伤害、范围与频率。1"
+    },
+    {
+      "label": "desktop",
+      "upgrade": 20,
+      "selection": "等级强化 · 仅对地烈焰地带升至 Lv.3 · 提高伤害与攻速1"
+    },
+    {
+      "label": "desktop",
+      "bossWave": 20,
+      "level": "Lv. 21",
+      "timer": "03:13"
+    },
+    {
+      "label": "desktop",
+      "result": "防线守住了",
+      "inputs": 20
+    },
+    {
+      "label": "desktop",
+      "verified": "胜利、入库、装备、镶嵌、成就领取、刷新恢复进度"
+    },
+    {
+      "label": "mobile",
+      "seed": "3608490167",
+      "renderer": "webgl",
+      "precondition": "解锁第 30 关的空白装备存档"
+    },
+    {
+      "label": "mobile",
+      "verified": "倍率循环、开局五个空槽、实时伤害和筛选、丧尸与技能详情、暂停与恢复"
+    },
+    {
+      "label": "mobile",
+      "upgrade": 1,
+      "selection": "新技能余烬榴弹命中时引爆，点燃范围内的感染者。1"
+    },
+    {
+      "label": "mobile",
+      "upgrade": 2,
+      "selection": "新技能 · 仅对地破门履带派出履带车碾压并击退地面敌人，车辆会从飞行敌人下方驶过。1"
+    },
+    {
+      "label": "mobile",
+      "upgrade": 3,
+      "selection": "新技能旋涡炮用持续旋流牵制目标并造成伤害。1"
+    },
+    {
+      "label": "mobile",
+      "upgrade": 4,
+      "selection": "新技能风切轮投出风轮切割并击退一列敌人。1"
+    },
+    {
+      "label": "mobile",
+      "upgrade": 5,
+      "selection": "等级强化余烬榴弹升至 Lv.2 · 提高伤害与攻速1"
+    },
+    {
+      "label": "mobile",
+      "upgrade": 6,
+      "selection": "新技能烈光切线以热光束贯穿一条直线。1"
+    },
+    {
+      "label": "mobile",
+      "result": "防线失守",
+      "inputs": 6
+    },
+    {
+      "label": "mobile",
+      "verified": "触控进入、失败结算、重试、暂停后退出、未结算行动"
+    },
+    {
+      "label": "sectors",
+      "region": "01",
+      "terrain": 200,
+      "seed": "2225285664"
+    },
+    {
+      "label": "sectors",
+      "region": "02",
+      "terrain": 200,
+      "seed": "3268786705"
+    },
+    {
+      "label": "sectors",
+      "region": "03",
+      "terrain": 200,
+      "seed": "1029078096"
+    },
+    {
+      "label": "sectors",
+      "region": "04",
+      "terrain": 200,
+      "seed": "883969092"
+    },
+    {
+      "label": "sectors",
+      "region": "05",
+      "terrain": 200,
+      "seed": "66486935"
+    },
+    {
+      "label": "inventory",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "verified": "五个菜单和档案、五档宝石、预览切换、镶嵌与拆卸、焦点恢复"
+    },
+    {
+      "label": "inventory",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "verified": "五个菜单和档案、五档宝石、预览切换、镶嵌与拆卸、焦点恢复"
+    },
+    {
+      "label": "inventory",
+      "viewport": {
+        "width": 320,
+        "height": 660
+      },
+      "verified": "五个菜单和档案、五档宝石、预览切换、镶嵌与拆卸、焦点恢复"
+    }
+  ],
+  "frames": [
+    {
+      "file": "campaign-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "facilities-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "settings-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "battle-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "upgrade-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "learned-skill-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "boss-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "boss-15-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "boss-20-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "victory-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "item-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "inventory-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "archive-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "achievements-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "campaign-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "inventory-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "battle-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "damage-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "enemy-overview-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "defeat-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "sector-1.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-2.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-3.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-4.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "sector-5.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "crop": "arena"
+    },
+    {
+      "file": "inventory-all-tiers.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fullPage": true
+    },
+    {
+      "file": "inventory-loaded-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": true
+    },
+    {
+      "file": "item-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  ],
+  "errors": [],
+  "resources": [],
+  "pass": true
+}

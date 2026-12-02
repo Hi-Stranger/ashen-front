@@ -5,7 +5,9 @@ import json
 import random
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageColor, ImageDraw
+from PIL import Image, ImageDraw
+
+from paint_armory import main as paint_armory
 
 ART = Path(__file__).resolve().parents[1] / "public" / "art"
 OUT = ART / "inventory"
@@ -222,19 +224,6 @@ def cut_frame(atlas, data, key):
     return atlas.crop((x, y, x + width, y + height)).convert("RGBA")
 
 
-def turret_preview(atlas, data, name, color):
-    base = cut_frame(atlas, data, "turret-base")
-    turret = cut_frame(atlas, data, "turret-head")
-    accent = cut_frame(atlas, data, "turret-accent")
-    tinted = ImageChops.multiply(accent, Image.new("RGBA", accent.size, ImageColor.getrgb(color) + (255,)))
-    turret.alpha_composite(tinted)
-    turret = turret.rotate(90, expand=True)
-    canvas = Image.new("RGBA", (128, 128))
-    canvas.alpha_composite(base, (8, 15))
-    canvas.alpha_composite(turret, (32, -18))
-    canvas.save(OUT / f"skin-{name}.webp", quality=90)
-
-
 def paint_enemy_icons(atlas, data):
     variants = {name for forms in data.get("variants", {}).values() for name in forms[1:]}
     for enemy, poses in data["animations"].items():
@@ -262,8 +251,7 @@ def main():
     with Image.open(ART / "combat.webp") as atlas:
         data = json.loads((ART / "combat.json").read_text(encoding="utf-8"))
         paint_enemy_icons(atlas, data)
-        for name, _, color, _ in progression["skins"]:
-            turret_preview(atlas, data, name, color)
+    paint_armory()
 
 
 if __name__ == "__main__":

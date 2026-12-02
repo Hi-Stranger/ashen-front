@@ -94,7 +94,7 @@ export const elements = {
 export const WIDTH = 720;
 export const HEIGHT = 1280;
 export const skillTriggerLine = (skill) => HEIGHT - HEIGHT * skill.triggerDepth;
-export const TURRET = { x: WIDTH / 2, y: 1080 };
+export const SCOUT = { x: WIDTH / 2, y: 1080 };
 export const WEAPON_SLOTS = 6;
 export const flightHeight = (enemy) => enemy.spec.airborne ? 28 * enemy.size : 0;
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));

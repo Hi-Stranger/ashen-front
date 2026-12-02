@@ -2,7 +2,6 @@
 @media (max-width: 780px) and (orientation: portrait) {
   #app { --dock: calc(76px + env(safe-area-inset-bottom)); }
   .backdrop-campaign::before {
-    background-image: url('/art/hangar-portrait.webp');
     background-position: center;
   }
   .backdrop-campaign::after {

@@ -1,14 +1,14 @@
-import { DEFENSE, ENEMY_ENTRY_Y, WIDTH, TURRET, WEAPON_SLOTS, clamp, enemyById, flightHeight, seededRandom, skills, skillById, skillCooldown, skillTriggerLine, tactics } from './config.js';
+import { DEFENSE, ENEMY_ENTRY_Y, WIDTH, SCOUT, WEAPON_SLOTS, clamp, enemyById, flightHeight, seededRandom, skills, skillById, skillCooldown, skillTriggerLine, tactics } from './config.js';
 
 const xpTarget = (level) => 9 + (level - 1) * 5;
-const projectileOrigin = { x: TURRET.x, y: TURRET.y - 24 };
+const projectileOrigin = { x: SCOUT.x, y: SCOUT.y - 24 };
 const canHit = (skill, enemy) => enemy.hp > 0 && !(skill.groundOnly && enemy.spec.airborne);
 const aimY = (enemy) => enemy.y - flightHeight(enemy);
 const targetPoint = (enemy) => ({ x: enemy.x, y: aimY(enemy) });
 function inTriggerRange(skill, enemy) {
   const y = aimY(enemy);
   return canHit(skill, enemy) && y >= skillTriggerLine(skill)
-    && Math.hypot(enemy.x - TURRET.x, y - TURRET.y) <= skill.range;
+    && Math.hypot(enemy.x - SCOUT.x, y - SCOUT.y) <= skill.range;
 }
 
 function advanceEnemyMotion(enemy, time, dt) {
@@ -246,7 +246,7 @@ export class Battle {
     const size = skill.size ?? 1;
     if (skill.mode === 'chain') {
       const hit = new Set();
-      let from = TURRET;
+      let from = SCOUT;
       let to = target;
       for (let i = 0; to && i < count; i++) {
         const point = targetPoint(to);
@@ -258,13 +258,13 @@ export class Battle {
           && Math.hypot(enemy.x - from.x, aimY(enemy) - from.y) <= radius);
       }
     } else if (skill.mode === 'beam') {
-      const vx = target.x - TURRET.x;
-      const vy = aimY(target) - TURRET.y;
+      const vx = target.x - SCOUT.x;
+      const vy = aimY(target) - SCOUT.y;
       const length = Math.hypot(vx, vy) || 1;
-      const hits = targets.filter((enemy) => Math.abs((enemy.x - TURRET.x) * vy - (aimY(enemy) - TURRET.y) * vx) / length <= radius);
-      const span = Math.min(skill.range / length, (TURRET.y - skillTriggerLine(skill)) / -vy);
-      const end = skill.id === 'lance' ? targetPoint(target) : { x: TURRET.x + vx * span, y: TURRET.y + vy * span };
-      this.events.push({ kind: 'beam', skill: skill.id, element: skill.element, x: end.x, y: end.y, from: TURRET, link: 0, size,
+      const hits = targets.filter((enemy) => Math.abs((enemy.x - SCOUT.x) * vy - (aimY(enemy) - SCOUT.y) * vx) / length <= radius);
+      const span = Math.min(skill.range / length, (SCOUT.y - skillTriggerLine(skill)) / -vy);
+      const end = skill.id === 'lance' ? targetPoint(target) : { x: SCOUT.x + vx * span, y: SCOUT.y + vy * span };
+      this.events.push({ kind: 'beam', skill: skill.id, element: skill.element, x: end.x, y: end.y, from: SCOUT, link: 0, size,
         targetId: skill.id === 'lance' ? target.id : undefined });
       for (const enemy of (skill.id === 'lance' ? [target] : hits.slice(0, count))) this.impact(enemy, shot);
     } else if (skill.mode === 'zone' || skill.id === 'drop') {

@@ -1,0 +1,26 @@
+[
+  {
+    "viewport": {
+      "width": 320,
+      "height": 660
+    },
+    "boss": "gate",
+    "errors": []
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "boss": "gate",
+    "errors": []
+  },
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "boss": "gate",
+    "errors": []
+  }
+]

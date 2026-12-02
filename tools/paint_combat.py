@@ -16,7 +16,7 @@ WIDTH, HEIGHT = 720, 1280
 
 # Asphalt, shoulder, lamps and painted steel. Bright lanes pair with cool shadows.
 PALETTES = [
-    ("#91847d", "#415568", "#ffd178", "#acb7bd"),
+    ("#aa8275", "#465667", "#ffd178", "#acaeb3"),
     ("#9b7364", "#5e4c60", "#ffab62", "#c0917c"),
     ("#54878d", "#294e63", "#79f2d6", "#7eaaa8"),
     ("#697eaa", "#3b4d75", "#c2dcff", "#9caec7"),
@@ -144,6 +144,40 @@ def platform(draw, x, y, side, region, steel, lamp, rng):
     return col, y+12, 22, lamp
 
 
+def scene_light(image, road, edge, lamp):
+    """Paint a wide pool of light and cooler shade toward the edge of the street."""
+    light = Image.new("L", (48, 64))
+    shade_mask = Image.new("L", light.size)
+    keys, shadows = [], []
+    for y in range(light.height):
+        for x in range(light.width):
+            u, v = x / (light.width - 1), y / (light.height - 1)
+            lane = math.exp(-((u - .46 - v * .06) / .30) ** 2)
+            pool = math.exp(-((v - .52) / .51) ** 2)
+            keys.append(round(35 * lane * pool))
+            shadows.append(round(44 * (1-lane) + 19 * abs(v-.60)))
+    light.putdata(keys)
+    shade_mask.putdata(shadows)
+    glaze = shade(mix(road, lamp, .26), .25)
+    image.paste(glaze, (0,0,WIDTH,HEIGHT), light.resize(image.size, Image.Resampling.BICUBIC))
+    evening = mix((27,30,49), edge, .44)
+    image.paste(evening, (0,0,WIDTH,HEIGHT), shade_mask.resize(image.size, Image.Resampling.BICUBIC))
+    return image
+
+
+def curb_debris(draw, road, edge, rng):
+    for side in (-1, 1):
+        for _ in range(79):
+            x = WIDTH / 2 + side * rng.randint(226, 295)
+            y = rng.randint(88, 1027)
+            r = rng.randint(2, 8)
+            silhouette = [(x-r,y-1),(x-r*.5,y-r*.52),(x+r*.73,y-r*.38),
+                          (x+r,y+1),(x+r*.32,y+r*.40),(x-r*.65,y+r*.24)]
+            draw.polygon([(px+2,py+2) for px,py in silhouette], fill=shade(edge,-.53))
+            draw.polygon(silhouette, fill=shade(mix(road,edge,.48),rng.uniform(-.31,.10)))
+            draw.line(silhouette[:3], fill=shade(road,rng.uniform(-.1,.23)), width=1)
+
+
 def terrain(index):
     road, edge, lamp, steel = (ImageColor.getrgb(value) for value in PALETTES[index])
     rng = random.Random(291 + index)
@@ -181,6 +215,7 @@ def terrain(index):
         d.line((x, y, x+rng.randrange(1, 5), y+rng.choice((0, 0, 1))),
                fill=shade(base, rng.uniform(-.26, .25)), width=1)
     lane_markings(d, index, road, steel, rng)
+    curb_debris(d, road, edge, random.Random(2041 + index))
 
     puddle_color = (30, 63, 65) if index == 2 else shade(road, -.40)
     for x, y in [(141, 507), (572, 397), (493, 833), (210, 953)]:
@@ -224,7 +259,7 @@ def terrain(index):
                fill=shade(steel, -.43), width=2)
     for x in (288, 430):
         d.line((x, 1103, x, 1175), fill=shade(lamp, -.59), width=3)
-    return glow(im, lamps).convert("RGB")
+    return scene_light(glow(im, lamps).convert("RGB"), road, edge, lamp)
 
 
 def lane_markings(draw, index, road, steel, rng):
@@ -324,7 +359,7 @@ def write_atlas():
             "shadowWidth": round(max(box[2] - box[0] for box in bounds) * .81),
             "timed": spec["id"] in TIMED_FORMS,
         }
-    sheet.save(ART / "combat.webp", lossless=True, method=6)
+    sheet.save(ART / "combat.webp", quality=93, alpha_quality=100, method=6, exact=True)
     (ART / "combat.json").write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
 
 

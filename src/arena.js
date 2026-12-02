@@ -1,5 +1,5 @@
 import { Application, Assets, Container, Graphics, Sprite, Text } from 'pixi.js';
-import { DEFENSE, elements, flightHeight, skillById, skillTriggerLine, WIDTH, HEIGHT, TURRET } from './config.js';
+import { DEFENSE, elements, flightHeight, skillById, skillTriggerLine, WIDTH, HEIGHT, SCOUT } from './config.js';
 import { burstLifetime, drawBurst, drawZone } from './combat-effects.js';
 import { drawDrop, drawProjectile } from './combat-projectiles.js';
 
@@ -8,14 +8,14 @@ const asset = (name) => import.meta.env.BASE_URL + 'art/' + name;
 function drawRange(g, skill) {
   g.clear();
   if (!skill) return;
-  const top = Math.max(skillTriggerLine(skill), TURRET.y - skill.range);
+  const top = Math.max(skillTriggerLine(skill), SCOUT.y - skill.range);
   const left = [];
   const right = [];
   for (let i = 0; i <= 32; i++) {
     const y = top + (DEFENSE - top) * i / 32;
-    const width = Math.sqrt(Math.max(0, skill.range ** 2 - (TURRET.y - y) ** 2));
-    left.push([Math.max(0, TURRET.x - width), y]);
-    right.unshift([Math.min(WIDTH, TURRET.x + width), y]);
+    const width = Math.sqrt(Math.max(0, skill.range ** 2 - (SCOUT.y - y) ** 2));
+    left.push([Math.max(0, SCOUT.x - width), y]);
+    right.unshift([Math.min(WIDTH, SCOUT.x + width), y]);
   }
   const color = elements[skill.element].color;
   g.poly([...left, ...right].flat()).fill({ color, alpha: .11 }).stroke({ color, width: 2, alpha: .75 });
@@ -70,34 +70,22 @@ function actor(enemy, art) {
   return { sprite, footing, foreground, body, health, armor, armorMeter, frames, airborne, timed, travel: enemy.phase * 8, previousY: enemy.y };
 }
 
-function turret(color, { textures }) {
-  const container = new Container({ x: TURRET.x, y: TURRET.y });
-  const base = new Sprite({ texture: textures['turret-base'], anchor: .5 });
-  const swivel = new Container();
-  const barrel = new Container();
-  barrel.pivot.set(31, 32);
-  barrel.addChild(
-    new Sprite(textures['turret-head']),
-    new Sprite({ texture: textures['turret-accent'], tint: color }),
-  );
-  swivel.addChild(barrel);
-  container.addChild(base, swivel);
-  return { container, swivel, barrel };
-}
-
 export async function createArena(host, run, skin, onFrame, onSound) {
   const app = new Application();
   let art;
+  let scoutTexture;
   try {
     await app.init({
       width: WIDTH, height: HEIGHT, backgroundColor: '#282a24', antialias: true,
       preference: ['webgl', 'canvas'], autoStart: false,
     });
-    const [terrain, combat] = await Promise.all([
+    const [terrain, combat, scout] = await Promise.all([
       Assets.load(asset(`sector-${Number(run.stage.region.code)}.webp`)),
       Assets.load(asset('combat.json')),
+      Assets.load(asset(`scout-battle-${skin[0]}.webp`)),
     ]);
     art = combat;
+    scoutTexture = scout;
     app.stage.addChild(new Sprite(terrain));
   } catch (error) {
     if (app.renderer) app.destroy(true, { children: true });
@@ -108,11 +96,13 @@ export async function createArena(host, run, skin, onFrame, onSound) {
   const airShadows = new Container();
   const actors = new Container({ sortableChildren: true });
   const flyers = new Container({ sortableChildren: true });
-  const artillery = turret(skin[2], art);
+  const scout = new Container({ x: SCOUT.x, y: SCOUT.y, rotation: run.angle });
+  const scoutBody = new Sprite({ texture: scoutTexture, anchor: { x: 58 / 128, y: 45 / 128 }, scale: 1.42 });
+  scout.addChild(scoutBody);
   const groundProjectiles = new Graphics();
   const effects = new Graphics();
   const labels = new Container();
-  app.stage.addChild(range, ground, airShadows, actors, artillery.container, groundProjectiles, flyers, effects, labels);
+  app.stage.addChild(range, ground, airShadows, actors, scout, groundProjectiles, flyers, effects, labels);
   app.canvas.setAttribute('aria-label', '俯视角战场');
   host.replaceChildren(app.canvas);
   const sprites = new Map();
@@ -221,8 +211,8 @@ export async function createArena(host, run, skin, onFrame, onSound) {
       }
     }
     if (sound) onSound(sound);
-    artillery.swivel.rotation = aim;
-    artillery.barrel.x = -recoil;
+    scout.rotation = aim;
+    scoutBody.x = -recoil * .64;
     for (const b of bursts) {
       const view = sprites.get(b.targetId);
       const target = view && { x: view.sprite.x, y: view.sprite.y + view.foreground.y * view.sprite.scale.y };

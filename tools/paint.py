@@ -1,9 +1,11 @@
 from pathlib import Path
+import json
 import random
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-from paint_combat import paint_combat
+from paint_combat import PROJECT, paint_combat
+from paint_enemies import enemy_frame
 
 ROOT = Path(__file__).resolve().parents[1] / 'public' / 'art'
 ROOT.mkdir(parents=True, exist_ok=True)
@@ -162,26 +164,34 @@ def hero(index=0):
             dy=rng.randrange(115+int(dx*.78),520)
             xx=x+dx*side
             d.line((xx,y+dy,xx+side*rng.randrange(5,27),y+dy-2),fill=rng.choice([(31,38,38),(39,44,43),(45,46,41)]))
-    def figure(x,y,h,i):
-        width=h*.23
-        shadow=blend((24,27,27),(65,51,42),max(0,1-h/130))
-        edge=blend(shadow,(158,103,68),.42)
-        left=x-width; right=x+width
-        d.polygon([(x-width,y-1),(x+width*.6,y-1),(x+width*.25-h*.52,y+h*.21),(x-width-h*.72,y+h*.19)],fill=(36,36,32))
-        d.line([(x-width*.47,y-h*.44),(x-width*.51+(i%3-1)*3,y-h*.25),(x-width*.83,y)],fill=shadow,width=max(2,int(width*.46)))
-        d.line([(x+width*.44,y-h*.43),(x+width*.55,y-h*.19),(x+width*.34+i%3*3,y+h*.014)],fill=shadow,width=max(2,int(width*.54)))
-        body=[(x-width*.93,y-h*.78),(x+width*.67,y-h*.81),(right,y-h*.67),(x+width*.51,y-h*.42),(left+width*.3,y-h*.4),(left+width*.23,y-h*.58)]
-        d.polygon(body,fill=shadow)
-        d.line(body[:3],fill=edge,width=max(1,int(h/75)))
-        y2=y-h*.83
-        d.ellipse((x-width*.51,y2-h*.155,x+width*.59,y2+h*.025),fill=shadow,outline=edge,width=max(1,int(h/100)))
-        d.line([(x-width*.76,y-h*.72),(x-width*1.56,y-h*.57),(x-width*1.72,y-h*(.31+i%3*.06))],fill=shadow,width=max(2,int(width*.4)))
-        d.line([(x+width*.68,y-h*.73),(x+width*1.49,y-h*.63),(x+width*1.87,y-h*(.55-i%3*.08))],fill=shadow,width=max(2,int(width*.41)))
-        d.line((x-width*.07,y2-h*.071,x+width*.37,y2-h*.071), fill=(184,111,62), width=max(1,int(h/87)))
-    figures=[(rng.randint(660,1150),rng.randint(515,635),rng.randint(25,57)) for _ in range(25)]
-    figures +=[(705,685,106),(1027,654,79),(874,624,70),(1182,713,124),(961,766,172)]
-    for i,(x,y,h) in enumerate(sorted(figures,key=lambda row:row[1])):
-        figure(x,y,h,i)
+    # Paint the same infected cast into the briefings, with colors affected by distance.
+    lineups = [
+        ("drifter","runner","bulwark","alpha","gate"),
+        ("cinder","drifter","runner","bulwark","furnace"),
+        ("spitter","split","drifter","oracle","mire"),
+        ("static","runner","husk","warden","signal"),
+        ("frost","leech","lurker","winter","zero"),
+    ]
+    specs = {spec["id"]:spec for spec in json.loads(
+        (PROJECT / "src" / "data" / "enemies.json").read_text(encoding="utf-8"))}
+    roster = lineups[index]
+    poses = {name: [enemy_frame(specs[name], phase) for phase in range(8)] for name in roster}
+    distant_actors = [(rng.randint(670,1140),rng.randint(530,626),rng.randint(23,53)) for _ in range(18)]
+    near_actors = [(709,673,104),(1055,653,78),(876,630,69),(1195,721,130),(958,773,169)]
+    figures = [(x,y,h,roster[i%4]) for i,(x,y,h) in enumerate(distant_actors)]
+    figures.extend((x,y,h,roster[i]) for i,(x,y,h) in enumerate(near_actors))
+    for i,(x,y,h,name) in enumerate(sorted(figures,key=lambda row:row[1])):
+        sprite = poses[name][i%8]
+        sprite = sprite.crop(sprite.getbbox())
+        w = round(sprite.width * h / sprite.height)
+        sprite = sprite.resize((w,h), Image.Resampling.LANCZOS)
+        fog = min(.64, .42+(100-h)/350)
+        graded = Image.blend(sprite.convert("RGB"), Image.new("RGB",sprite.size,
+            blend((22,25,35),horizon,.23)), fog)
+        shadow_mask = Image.new("L",(W,H))
+        ImageDraw.Draw(shadow_mask).ellipse((x-w*.42,y-h*.085,x+w*.77,y+h*.06),fill=95)
+        im.paste((25,24,32),(0,0,W,H),shadow_mask.filter(ImageFilter.GaussianBlur(max(1,h*.022))))
+        im.paste(graded,(x-w//2,y-h), sprite.getchannel("A"))
     sparks=Image.new('RGBA',(W,H))
     p=ImageDraw.Draw(sparks)
     for _ in range(230):
@@ -190,7 +200,9 @@ def hero(index=0):
         v=rng.randrange(2,6)
         p.line((x,y,x+v,y-v//2),fill=(255,rng.randint(106,177),65,rng.randint(60,196)),width=rng.choice([1,1,2]))
     im=Image.alpha_composite(im.convert('RGBA'), sparks).convert('RGB')
-    grain=Image.effect_noise((W,H),23).convert('RGB')
+    grain=Image.new('L',(W,H))
+    grain.putdata(rng.choices(range(86,171),k=W*H))
+    grain=grain.convert('RGB')
     im=Image.blend(im, ImageChops.soft_light(im,grain),.39)
     grades=[None,(120,78,51),(44,109,102),(72,72,112),(54,99,125)]
     if index:

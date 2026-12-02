@@ -156,7 +156,7 @@ try {
   await desktop.locator('[data-action=upgrade][data-id=firepower]').click();
   assert.equal((await readSave(desktop)).upgrades.firepower, 1);
   await shot(desktop, 'facilities-desktop');
-  await button(desktop, '战役').click();
+  await button(desktop, '战斗').click();
   await button(desktop, '游戏设置').click();
   await shot(desktop, 'settings-desktop');
   await button(desktop, '2×').click();
@@ -213,22 +213,25 @@ try {
   assert.equal(won.unlocked, 2);
   assert.equal(won.gear.length, 1);
   assert.equal(won.gems.length, 1);
-  await button(desktop, '装备').click();
+  await button(desktop, '角色').click();
   assert.equal(await desktop.locator('.equipment-slots img').count(), 6);
   assert.equal(await desktop.locator('.gems-list .loot-card img').count(), 1);
+  await desktop.locator('[data-action="bag-tab"][data-id="gear"]').click();
   await desktop.locator('.loot-list .loot-card').first().click();
   await opened(desktop).getByRole('button', { name: '装备', exact: true }).click();
   await button(desktop, '镶嵌').click();
   const equipped = await readSave(desktop);
-  assert.equal(equipped.gear[0].socket, equipped.gems[0].id);
+  assert.equal(equipped.gear[0].sockets[0], equipped.gems[0].id);
   assert.equal(Object.values(equipped.equipped)[0], equipped.gear[0].id);
   assert.equal(await opened(desktop).locator('.socket-row img').count(), 1);
   await shot(desktop, 'item-desktop');
   await button(desktop, '关闭').click();
+  await button(desktop, '宝石').click();
   await shot(desktop, 'inventory-desktop');
   await desktop.locator('.gems-list .loot-card').first().click();
   assert.equal(await opened(desktop).locator('.item-head img').count(), 1);
   await button(desktop, '关闭').click();
+  await button(desktop, '基地').click();
   await button(desktop, '档案').click();
   await desktop.locator('[data-action=claim][data-id=first]').click();
   await desktop.locator('[data-action=archive-tab][data-id=enemies]').click();
@@ -248,10 +251,10 @@ try {
   await button(mobile, '开始战斗').waitFor();
   await shot(mobile, 'campaign-mobile');
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  await button(mobile, '装备').tap();
+  await button(mobile, '角色').tap();
   await shot(mobile, 'inventory-mobile');
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  await button(mobile, '战役').tap();
+  await button(mobile, '战斗').tap();
   await mobile.evaluate(({ storageKey }) => {
     localStorage.setItem(storageKey, JSON.stringify({ unlocked: 30, speed: 2 }));
   }, { storageKey: key });
@@ -320,15 +323,15 @@ try {
     }));
   }, key);
   await inventory.goto(url);
-  await button(inventory, '装备').click();
+  await button(inventory, '角色').click();
   const crystals = await inventory.locator('.gems-list img').evaluateAll((images) => images.map((image) => image.src));
   assert.equal(new Set(crystals).size, 5);
   await shot(inventory, 'inventory-all-tiers', true);
-  const gear = inventory.locator('.loot-list [data-id="head"]');
+  const gear = inventory.locator('.equipment-slots [data-id="head"]');
   for (const [width, height] of [[820, 1180], [390, 844], [320, 660]]) {
     await inventory.setViewportSize({ width, height });
     const fits = () => inventory.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-    for (const section of ['战役', '基地', '档案', '装备']) {
+    for (const section of ['战斗', '基地', '档案', '商城', '核心', '角色']) {
       await button(inventory, section).click();
       assert.ok(await fits(), `${width}px 宽度下「${section}」出现横向溢出`);
     }
@@ -344,7 +347,7 @@ try {
     assert.equal(await inventory.locator('.gem-option').count(), 5);
     await button(inventory, '关闭').click();
     assert.ok(await inventory.locator('.equipment-slots [data-id="head"]').evaluate((node) => node === document.activeElement));
-    log.actions.push({ label: 'inventory', viewport: { width, height }, verified: '四个菜单、五档晶体、预览切换、镶嵌与拆卸、焦点恢复' });
+    log.actions.push({ label: 'inventory', viewport: { width, height }, verified: '五个菜单和档案、五档宝石、预览切换、镶嵌与拆卸、焦点恢复' });
   }
   await inventory.close();
 

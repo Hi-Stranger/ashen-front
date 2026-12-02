@@ -1,7 +1,6 @@
 import { elements, SCOUT } from './config.js';
 import { TAU, arc, line, noise, stamp, star } from './combat-drawing.js';
 
-const MUZZLE_DISTANCE = 74;
 const lightning = '#a996ff';
 const ice = '#8deaff';
 
@@ -301,7 +300,7 @@ export function burstLifetime(event) {
   return .15;
 }
 
-export function drawBurst(g, burst, recoil, target) {
+export function drawBurst(g, burst, target) {
   const { x, y, element, age, ttl, kind, skill } = burst;
   const alpha = Math.max(0, 1 - age / ttl);
   if (!alpha) return;
@@ -312,9 +311,10 @@ export function drawBurst(g, burst, recoil, target) {
     const fade = 1 - (age - delay) / (ttl - delay);
     let from = burst.from;
     if (!burst.link) {
-      const angle = Math.atan2(y - from.y, x - from.x);
-      const offset = Math.min(MUZZLE_DISTANCE - recoil, Math.hypot(x - from.x, y - from.y) * .48);
-      from = { x: from.x + Math.cos(angle) * offset, y: from.y + Math.sin(angle) * offset };
+      const dx = burst.muzzle.x - from.x;
+      const dy = burst.muzzle.y - from.y;
+      const reach = Math.min(1, Math.hypot(x - from.x, y - from.y) * .48 / Math.hypot(dx, dy));
+      from = { x: from.x + dx * reach, y: from.y + dy * reach };
     }
     const size = burst.size ?? 1;
     if (skill === 'arc') drawBolt(g, { ...burst, from, age: age - delay }, fade, size);
@@ -336,8 +336,7 @@ export function drawBurst(g, burst, recoil, target) {
   else if (kind === 'fire') {
     const c = Math.cos(burst.angle);
     const s = Math.sin(burst.angle);
-    const px = SCOUT.x + c * (MUZZLE_DISTANCE - recoil);
-    const py = SCOUT.y + s * (MUZZLE_DISTANCE - recoil);
+    const { x: px, y: py } = burst.muzzle;
     if (skill === 'crawler') {
       for (const sign of [-1, 1]) {
         const spread = sign * (17 + age * 65);

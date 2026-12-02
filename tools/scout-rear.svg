@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+  <title>Field scout, slightly elevated rear view</title>
+  <style>/* palette */</style>
+  <defs>
+    <radialGradient id="shadow">
+      <stop stop-color="#151e25" stop-opacity=".66"/>
+      <stop offset=".55" stop-color="#151e25" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#151e25" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="denim" x1=".1" x2=".95" y2=".28">
+      <stop stop-color="#79878a"/>
+      <stop offset=".35" stop-color="#57666e"/>
+      <stop offset=".72" stop-color="#3d4b57"/>
+      <stop offset="1" stop-color="#2c3742"/>
+    </linearGradient>
+    <linearGradient id="leather" x1=".14" x2=".84" y2=".91">
+      <stop stop-color="#826f59"/>
+      <stop offset=".47" stop-color="#5a4f45"/>
+      <stop offset="1" stop-color="#302b29"/>
+    </linearGradient>
+    <linearGradient id="shell" x1=".15" y1=".16" x2=".88" y2=".89">
+      <stop stop-color="var(--sun)"/>
+      <stop offset=".44" stop-color="var(--body)"/>
+      <stop offset=".83" stop-color="var(--shadow)"/>
+      <stop offset="1" stop-color="var(--edge)"/>
+    </linearGradient>
+    <linearGradient id="sleeve" x1=".13" y1=".06" x2=".81" y2=".87">
+      <stop stop-color="var(--sun)"/>
+      <stop offset=".47" stop-color="var(--body)"/>
+      <stop offset=".82" stop-color="var(--shadow)"/>
+      <stop offset="1" stop-color="var(--edge)"/>
+    </linearGradient>
+    <linearGradient id="skin" x1=".2" x2=".69" y2="1">
+      <stop stop-color="#ecc29b"/>
+      <stop offset=".44" stop-color="#c79573"/>
+      <stop offset="1" stop-color="#7d5147"/>
+    </linearGradient>
+    <radialGradient id="hair" cx=".36" cy=".24" r=".77">
+      <stop stop-color="#8f6849"/>
+      <stop offset=".4" stop-color="#735038"/>
+      <stop offset=".8" stop-color="#4b332a"/>
+      <stop offset="1" stop-color="#342626"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0" y1=".2" x2=".96" y2=".39">
+      <stop stop-color="#29363a"/>
+      <stop offset=".24" stop-color="#7b8780"/>
+      <stop offset=".58" stop-color="#4c5758"/>
+      <stop offset="1" stop-color="#2c353a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Both heels sit on the same ground line, under the hips. -->
+  <g>
+    <ellipse cx="58" cy="110" rx="30" ry="10" fill="url(#shadow)" opacity=".46"/>
+    <ellipse cx="45" cy="114" rx="12" ry="6" fill="url(#shadow)" opacity=".88"/>
+    <ellipse cx="71" cy="114" rx="12" ry="6" fill="url(#shadow)" opacity=".88"/>
+  </g>
+
+  <!-- Two straight legs with a small, even spread beneath the jacket. -->
+  <g stroke="#27333a" stroke-width="1.3" stroke-linejoin="round">
+    <path fill="url(#denim)" d="M47 71 Q53 68 58 72 L58 82 Q54 85 52 93 L51 102 Q50 107 49 110 L41 110 Q38 108 40 102 L42 92 Q42 81 45 75Z"/>
+    <path fill="url(#denim)" d="M69 71 Q63 68 58 72 L58 82 Q62 85 64 93 L65 102 Q66 107 67 110 L75 110 Q78 108 76 102 L74 92 Q74 81 71 75Z"/>
+  </g>
+  <path fill="#acb4ad" opacity=".26" d="M46 83q3 3 6 2l-3 8-5 3z M64 84l4 3 2 9-4-4z"/>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#34434d" d="M48 87q1 3 4 3m-11 12q3 1 8 0m17-12q3 0 4-2m-3 14q4 1 8 0"/>
+    <path stroke="#87908a" opacity=".6" d="M45 91l-3 9m6-16 3 2m17 6 2 7"/>
+    <path stroke="#c7b298" stroke-width=".63" opacity=".55" d="M44 84l1 4-1 5"/>
+  </g>
+  <g stroke="#2d2827" stroke-width="1.15" stroke-linejoin="round">
+    <path fill="#352e2c" d="M39 108 Q45 106 50 108 L52 114 Q49 117 45 117 Q40 117 38 114Z"/>
+    <path fill="#352e2c" d="M66 108 Q71 106 77 108 L78 114 Q76 117 71 117 Q67 117 64 114Z"/>
+    <path fill="url(#leather)" d="M39 108 Q41 104 45 104 Q49 104 50 108 L51 112 Q47 115 39 113 L38 111Z"/>
+    <path fill="url(#leather)" d="M77 108 Q75 104 71 104 Q67 104 66 108 L65 112 Q69 115 77 113 L78 111Z"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-width=".8">
+    <path stroke="#b8a382" d="M39 114q6 2 11-1m16 0q5 3 11 1"/>
+    <path stroke="#9e8c72" d="M41 110q1-3 5-3m22 3q1-3 5-3"/>
+  </g>
+
+  <!-- The sleeves reach from fixed elbows to the two moving grips. -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M37 47 Q37 40 55 35" id="support-sleeve" stroke="var(--edge)" stroke-width="9"/>
+    <path d="M37 47 Q37 40 55 35" id="support-fabric" stroke="url(#sleeve)" stroke-width="6.8"/>
+    <path d="M78 55 Q81 51 73 41" id="trigger-sleeve" stroke="var(--edge)" stroke-width="10"/>
+    <path d="M78 55 Q81 51 73 41" id="trigger-fabric" stroke="url(#sleeve)" stroke-width="7.8"/>
+  </g>
+
+  <!-- Rifle and grips turn together in front of the body. -->
+  <g id="aiming">
+    <path fill="url(#steel)" stroke="#252d30" stroke-width="1.15" stroke-linejoin="round"
+      d="M62 10.5H66V22L68 26 68 43 65 48 61 43 61 28 62 24Z"/>
+    <path fill="none" stroke="#a9ad9d" stroke-width=".8" stroke-linecap="round" d="M63 12v11l-1 4v12"/>
+    <path fill="none" stroke="#222d32" stroke-width="1.25" d="M65.5 14v9l1 4v7"/>
+    <path stroke="#1e272a" stroke-width="1.4" d="M62 11h4"/>
+    <g fill="url(#skin)" stroke="#67493d" stroke-width=".85" stroke-linejoin="round">
+      <path d="M55 32q4-4 8-4l3 1 1 2-2 3-4 1-3 3z"/>
+      <path d="M72 37q-3-2-5-1l-3 2v4l3 2 4-1 3-3z"/>
+    </g>
+    <path fill="none" stroke="#efd0a8" stroke-width=".8" stroke-linecap="round" d="M60 30.8l4-.8m4 7.6 3 1.2"/>
+  </g>
+
+  <!-- A canvas work jacket. Its yoke, collar and small repairs follow the back. -->
+  <path fill="url(#shell)" stroke="var(--edge)" stroke-width="1.2" stroke-linejoin="round"
+    d="M39 48 C42 43 47 42 52 43 Q60 43 64 41 Q70 42 74 46 Q79 50 78 55 Q76 61 71 63 Q69 68 70 74 Q66 79 59 80 Q47 79 42 75 L44 68 Q43 64 40 60 Q36 56 37 52Z"/>
+  <path fill="var(--body)" opacity=".64" d="M40 48q4-6 13-4 11 2 15-1l5 4q-4 4-9 4l-11 4q-6 0-12-2z"/>
+  <path fill="var(--shadow)" opacity=".59" d="M77 54q-3 6-9 7-2 9 1 13-5 4-12 5l-7-2 11-5 2-10z"/>
+  <path fill="var(--sun)" opacity=".37" d="M43 56q8 5 16 2l8-3q-2 4-8 5-9 4-14-1z M48 64q3 2 6 2l5-1q-2 3-7 3l-3 2z"/>
+  <path fill="var(--hem)" opacity=".84" d="M43 73q13 6 26-1l-1 4q-6 5-14 3-8-1-12-4z"/>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="var(--shadow)" stroke-width="1.05" d="M41 49q2 6 13 8 7 0 18-7M44 58q3 3 4 11m15-8q-3 4-3 10"/>
+    <path stroke="var(--sun)" stroke-width=".8" opacity=".66" d="M42 48q1 4 6 6m8 3q7-1 13-5m-24 22q9 4 17 2"/>
+    <path stroke="var(--shadow)" stroke-width=".82" opacity=".85" d="M48 67l4 3-2 2m9-9 4-3"/>
+    <path stroke="var(--sun)" stroke-width=".7" opacity=".47" d="M42 45l-2 3m7 13 1.5 2m18 6-1 3"/>
+  </g>
+  <path fill="var(--edge)" d="M69 51.7l5-2 2 4.3-4.7 2.8z"/>
+  <path fill="var(--accent)" d="M69.9 52.3l3.8-1.6 1.5 3-3.8 2.1z"/>
+  <path stroke="#f2cc90" stroke-width=".65" stroke-linecap="round" d="M71.6 53.6l2-1"/>
+
+  <!-- Bare nape and a softly irregular short haircut. No face from this angle. -->
+  <g transform="translate(5 0)">
+    <path fill="url(#skin)" stroke="#624438" stroke-width=".85" stroke-linejoin="round"
+      d="M47.2 37Q51 34 57 36L59 40.5Q59 44 61 45L56 48 51 48 46 45 47 42 45 40.6Z"/>
+    <path fill="var(--hem)" d="M47 43.8Q51 47 54 46.7 58 46.5 60 43.5L64 46.4Q59 52 52 51L44 47Z"/>
+    <path fill="none" stroke="var(--sun)" stroke-width=".85" stroke-linecap="round" opacity=".72" d="M45.5 46.6q8 6 16-.5"/>
+    <path fill="url(#skin)" stroke="#664a3e" stroke-width=".75" d="M46 36.5q-3.5-2.5-3.2 1.4l.9 3 2.8.5m12.3-4.8q3.3-2.7 3.1.9l-1.3 3.3-1.6.7"/>
+    <path fill="url(#hair)" stroke="#372927" stroke-width=".92" stroke-linejoin="round"
+      d="M44 35q-1.4-2.3 0-5.9l-.8.5q1-2.5 3.4-4.6l-1.1.2q2.7-3.5 6.9-3.7l-.8-.7q4.3-.1 7.6 2.6 3.6 2.7 3.3 7.8l-1 4.6-1 .1-1.3 3.9-3.7 2.1-1.7-.3-2.1 1.1-2.5-2.7-2.6-.7-.9-3.1z"/>
+    <g fill="none" stroke-linecap="round">
+      <path stroke="#af825b" opacity=".82" stroke-width="1.05" d="M46 29q4-5 9-4.5m-8 7q5-5 10-5m-6 7q5-5 8-4"/>
+      <path stroke="#b38b62" opacity=".68" stroke-width=".75" d="M45 33q1.3-2.6 3.5-3.7m8.5 3.8 2.4-1.6"/>
+      <path stroke="#28252a" opacity=".47" stroke-width="1.15" d="M47.4 36.1q1 2.9 2.8 3.7m4 .5q3.8-2.6 4.6-4.8"/>
+    </g>
+  </g>
+</svg>

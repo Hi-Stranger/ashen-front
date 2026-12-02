@@ -41,7 +41,7 @@ pnpm preview --port 4173
 | `public/art/` · `tools/paint.py` · `tools/paint_combat.py` | 原创横幅、战场贴图、战斗精灵图集及其生成脚本 |
 
 已打包资源随构建分发。安装 Python 和 Pillow 后，运行 `python tools/paint_combat.py` 可重新生成五张战场地图及战斗图集。运行 `python tools/paint.py` 会同时重新生成横幅和徽标。
-运行 `python tools/paint_inventory.py` 可重新生成装备、宝石和设施插画，并从战斗图集导出丧尸图鉴。人物肖像、战斗精灵、时装与核心幻形由 `tools/paint_armory.py` 生成。
+运行 `python tools/paint_inventory.py` 可重新生成装备、宝石和设施插画，并从战斗图集导出丧尸图鉴。人物肖像、涂装头像与核心幻形由 `tools/paint_armory.py` 生成。运行 `node tools/paint_scout.mjs` 可用本机 Chrome 将 `tools/scout-rear.svg` 导出为三套战斗精灵。
 
 ## 验证
 

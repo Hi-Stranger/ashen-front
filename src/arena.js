@@ -1,9 +1,20 @@
-import { Application, Assets, Container, Graphics, Sprite, Text } from 'pixi.js';
+import { Application, Assets, Container, Graphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
 import { DEFENSE, elements, flightHeight, skillById, skillTriggerLine, WIDTH, HEIGHT, SCOUT } from './config.js';
 import { burstLifetime, drawBurst, drawZone } from './combat-effects.js';
 import { drawDrop, drawProjectile } from './combat-projectiles.js';
+import { scoutArt, scoutPose, scoutTurn } from './scout-art.js';
 
 const asset = (name) => import.meta.env.BASE_URL + 'art/' + name;
+
+function scoutMuzzle(pose) {
+  const { origin, pivot, muzzleY, scale } = scoutArt;
+  const reach = (pivot.y - muzzleY) * scale;
+  const turn = scoutTurn(pose);
+  return {
+    x: SCOUT.x + Math.sin(turn) * reach,
+    y: SCOUT.y + (pivot.y - origin.y) * scale - Math.cos(turn) * reach,
+  };
+}
 
 function drawRange(g, skill) {
   g.clear();
@@ -96,9 +107,16 @@ export async function createArena(host, run, skin, onFrame, onSound) {
   const airShadows = new Container();
   const actors = new Container({ sortableChildren: true });
   const flyers = new Container({ sortableChildren: true });
-  const scout = new Container({ x: SCOUT.x, y: SCOUT.y, rotation: run.angle });
-  const scoutBody = new Sprite({ texture: scoutTexture, anchor: { x: 58 / 128, y: 45 / 128 }, scale: 1.42 });
-  scout.addChild(scoutBody);
+  const { frameSize, columns, steps, origin, scale } = scoutArt;
+  const poses = Array.from({ length: steps + 1 }, (_, index) => new Texture({
+    source: scoutTexture.source,
+    frame: new Rectangle(index % columns * frameSize, Math.floor(index / columns) * frameSize, frameSize, frameSize),
+  }));
+  let pose = scoutPose(run.angle);
+  const scout = new Sprite({
+    x: SCOUT.x, y: SCOUT.y, texture: poses[pose],
+    anchor: { x: origin.x / 128, y: origin.y / 128 }, scale: scale * 128 / frameSize,
+  });
   const groundProjectiles = new Graphics();
   const effects = new Graphics();
   const labels = new Container();
@@ -108,8 +126,6 @@ export async function createArena(host, run, skin, onFrame, onSound) {
   const sprites = new Map();
   const floaters = [];
   let bursts = [];
-  let recoil = 0;
-  let aim = run.angle;
   let frame = 0;
 
   function present(dt) {
@@ -179,6 +195,13 @@ export async function createArena(host, run, skin, onFrame, onSound) {
     let sound;
     let hitBursts = bursts.reduce((count, burst) => count + Number(burst.kind === 'hit'), 0);
     for (const e of run.events) {
+      const primaryBeam = e.kind === 'beam' && !e.link;
+      let muzzle;
+      if (e.kind === 'fire' || primaryBeam) {
+        const angle = primaryBeam ? Math.atan2(e.y - e.from.y, e.x - e.from.x) : e.angle;
+        pose = scoutPose(angle);
+        muzzle = scoutMuzzle(pose);
+      }
       if ((e.kind === 'hit' || e.kind === 'burn') && floaters.length < 32) {
         const text = new Text({ text: e.crit ? `✦ ${e.damage}` : String(e.damage),
           style: { fontFamily: 'Arial', fontSize: e.kind === 'burn' ? 18 : e.crit ? 31 : 24, fontWeight: '800',
@@ -192,16 +215,13 @@ export async function createArena(host, run, skin, onFrame, onSound) {
         bursts.push({ ...e, ttl: burstLifetime(e), age: 0 });
         hitBursts++;
       } else if (['fire', 'deploy', 'beam', 'blast', 'death', 'wall', 'armor', 'split'].includes(e.kind)) {
-        bursts.push({ ...e, ttl: burstLifetime(e), age: 0 });
+        bursts.push({ ...e, muzzle, ttl: burstLifetime(e), age: 0 });
       }
       if (e.kind === 'fire') {
-        recoil = e.skill === 'ember' ? 12 : 7;
-        aim = e.angle;
         sound ??= 'fire';
       } else if (e.kind === 'deploy') {
         sound ??= 'fire';
-      } else if (e.kind === 'beam' && !e.link) {
-        aim = Math.atan2(e.y - e.from.y, e.x - e.from.x);
+      } else if (primaryBeam) {
         if (e.element === 'shock' && (!sound || sound === 'fire')) sound = 'shock';
       } else if (e.kind === 'blast') {
         if (e.skill === 'drop' || e.skill === 'ember') sound = 'explosion';
@@ -211,15 +231,13 @@ export async function createArena(host, run, skin, onFrame, onSound) {
       }
     }
     if (sound) onSound(sound);
-    scout.rotation = aim;
-    scoutBody.x = -recoil * .64;
+    scout.texture = poses[pose];
     for (const b of bursts) {
       const view = sprites.get(b.targetId);
       const target = view && { x: view.sprite.x, y: view.sprite.y + view.foreground.y * view.sprite.scale.y };
-      drawBurst(skillById[b.skill]?.groundOnly ? groundProjectiles : effects, b, recoil, target);
+      drawBurst(skillById[b.skill]?.groundOnly ? groundProjectiles : effects, b, target);
       b.age += dt;
     }
-    recoil = Math.max(0, recoil - dt * 64);
     bursts = bursts.filter((b) => b.age < b.ttl);
     for (let i = floaters.length - 1; i >= 0; i--) {
       const item = floaters[i];
@@ -247,11 +265,13 @@ export async function createArena(host, run, skin, onFrame, onSound) {
     previewRange(id) { drawRange(range, skillById[id]); },
     resetEffects() {
       bursts = [];
-      recoil = 0;
-      aim = run.angle;
+      pose = scoutPose(run.angle);
       for (const { text } of floaters) text.destroy();
       floaters.length = 0;
     },
-    destroy() { app.destroy(true, { children: true }); },
+    destroy() {
+      app.destroy(true, { children: true });
+      for (const texture of poses) texture.destroy();
+    },
   };
 }

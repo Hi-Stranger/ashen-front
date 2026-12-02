@@ -1,7 +1,7 @@
 """Draw the original scout and reactor artwork with Pillow."""
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 from animation_paint import paint
 
@@ -95,39 +95,6 @@ def scout(coat):
     return image
 
 
-def battle_scout(coat):
-    leather, light, shade, accent = coat
-    image, d, p = scale_draw((128,128))
-    shadow = Image.new("RGBA", image.size)
-    ImageDraw.Draw(shadow).ellipse((23,43,95,104), fill=(21,20,28,104))
-    image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(4)))
-    p([(36,40),(53,43),(58,52),(46,60),(25,61),(21,53)], shade, INK, 3)
-    p([(34,81),(54,77),(58,83),(49,96),(25,98),(21,89)], shade, INK, 3)
-    p([(39,41),(61,35),(78,41),(83,55),(76,80),(60,87),(41,83),(32,68)], leather, INK, 4)
-    p([(32,51),(48,44),(62,51),(60,74),(39,79),(32,69)], "#3b383b", INK, 3)
-    p([(41,53),(49,51),(56,57),(55,69),(43,73),(37,67)], light, shade, 3)
-    p([(65,47),(77,46),(84,53),(87,64),(79,75),(68,77),(58,65),(57,54)], "#c69a72", INK, 3)
-    p([(60,48),(72,45),(81,48),(83,53),(78,58),(76,69),(65,74),(58,63),(55,56)], "#583f35", INK, 3)
-    p([(61,48),(72,45),(82,48),(81,53),(75,56),(66,58),(59,57)], "#976748", None)
-    d.line([(61,52),(70,48),(76,49)], fill="#d7a477", width=2)
-    d.line([(61,56),(70,53),(76,54)], fill="#b7815e", width=1)
-    p([(78,56),(85,55),(86,61),(82,65),(83,69),(78,71),(74,65)], "#d9a87e", None, 2)
-    d.line([(79,58),(84,59)], fill="#493231", width=1)
-    d.ellipse((68,65,73,71), fill="#34383b", outline="#715449")
-    p([(69,34),(88,35),(98,42),(110,42),(110,49),(97,49),(87,51),(73,48),(67,53),(62,48)], "#4c585c", INK, 3)
-    d.line([(75,38),(93,41),(103,45),(110,45)], fill="#c5bb9f", width=2)
-    d.line([(78,42),(96,46),(105,46)], fill="#26353b", width=2)
-    d.line([(83,42),(86,38),(89,39)], fill="#454b47", width=2)
-    d.point((85,39), fill=accent)
-    p([(58,31),(69,31),(78,38),(77,47),(69,51),(62,45),(53,44)], leather, INK, 3)
-    p([(64,74),(72,73),(85,67),(91,57),(100,56),(104,61),(103,67),(92,70),(83,82),(73,87),(63,83)], leather, INK, 3)
-    d.line([(66,81),(76,82),(85,76)], fill=accent, width=2)
-    d.line([(66,84),(77,85),(84,81)], fill="#413333", width=1)
-    d.line([(91,64),(98,60),(102,62)], fill="#cca280", width=2)
-    d.line([(38,57),(48,54),(55,57)], fill=accent, width=1)
-    return image
-
-
 def reactor(hot):
     image, d, p = scale_draw((400,310))
     dark, metal, bright = ("#502a26", "#b8754a", "#ffc467") if hot else ("#2c3b46", "#648591", "#75e9f0")
@@ -158,7 +125,6 @@ def main():
     for name, coat in COATS.items():
         portrait = scout(coat)
         portrait.save(ART / f"scout-{name}.webp", quality=94)
-        battle_scout(coat).save(ART / f"scout-battle-{name}.webp", quality=94)
         portrait.crop((106,10,222,134)).resize((124,128),Image.Resampling.LANCZOS).save(
             ART / "inventory" / f"skin-{name}.webp", quality=94
         )

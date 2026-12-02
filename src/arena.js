@@ -1,9 +1,30 @@
 import { Application, Assets, Container, Graphics, Sprite, Text } from 'pixi.js';
-import { elements, flightHeight, skillById, WIDTH, HEIGHT, TURRET } from './config.js';
+import { DEFENSE, elements, flightHeight, skillById, skillTriggerLine, WIDTH, HEIGHT, TURRET } from './config.js';
 import { burstLifetime, drawBurst, drawZone } from './combat-effects.js';
 import { drawDrop, drawProjectile } from './combat-projectiles.js';
 
 const asset = (name) => import.meta.env.BASE_URL + 'art/' + name;
+
+function drawRange(g, skill) {
+  g.clear();
+  if (!skill) return;
+  const top = Math.max(skillTriggerLine(skill), TURRET.y - skill.range);
+  const left = [];
+  const right = [];
+  for (let i = 0; i <= 32; i++) {
+    const y = top + (DEFENSE - top) * i / 32;
+    const width = Math.sqrt(Math.max(0, skill.range ** 2 - (TURRET.y - y) ** 2));
+    left.push([Math.max(0, TURRET.x - width), y]);
+    right.unshift([Math.min(WIDTH, TURRET.x + width), y]);
+  }
+  const color = elements[skill.element].color;
+  g.poly([...left, ...right].flat()).fill({ color, alpha: .11 }).stroke({ color, width: 2, alpha: .75 });
+  const [startX] = left[0];
+  const [endX] = right.at(-1);
+  for (let x = startX; x < endX; x += 24) {
+    g.moveTo(x, top).lineTo(Math.min(endX, x + 13), top).stroke({ color, width: 4, alpha: .95 });
+  }
+}
 
 function actor(enemy, art) {
   const sprite = new Container();
@@ -25,13 +46,26 @@ function actor(enemy, art) {
   const barY = (visual?.top ?? -31) - 7;
   health.position.set(-19, barY + 1);
   foreground.addChild(body, new Graphics().roundRect(-20, barY, 40, 6, 1).fill('#242929'), health);
+  let armor, armorMeter;
+  if (enemy.maxArmor) {
+    armor = new Container();
+    armorMeter = new Graphics().rect(0, 0, 38, 3).fill('#a7d8e0');
+    armorMeter.position.set(-19, barY - 5);
+    const plates = new Graphics();
+    for (const side of [-1, 1]) {
+      plates.poly([side*17,-14,side*27,-16,side*32,-9,side*28,9,side*21,12,side*17,5])
+        .fill('#596f76').stroke({ color: '#b7dce0', width: 1.6 });
+    }
+    armor.addChild(plates, new Graphics().rect(-20, barY - 6, 40, 5).fill('#23292d'), armorMeter);
+    foreground.addChild(armor);
+  }
   if (airborne) {
     foreground.addChild(new Graphics().poly([22, barY + 5, 28, barY - 1, 34, barY + 5]).fill('#bcf3f9'));
     footing.scale.set(enemy.size);
   } else sprite.addChild(footing);
   sprite.addChild(foreground);
   sprite.scale.set(enemy.size);
-  return { sprite, footing, foreground, body, health, frames, airborne, timed, travel: enemy.phase * 8, previousY: enemy.y };
+  return { sprite, footing, foreground, body, health, armor, armorMeter, frames, airborne, timed, travel: enemy.phase * 8, previousY: enemy.y };
 }
 
 function turret(color, { textures }) {
@@ -68,6 +102,7 @@ export async function createArena(host, run, skin, onFrame, onSound) {
     throw error;
   }
   const ground = new Graphics();
+  const range = new Graphics();
   const airShadows = new Container();
   const actors = new Container({ sortableChildren: true });
   const flyers = new Container({ sortableChildren: true });
@@ -75,7 +110,7 @@ export async function createArena(host, run, skin, onFrame, onSound) {
   const groundProjectiles = new Graphics();
   const effects = new Graphics();
   const labels = new Container();
-  app.stage.addChild(ground, airShadows, actors, artillery.container, groundProjectiles, flyers, effects, labels);
+  app.stage.addChild(range, ground, airShadows, actors, artillery.container, groundProjectiles, flyers, effects, labels);
   app.canvas.setAttribute('aria-label', '俯视角战场');
   host.replaceChildren(app.canvas);
   const sprites = new Map();
@@ -101,7 +136,8 @@ export async function createArena(host, run, skin, onFrame, onSound) {
       }
       view.travel += Math.max(0, enemy.y - view.previousY);
       view.previousY = enemy.y;
-      const pose = Math.floor(view.timed ? run.time * 13 + enemy.phase : view.travel / (7 * enemy.size)) % view.frames.length;
+      const stopped = enemy.stun > 0 || enemy.freeze > 0;
+      const pose = Math.floor(view.timed && !stopped ? run.time * 13 + enemy.phase : view.travel / (7 * enemy.size)) % view.frames.length;
       view.body.texture = view.frames[pose];
       view.sprite.position.set(enemy.x, enemy.y);
       view.sprite.zIndex = enemy.y;
@@ -109,8 +145,12 @@ export async function createArena(host, run, skin, onFrame, onSound) {
         view.footing.position.set(enemy.x, enemy.y);
         view.foreground.y = -flightHeight(enemy) / enemy.size + Math.sin(run.time * 6 + enemy.phase) * 3;
       }
-      view.body.tint = enemy.flash > 0 ? 0xffdfba : enemy.freeze > 0 || enemy.slow > 0 ? 0xaeefff : enemy.burn > 0 ? 0xffa881 : 0xffffff;
+      view.body.tint = enemy.stun > 0 ? 0xcfb4ff : enemy.flash > 0 ? 0xffdfba : enemy.freeze > 0 || enemy.slow > 0 ? 0xaeefff : enemy.burn > 0 ? 0xffa881 : 0xffffff;
       view.health.scale.x = Math.max(0, enemy.hp / enemy.maxHP);
+      if (enemy.maxArmor) {
+        view.armor.visible = enemy.armor > 0;
+        view.armorMeter.scale.x = enemy.armor / enemy.maxArmor;
+      }
     }
     for (const [id, view] of sprites) {
       if (alive.has(id)) continue;
@@ -121,9 +161,24 @@ export async function createArena(host, run, skin, onFrame, onSound) {
     ground.clear();
     groundProjectiles.clear();
     effects.clear();
+    for (const enemy of run.enemies) {
+      const view = sprites.get(enemy.id);
+      if (!view) continue;
+      const { x, y } = enemy;
+      const centerY = y + view.foreground.y * enemy.size;
+      if (enemy.stun > 0) {
+        effects.moveTo(x - 9, centerY - 7).lineTo(x - 2, centerY - 15).lineTo(x + 2, centerY - 5)
+          .lineTo(x + 9, centerY - 15).stroke({ color: '#e5caff', width: 2.2 });
+      }
+      if (enemy.burn > 0) {
+        const tip = 13 + Math.sin(run.time * 16 + enemy.phase) * 4;
+        effects.poly([x - 7, centerY + 10, x - 5, centerY - 2, x, centerY + 2,
+          x + 3, centerY - tip, x + 7, centerY + 2, x + 6, centerY + 10]).fill({ color: '#ff9b4e', alpha: .8 });
+      }
+    }
     for (const zone of run.zones) {
       if (zone.shot.skill.id === 'drop') {
-        if (zone.tick <= .58) drawDrop(effects, zone);
+        drawDrop(effects, zone);
       } else drawZone(ground, zone.shot.skill.groundOnly ? groundProjectiles : effects, zone, run.time);
     }
     for (const shot of run.projectiles) {
@@ -132,9 +187,9 @@ export async function createArena(host, run, skin, onFrame, onSound) {
     let sound;
     let hitBursts = bursts.reduce((count, burst) => count + Number(burst.kind === 'hit'), 0);
     for (const e of run.events) {
-      if (e.kind === 'hit' && floaters.length < 32) {
+      if ((e.kind === 'hit' || e.kind === 'burn') && floaters.length < 32) {
         const text = new Text({ text: e.crit ? `✦ ${e.damage}` : String(e.damage),
-          style: { fontFamily: 'Arial', fontSize: e.crit ? 31 : 24, fontWeight: '800',
+          style: { fontFamily: 'Arial', fontSize: e.kind === 'burn' ? 18 : e.crit ? 31 : 24, fontWeight: '800',
             fill: e.crit ? '#ffd281' : elements[e.element].color, stroke: { color: '#252522', width: 3 } } });
         text.anchor.set(.5);
         text.position.set(e.x, e.y - 31);
@@ -144,7 +199,7 @@ export async function createArena(host, run, skin, onFrame, onSound) {
       if (e.kind === 'hit' && hitBursts < 64) {
         bursts.push({ ...e, ttl: burstLifetime(e), age: 0 });
         hitBursts++;
-      } else if (e.kind === 'fire' || e.kind === 'deploy' || e.kind === 'beam' || e.kind === 'blast' || e.kind === 'death' || e.kind === 'wall') {
+      } else if (['fire', 'deploy', 'beam', 'blast', 'death', 'wall', 'armor', 'split'].includes(e.kind)) {
         bursts.push({ ...e, ttl: burstLifetime(e), age: 0 });
       }
       if (e.kind === 'fire') {
@@ -197,6 +252,7 @@ export async function createArena(host, run, skin, onFrame, onSound) {
   app.start();
   return {
     renderer: app.renderer.name,
+    previewRange(id) { drawRange(range, skillById[id]); },
     destroy() { app.destroy(true, { children: true }); },
   };
 }

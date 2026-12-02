@@ -3,6 +3,8 @@
   "radiusPerLevel": 0.09,
   "cooldownPerLevel": 0.064,
   "maxCooldownReductionPerSkill": 0.32,
+  "minimumSkillCooldownFraction": 0.46,
+  "minimumZoneCooldownFraction": 0.60,
   "evolution": { "damage": 1.4, "cooldown": 0.83, "count": 1, "duration": 1 },
   "focused": { "damage": 1.27, "label": "高载", "description": "本局该技能额外获得 27% 伤害。" },
   "wide": {

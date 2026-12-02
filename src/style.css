@@ -431,11 +431,27 @@ kbd { display: inline-grid; place-items: center; min-width: 23px; min-height: 22
   color: var(--rarity);
 }
 .skill-slot svg { width: 19px; height: 19px; }
-.skill-slot small { position: absolute; right: 3px; bottom: 3px; font: 800 10px var(--mono); color: #fff3dc; }
+.skill-portrait { display: block; width: 100%; height: 100%; object-fit: contain; }
+button.skill-slot {
+  width: clamp(72px, 16vw, 86px);
+  height: 53px;
+  grid-template-rows: 34px auto;
+  align-content: end;
+  padding: 2px 3px 4px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--rarity) 22%, #223035), #101b20 73%);
+}
+button.skill-slot .skill-portrait { width: 66%; height: 34px; }
+.skill-slot b { font-size: 10px; white-space: nowrap; color: #fff3dc; }
+.skill-slot .skill-level { position: absolute; right: 3px; top: 3px; font: 800 8px var(--mono); color: var(--rarity); }
+.skill-slot .skill-standby { position: absolute; top: 3px; left: 3px; display: none; color: #dbe7d7; font-size: 8px; }
+.skill-slot.awaiting-target .skill-standby { display: block; }
 .skill-slot i { position: absolute; inset: auto 0 0; height: 2px; width: calc(var(--charge, 1) * 100%); background: var(--rarity); }
 .skill-slot:hover { border-color: #ffedc7; }
-.weapon-slot { width: 54px; height: 44px; }
-.weapon-slot svg { width: 23px; height: 23px; }
+.skill-slot[aria-pressed="true"] { border-color: #fff1c8; box-shadow: 0 0 0 1px var(--rarity), inset 0 0 0 2px #152023b8; }
+.range-preview { position: absolute; bottom: 82px; left: var(--hud-edge); display: flex; align-items: center; gap: 6px; padding: 4px 5px 4px 9px; background: #172326ed; border: 1px solid #87917c; color: #fff1d0; font-size: 11px; }
+.range-preview .secondary { min-height: 27px; padding: 3px 6px; font-size: 11px; }
+button.weapon-slot { height: 57px; grid-template-rows: 38px auto; }
+button.weapon-slot .skill-portrait { height: 38px; }
 .empty-slot { --rarity: #b8c0aa; background: #1a2425ce; border-color: #8c938172; color: #bbc3b179; }
 .empty-slot svg { width: 12px; height: 12px; }
 .damage-panel {
@@ -471,9 +487,13 @@ kbd { display: inline-grid; place-items: center; min-width: 23px; min-height: 22
 .overview-card.inspected { border-color: var(--rarity); }
 .overview-card .item-art { width: 52px; height: 52px; }
 .overview-card .little-icon { justify-self: center; }
+.overview-card .skill-detail-art { width: 52px; height: 44px; }
 .overview-card h3 { font-size: 14px; color: var(--text); }
 .overview-card small { font-size: 11px; color: var(--rarity); }
 .overview-card p { margin-top: 3px; color: var(--dim); font-size: 12px; line-height: 1.4; }
+.overview-card .skill-trigger { display: flex; align-items: center; gap: 6px; color: var(--rarity); }
+.skill-trigger span { position: relative; width: 10px; height: 14px; border: 1px solid #697a73; }
+.skill-trigger span::after { content: ""; position: absolute; inset: auto 0 0; height: var(--trigger-depth); background: var(--rarity); }
 .battle-notice {
   position: absolute;
   top: 16%;

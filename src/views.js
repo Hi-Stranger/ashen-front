@@ -6,7 +6,7 @@ import {
   Bomb, Wind, BatteryCharging, Wrench, X, TriangleAlert, Package, Star, ChevronDown, Coins, Cable, CircleDot, Radio,
   ChartNoAxesColumnIncreasing,
 } from 'lucide';
-import { campaign, enemies, enemyById, progression, stages, elements, skillById, WEAPON_SLOTS } from './config.js';
+import { campaign, enemies, enemyById, progression, stages, elements, skillById, skillCooldown, WEAPON_SLOTS } from './config.js';
 import { rank, itemName, gearCost, upgradeCost, activeSkin } from './profile.js';
 
 const iconByName = {
@@ -30,6 +30,7 @@ const briefing = (code) => asset(code === '01' ? 'checkpoint.webp' : `briefing-$
 export const commandBackdrop = (page, stage) => briefing({ equipment: '02', research: '04', archive: '05' }[page] ?? stage.region.code);
 const inventorySource = (name) => asset(`inventory/${name}.webp`);
 const inventoryArt = (name) => `<img class="inventory-art" src="${inventorySource(name)}" alt="" width="128" height="128" draggable="false">`;
+const skillArt = (id) => `<img class="skill-portrait" src="${asset(`skills/${id}.webp`)}" alt="" width="96" height="62" draggable="false">`;
 const itemArt = (item) => inventoryArt(item.gem ? `gem-${item.quality}` : `gear-${item.slot}`);
 const rarityStyle = (item) => `--rarity:${progression.quality[item.quality][1]}`;
 const itemLabel = (item) => itemName(item) + (item.level ? ` +${item.level}` : '');
@@ -246,6 +247,9 @@ export function battlefield(stage, p) {
         <button class="icon-button" data-action="overview" data-id="enemies" aria-label="怪物介绍" title="怪物介绍">${icon('book')}</button>
       </div>
       <div class="battle-loadout" id="run-skills" role="group" aria-label="本局技能"></div>
+      <div class="range-preview" id="range-preview" hidden>
+        <strong id="range-name" role="status"></strong><button class="secondary" data-action="range-details">技能详情</button>
+      </div>
       <section class="damage-panel" id="damage-panel" aria-label="伤害统计" hidden>
         <header><strong>伤害统计</strong><button class="icon-button" data-action="damage-panel" aria-label="关闭伤害统计">${icon('x')}</button></header>
         <div class="damage-filters" role="group" aria-label="统计范围">
@@ -268,11 +272,12 @@ export function loadoutView(run) {
     const entry = learned[index];
     if (!entry) return `<span class="skill-slot empty-slot" role="img" aria-label="技能槽 ${index} · 未学习">${icon('plus')}</span>`;
     const [id, weapon] = entry;
-    const { name, icon: image, element } = skillById[id];
+    const { name, element } = skillById[id];
     const label = `${name} Lv.${weapon.level}`;
     return `<button class="skill-slot ${id === 'rifle' ? 'weapon-slot' : ''}" data-action="skill-detail" data-id="${id}"
       style="--rarity:${elements[element].color}" title="${label}" aria-label="${label}">
-      ${icon(image)}<small>${weapon.level}</small><i aria-hidden="true"></i></button>`;
+      ${skillArt(id)}<b>${name}</b><small class="skill-level">Lv.${weapon.level}</small>
+      <span class="skill-standby">待目标</span><i aria-hidden="true"></i></button>`;
   }).join('');
 }
 
@@ -293,9 +298,9 @@ export function damageView(run, filter) {
 
 const enemyRanks = { normal: '普通', elite: '精英', boss: '首领' };
 const enemyLayer = (enemy) => enemy.airborne ? '空中' : '地面';
-const enemyPace = ({ speed }) => speed >= 105 ? '迅捷' : speed < 64 ? '缓慢' : '中速';
+const enemyPace = ({ speed }) => speed >= 80 ? '迅捷' : speed < 53 ? '缓慢' : '中速';
 const skillTargets = (skill) => skill.groundOnly ? '仅对地' : '对地及对空';
-const enemyPowers = { ranged: '可从远处攻击防线', freeze: '免疫冻结', split: '倒下后分裂出游荡者', heal: '持续恢复生命', charge: '周期性加速冲锋' };
+const enemyPowers = { ranged: '可从远处攻击防线', freeze: '免疫冻结', heal: '持续恢复生命', charge: '周期性加速冲锋' };
 
 export function overviewView(run, tab, selectedSkill) {
   const roster = new Set([...run.stage.waves.flatMap(({ normal, elite, boss }) => [...normal, elite, boss].filter(Boolean)), ...run.seen]);
@@ -303,16 +308,24 @@ export function overviewView(run, tab, selectedSkill) {
     const enemy = enemyById[id];
     const resist = Object.entries(enemy.resist).map(([element, value]) => {
       const effect = Math.round((value - 1) * 100);
-      return `${elements[element].name}承伤 ${effect > 0 ? '+' : ''}${effect}%`;
+      return `${enemy.armorShare ? '护甲' : ''}${elements[element].name}承伤 ${effect > 0 ? '+' : ''}${effect}%`;
     });
-    const notes = [enemyPowers[enemy.power], ...resist].filter(Boolean);
+    const notes = [enemy.armorShare && '先击破护甲，再伤及本体',
+      enemy.splitInto && `倒下后分裂出${enemy.splitInto.map((id) => enemyById[id].name).join('、')}`,
+      enemyPowers[enemy.power], ...resist].filter(Boolean);
     return `<article class="overview-card" style="--rarity:${enemy.color}"><span class="item-art">${inventoryArt(`enemy-${id}`)}</span>
       <div><h3>${enemy.name} <small>${enemyLayer(enemy)} · ${enemyPace(enemy)} · ${enemyRanks[enemy.rank]} · ${enemy.trait}</small></h3>
       <p>${notes.length ? notes.join(' · ') : `基础攻击 ${enemy.damage}`}</p></div></article>`;
   }) : Object.entries(run.loadout).map(([id, weapon]) => {
     const spec = skillById[id];
+    const cooldown = Math.round(skillCooldown(spec, weapon, run.stats.cooldown) * 100) / 100;
+    const depth = Math.round(spec.triggerDepth * 1000) / 10;
+    const range = spec.triggerDepth === 1 / 3 ? '画面下方 1/3' : `画面下方 ${depth}%`;
+    const effect = spec.stunTime ? `电击命中停顿 ${spec.stunTime} 秒 · 首领受控时间较短`
+      : spec.burnTime ? `点燃 ${spec.burnTime} 秒 · 每 0.5 秒造成灼烧伤害` : '';
     return `<article class="overview-card ${selectedSkill === id ? 'inspected' : ''}" data-skill="${id}" style="--rarity:${elements[spec.element].color}">
-      <span class="little-icon">${icon(spec.icon)}</span><div><h3>${spec.name} <small>Lv.${weapon.level} · ${skillTargets(spec)}</small></h3><p>${spec.description}</p></div></article>`;
+      <span class="little-icon skill-detail-art">${skillArt(id)}</span><div><h3>${spec.name} <small>Lv.${weapon.level} · ${skillTargets(spec)} · 冷却 ${cooldown} 秒</small></h3>
+      <p>${spec.description}</p>${effect ? `<p>${effect}</p>` : ''}<p class="skill-trigger"><span aria-hidden="true" style="--trigger-depth:${depth}%"></span>触发范围 · ${range}</p></div></article>`;
   });
   return modal('战场情报', `<div class="overview-switch" role="group" aria-label="情报类别">
     <button class="secondary" data-action="overview" data-id="skills" aria-pressed="${tab === 'skills'}">${icon('zap')} 技能详情</button>
@@ -327,7 +340,7 @@ export function choicesView(run) {
   return modal('选择战术强化', `<p class="modal-note">已升至 Lv. ${run.level}。选择一项强化并继续防守。</p>
     <div class="choice-list">${run.offer.map(({ type, spec, name, text, icon: image }, i) => `
       <button class="choice" data-action="choose" data-id="${i}" style="--rarity:${spec ? elements[spec.element].color : '#edbb73'}">
-      <span class="little-icon">${icon(spec?.icon ?? image)}</span><span><small>${typeLabel[type]}${spec?.groundOnly ? ' · 仅对地' : ''}</small><strong>${name}</strong><span>${text}</span></span><kbd>${i + 1}</kbd></button>`).join('')}</div>`, { fixed: true, className: 'battle-modal' });
+      <span class="little-icon">${spec ? skillArt(spec.id) : icon(image)}</span><span><small>${typeLabel[type]}${spec?.groundOnly ? ' · 仅对地' : ''}</small><strong>${name}</strong><span>${text}</span></span><kbd>${i + 1}</kbd></button>`).join('')}</div>`, { fixed: true, className: 'battle-modal' });
 }
 
 export function resultView(run, reward, stars) {

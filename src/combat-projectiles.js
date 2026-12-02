@@ -44,7 +44,7 @@ export function drawProjectile(g, p) {
     return;
   }
   if (skill.id === 'crawler') {
-    const tread = (p.age * 134) % 7;
+    const tread = (p.age * skill.speed * .19) % 7;
     for (const side of [-1, 1]) {
       const v = side * 23;
       part([[-68,v-4],[-25,v-4],[-25,v+4],[-68,v+4]], '#27231f', undefined, .55);
@@ -120,10 +120,11 @@ function drawDrone(g, x, y, angle, age, alpha) {
 }
 
 export function drawDrop(g, zone) {
-  const { x, y, tick } = zone;
-  const t = Math.max(0, 1 - tick / .58);
-  const sx = -155 * (1 - t) ** 2;
-  const sy = -293 * (1 - t) ** 2;
+  const { x, y, life } = zone;
+  const t = Math.max(0, 1 - life / zone.shot.skill.duration);
+  const remaining = 1 - t ** 1.35;
+  const sx = -155 * remaining;
+  const sy = -293 * remaining;
   const radius = 24 - 10 * t;
   for (const direction of [-1, 1]) {
     line(g, x + radius * direction, y - 7, x + radius * direction, y + 7, '#ffd17a', 2, .75);

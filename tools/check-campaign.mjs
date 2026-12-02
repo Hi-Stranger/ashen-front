@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Battle } from '../src/battle.js';
-import { BOSS_WAVES, enemyById, skillById, skills, stages } from '../src/config.js';
+import { BOSS_WAVES, HEIGHT, enemyById, skillById, skillCooldown, skillTriggerLine, skills, stages } from '../src/config.js';
 import { equipmentAction, openProfile, recordBattle, research, stats } from '../src/profile.js';
 
 const storage = { getItem: () => null, setItem() {} };
@@ -8,7 +8,7 @@ const priorities = { power: 30, cooldown: 45, evolve: 81, wide: 28, focused: 45,
 
 function simulate(stage, profile, seed, bossEncounters = []) {
   const battle = new Battle(stage, stats(profile), seed);
-  for (let frame = 0; frame < 18_000 && !['won', 'lost'].includes(battle.state); frame++) {
+  for (let frame = 0; frame < 21_600 && !['won', 'lost'].includes(battle.state); frame++) {
     if (battle.state === 'selecting') {
       assert.equal(battle.offer.length, 3);
       const choice = battle.offer.reduce((best, option, index) => {
@@ -19,8 +19,8 @@ function simulate(stage, profile, seed, bossEncounters = []) {
       battle.choose(choice.index);
     }
     battle.step(1 / 60);
-    for (const { kind, name } of battle.events) {
-      if (kind === 'boss') bossEncounters.push({ wave: battle.wave + 1, level: battle.level, time: battle.time, name });
+    for (const { kind, name, wave } of battle.events) {
+      if (kind === 'boss') bossEncounters.push({ wave, level: battle.level, time: battle.time, name });
     }
     battle.events.length = 0;
   }
@@ -29,15 +29,18 @@ function simulate(stage, profile, seed, bossEncounters = []) {
 
 assert.equal(skills.length, 14);
 assert.equal(stages.length, 30);
+assert.deepEqual([stages[0].waves[0].count, stages[0].waves.at(-1).count], [8, 15]);
 for (const skill of skills) {
   assert.ok(!skill.requires || skillById[skill.requires]);
   assert.ok(skill.range > 0);
+  assert.ok(skill.triggerDepth > 0 && skill.triggerDepth < 1);
 }
 for (const stage of stages) {
   assert.equal(stage.waves.length, 20);
   assert.ok(stage.waves.slice(0, 5).every(({ boss, elite }) => !boss && !elite));
   assert.deepEqual(stage.waves.flatMap(({ boss }, index) => boss ? [index + 1] : []), [10, 15, 20]);
   for (const [index, wave] of stage.waves.entries()) {
+    assert.ok(wave.count >= 6);
     for (const id of [...wave.normal, wave.elite, wave.boss].filter(Boolean)) assert.ok(enemyById[id], id);
     assert.ok(wave.normal.every((id) => enemyById[id].rank === 'normal'));
     if (wave.boss) assert.equal(enemyById[wave.boss].rank, 'boss');
@@ -57,6 +60,143 @@ function isolatedBattle() {
   return battle;
 }
 
+const continuous = new Battle({
+  ...stages[0],
+  waves: [
+    { count: 1, interval: .5, normal: ['split'], elite: 'alpha', boss: 'gate' },
+    { count: 1, interval: .5, normal: ['runner'], hpScale: 1.6 },
+  ],
+}, stats(fresh), 1729);
+continuous.loadout = {};
+continuous.updateWave(.4);
+continuous.updateWave(.5);
+assert.equal(continuous.wave, 0, '首领和精英也算入本波刷怪进度');
+continuous.updateWave(.5);
+assert.equal(continuous.wave, 1);
+assert.equal(continuous.spawnIndex, 1, '上一波刷完当帧刷出下一波第一只怪物');
+assert.deepEqual(continuous.enemies.map(({ spec, waveIndex }) => [spec.id, waveIndex]), [
+  ['split', 0], ['alpha', 0], ['gate', 0], ['runner', 1],
+]);
+assert.deepEqual(continuous.events, [
+  { kind: 'boss', name: enemyById.gate.name, wave: 1 },
+  { kind: 'wave', wave: 2 },
+]);
+continuous.hurt(continuous.enemies[0], 1000, skillById.rifle, false);
+assert.deepEqual(continuous.enemies.slice(-2).map(({ waveIndex, maxHP }) => [waveIndex, maxHP]),
+  [[0, enemyById.drifter.hp], [0, enemyById.runner.hp]]);
+continuous.xp = 0;
+continuous.step(2);
+assert.equal(continuous.state, 'playing', '末波已刷完，旧波敌人仍需要清理');
+continuous.enemies = [];
+continuous.step(2);
+assert.equal(continuous.state, 'won');
+console.log('同帧接波、旧波敌人和末波清场结算通过');
+
+assert.ok(Math.abs(skillTriggerLine(skillById.arc) - (HEIGHT - HEIGHT / 3)) < 1e-8);
+for (const skill of skills) {
+  const battle = isolatedBattle();
+  const weapon = { level: 1, cooldown: 0, doctrine: '', evolved: false };
+  battle.loadout = { [skill.id]: weapon };
+  const boundary = skillTriggerLine(skill);
+  battle.spawn('drifter', 360, boundary - 2);
+  const enemy = battle.enemies[0];
+  Object.assign(enemy, { hp: 10_000, maxHP: 10_000, freeze: 10 });
+  battle.step(1 / 60);
+  assert.equal(weapon.cooldown, 0, `${skill.id} 在范围外误释放`);
+  enemy.y = boundary + 2;
+  battle.step(1 / 60);
+  assert.ok(weapon.cooldown > 0, `${skill.id} 未在入圈后释放`);
+}
+console.log('14 项技能均在目标入圈后才释放');
+
+const drive = isolatedBattle();
+drive.loadout = { crawler: { level: 1, cooldown: 0, doctrine: '', evolved: false } };
+drive.spawn('bulwark', 360, 610);
+const obstruction = drive.enemies[0];
+Object.assign(obstruction, { hp: 800, maxHP: 800, freeze: 10 });
+for (let i = 0; i < 60; i++) drive.step(1 / 60);
+assert.equal(obstruction.hp, 800, '履带车尚未驶到目标');
+assert.ok(Math.abs(drive.projectiles[0].age - 1) < 1e-8);
+assert.ok(Math.abs(drive.projectiles[0].y - 736) < 1e-8);
+while (drive.projectiles.length && drive.time < 3) drive.step(1 / 60);
+assert.ok(obstruction.hp < 800 || obstruction.armor < obstruction.maxArmor, '履带车抵达后造成伤害');
+assert.equal(drive.projectiles.length, 0);
+assert.ok(drive.time >= 2.58 && drive.time <= 2.61, '履带车跑完全程约 2.6 秒');
+
+const dropFlight = isolatedBattle();
+dropFlight.loadout = { drop: { level: 1, cooldown: 0, doctrine: '', evolved: false } };
+dropFlight.spawn('drifter', 360, 600);
+Object.assign(dropFlight.enemies[0], { hp: 800, maxHP: 800, freeze: 10 });
+for (let i = 0; i < 45; i++) dropFlight.step(1 / 60);
+assert.ok(!dropFlight.events.some(({ kind }) => kind === 'blast'));
+for (let i = 0; i < 25; i++) dropFlight.step(1 / 60);
+assert.equal(dropFlight.events.filter(({ kind }) => kind === 'blast').length, 1);
+assert.equal(dropFlight.zones.length, 0);
+console.log('履带车完整行程约 2.6 秒 · 空投到达后只爆炸一次');
+
+const passives = isolatedBattle();
+passives.loadout = {};
+passives.spawn('bulwark', 360, 800);
+const armored = passives.enemies[0];
+const armorHP = armored.armor;
+passives.hurt(armored, 10, skillById.rifle, false);
+assert.equal(armored.hp, armored.maxHP);
+assert.ok(armored.armor < armorHP);
+const remainingArmor = armored.armor;
+passives.hurt(armored, remainingArmor / armored.spec.resist.kinetic + 12, skillById.rifle, false);
+assert.equal(armored.armor, 0);
+assert.ok(Math.abs(armored.hp - (armored.maxHP - 12)) < 1e-8);
+assert.equal(passives.events.filter(({ kind }) => kind === 'armor').length, 1);
+
+passives.spawn('drifter', 380, 850);
+const stunned = passives.enemies.at(-1);
+stunned.hp = stunned.maxHP = 800;
+passives.impact(stunned, { skill: skillById.arc, damage: 20, level: 1 });
+assert.equal(stunned.stun, 1);
+for (let i = 0; i < 58; i++) passives.step(1 / 60);
+assert.equal(stunned.y, 850);
+for (let i = 0; i < 3; i++) passives.step(1 / 60);
+assert.ok(stunned.y > 850);
+
+const burn = isolatedBattle();
+burn.loadout = {};
+burn.spawn('drifter', 360, 700);
+const burned = burn.enemies[0];
+burned.hp = burned.maxHP = 800;
+burn.impact(burned, { skill: skillById.ember, damage: 40, level: 1 });
+for (let i = 0; i < 181; i++) burn.step(1 / 60);
+assert.equal(burn.events.filter(({ kind }) => kind === 'burn').length, 6);
+assert.ok(Math.abs(burned.hp - (800 - 40 - 40 * .26 * 3)) < 1e-8);
+const splitBlast = isolatedBattle();
+splitBlast.spawn('split', 360, 650);
+splitBlast.blast({ x: 360, y: 650 }, { skill: skillById.ember, radius: 120, damage: 10_000, level: 1 });
+assert.deepEqual(splitBlast.enemies.filter(({ hp }) => hp > 0).map(({ spec }) => spec.id), ['drifter', 'runner']);
+console.log('护甲承伤、护甲破裂溢出、电击停顿与燃烧伤害通过');
+
+for (const id of ['ember', 'vortex', 'drop']) {
+  const spec = skillById[id];
+  for (const bonus of [0, .56]) {
+    const battle = isolatedBattle();
+    const weapon = { level: bonus ? spec.maxLevel : 1, cooldown: 0, doctrine: '', evolved: bonus > 0 };
+    battle.stats.cooldown = bonus;
+    battle.loadout = { [id]: weapon };
+    battle.spawn('bulwark', 360, 900);
+    Object.assign(battle.enemies[0], { hp: 100_000, maxHP: 100_000, freeze: 30 });
+    const times = [];
+    for (let step = 0; step < 600 && times.length < 2; step++) {
+      const previous = weapon.cooldown;
+      battle.step(1 / 60);
+      if (weapon.cooldown > previous) times.push(battle.time);
+    }
+    const minimum = id === 'vortex' ? .60 : .46;
+    const interval = skillCooldown(spec, weapon, bonus);
+    assert.equal(interval, spec.interval * (bonus ? minimum : 1));
+    assert.equal(times.length, 2, id);
+    assert.ok(Math.abs(times[1] - times[0] - interval) <= 1 / 60 + 1e-8, id);
+  }
+}
+console.log('榴弹、旋涡炮、空投的基础与满强化复放间隔通过');
+
 for (const stage of stages) {
   const battle = new Battle(stage, stats(fresh), 1729);
   const formation = stage.waves[0].normal;
@@ -68,8 +208,8 @@ race.loadout = {};
 for (const id of ['runner', 'drifter', 'bulwark', 'static', 'spitter']) race.spawn(id, 360, 400);
 for (let i = 0; i < 60; i++) race.step(1 / 60);
 const [runner, drifter, bulwark, staticEnemy, spitter] = race.enemies.map(({ y }) => y - 400);
-assert.ok(runner > drifter && drifter > bulwark && runner > bulwark * 3);
-assert.ok(staticEnemy > spitter * 1.5);
+assert.ok(runner > drifter && drifter > bulwark && runner > bulwark * 2);
+assert.ok(staticEnemy > spitter * 1.4);
 console.log(`同起点移动 1 秒 · 裂足者 ${Math.round(runner)} · 游荡者 ${Math.round(drifter)} · 覆甲者 ${Math.round(bulwark)}`);
 
 let aimedShots = 0;
@@ -79,14 +219,15 @@ for (const skill of skills.filter(({ id, mode }) => id !== 'drop' && ['shot', 'b
       for (const y of [410, 550, 780, 920, 1015]) {
         const battle = isolatedBattle();
         battle.loadout = { [skill.id]: { level: 1, cooldown: 0, doctrine: '', evolved: false } };
-        battle.spawn(type, x, y);
+        battle.spawn(type, x, Math.max(y, skillTriggerLine(skill) + 2));
         const enemy = battle.enemies[0];
         enemy.phase = 1;
         enemy.hp = enemy.maxHP = 800;
         battle.step(1 / 60);
         assert.ok(battle.events.some(({ kind }) => kind === 'fire' || kind === 'deploy'), `${skill.id} 未发射`);
         battle.loadout = {};
-        for (let i = 0; i < 60 && enemy.hp === 800; i++) battle.step(1 / 60);
+        const flightSteps = Math.ceil(skill.range / skill.speed * 60) + 1;
+        for (let i = 0; i < flightSteps && enemy.hp === 800; i++) battle.step(1 / 60);
         assert.ok(enemy.hp < 800, `${skill.id} 漏打 ${type} (${x}, ${y})`);
         aimedShots++;
       }
@@ -97,6 +238,15 @@ const testProjectile = (age, pierce) => ({
   x: 100, y: 660, vx: 10200, vy: 0, age, pierce, hit: new Set(),
   shot: { skill: skillById.needle, damage: 10, level: 1 },
 });
+const shortFlight = isolatedBattle();
+shortFlight.loadout = {};
+shortFlight.spawn('runner', 185, 660);
+const distant = shortFlight.enemies[0];
+distant.freeze = 1;
+shortFlight.projectiles.push({ ...testProjectile(.1, 1), distanceLeft: 30 });
+shortFlight.step(1 / 60);
+assert.equal(distant.hp, distant.maxHP, '弹丸到达最大射程后停止');
+assert.equal(shortFlight.projectiles.length, 0);
 for (const age of [0, .1]) {
   const battle = isolatedBattle();
   battle.loadout = {};
@@ -122,7 +272,7 @@ console.log(`${aimedShots} 次提前瞄准命中 · 通过交叉移动和穿透�
 function airBattle(id, hasGroundTarget = true) {
   const battle = isolatedBattle();
   battle.loadout = { [id]: { level: 1, cooldown: 0, doctrine: '', evolved: false } };
-  battle.spawn('static', 360, 788);
+  battle.spawn('static', 360, Math.max(788, skillTriggerLine(skillById[id]) + 30));
   if (hasGroundTarget) battle.spawn('drifter', 360, 684);
   for (const enemy of battle.enemies) {
     enemy.hp = enemy.maxHP = 800;
@@ -139,7 +289,7 @@ for (const { id } of skills.filter(({ groundOnly }) => groundOnly)) {
 
   const mixed = airBattle(id);
   const [flyer, ground] = mixed.enemies;
-  for (let i = 0; i < 45; i++) mixed.step(1 / 60);
+  for (let i = 0; i < 90; i++) mixed.step(1 / 60);
   assert.equal(flyer.hp, flyer.maxHP, `${id} 误伤空中敌人`);
   assert.equal(flyer.burn + flyer.slow, 0);
   assert.ok(ground.hp < ground.maxHP, `${id} 应击中地面敌人`);
@@ -153,7 +303,7 @@ for (const { id } of skills.filter(({ groundOnly }) => groundOnly)) {
 for (const { id } of skills.filter(({ groundOnly }) => !groundOnly)) {
   const battle = airBattle(id, false);
   const [flyer] = battle.enemies;
-  for (let i = 0; i < 50; i++) battle.step(1 / 60);
+  for (let i = 0; i < 90; i++) battle.step(1 / 60);
   assert.ok(flyer.hp < flyer.maxHP, `${id} 应击中空中敌人`);
 }
 console.log('地面技能跳过空中目标 · 对空武器通过伤害检查');

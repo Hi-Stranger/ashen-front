@@ -17,22 +17,26 @@
   <script type="module">
     import { createArena } from '../src/arena.js';
     import { Battle } from '../src/battle.js';
-    import { enemies, flightHeight, skillById, stages } from '../src/config.js';
+    import { enemies, flightHeight, skillById, skillTriggerLine, stages } from '../src/config.js';
     import { activeSkin, openProfile, stats } from '../src/profile.js';
 
     const profile = openProfile({ getItem: () => null, setItem() {} }).data;
     const host = document.querySelector('#arena');
     let arena;
 
-    async function start(id, airTest = false) {
+    async function start(id, scenario = 'standard') {
       arena?.destroy();
       const skill = skillById[id];
+      const airTest = scenario === 'air';
+      const rangeTest = scenario === 'range';
       const run = new Battle(stages[0], stats(profile), 1729);
       run.spawnIn = 99;
       run.loadout = { [id]: { level: 1, cooldown: .06, doctrine: '', evolved: false } };
-      const lineup = airTest ? [['static', 360, 775], ['bulwark', 360, 625]] : [
-        ['bulwark', 360, 599], ['bulwark', 331, 536], ['bulwark', 400, 516],
-        ['bulwark', 458, 568], ['alpha', 436, 538],
+      const front = Math.max(599, skillTriggerLine(skill) + (id === 'arc' ? 96 : 21));
+      const lineup = rangeTest ? [['drifter', 360, skillTriggerLine(skill) - 29]]
+        : airTest ? [['static', 360, 775], ['bulwark', 360, 625]] : [
+        ['bulwark', 360, front], ['bulwark', 331, front - 63], ['bulwark', 400, front - 83],
+        ['bulwark', 458, front - 31], ['alpha', 436, front - 61],
       ];
       for (const [enemy, x, y] of lineup) {
         run.spawn(enemy, x, y);
@@ -42,6 +46,7 @@
       const [flyer, ground] = run.enemies;
 
       let firstHit;
+      let firstBeamY;
       let gate;
       let complete;
       const fired = new Set();
@@ -51,25 +56,28 @@
           if (event.skill !== id) continue;
           fired.add(event.kind);
           if (event.kind === 'hit') firstHit ??= run.time;
+          if (event.kind === 'beam') firstBeamY ??= event.y;
         }
         const projectile = run.projectiles[0];
         const zone = run.zones[0];
         const sinceHit = run.time - firstHit;
         const ready = {
-          travel: projectile?.age >= .26 || (id === 'drop' && zone?.tick < .35),
+          travel: projectile?.age >= (id === 'crawler' ? 1 : .26) || (id === 'drop' && zone?.life < skill.duration * .6),
           form: zone && zone.shot.duration - zone.life > .05,
           impact: sinceHit > .085,
           sustain: sinceHit > .68,
           fade: sinceHit > .195,
           underpass: projectile && Math.abs(projectile.y - flyer.y + flightHeight(flyer)) < 9,
+          waiting: run.time > .18 && run.loadout[id].cooldown === 0,
         };
         if (!gate || !ready[gate]) return;
         run.pause();
         const snapshot = {
           time: run.time, firstHit, events: [...fired], damage: run.damageBySkill[id],
-          projectiles: run.projectiles.length, zoneLife: zone?.life,
+          projectiles: run.projectiles.length, projectileAge: projectile?.age, zoneLife: zone?.life,
         };
-        if (airTest) snapshot.hp = { airborne: flyer.hp, ground: ground.hp };
+        if (airTest) snapshot.hp = { airborne: flyer.hp, ground: ground.hp + ground.armor };
+        if (rangeTest) Object.assign(snapshot, { firstBeamY, targetY: flyer.y, triggerY: skillTriggerLine(skill) });
         gate = undefined;
         complete(snapshot);
       };

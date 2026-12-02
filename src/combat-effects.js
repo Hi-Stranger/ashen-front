@@ -296,6 +296,7 @@ export function burstLifetime(event) {
     return .26;
   }
   if (event.kind === 'death') return .38;
+  if (event.kind === 'armor' || event.kind === 'split') return .43;
   return .15;
 }
 
@@ -349,6 +350,12 @@ export function drawBurst(g, burst, recoil, target) {
       const size = (skill === 'ember' ? 33 : 23) * alpha;
       star(g, px, py, size, burst.angle, color, alpha * .75, 5);
       line(g, px, py, px + c * size * 1.1, py + s * size * 1.1, '#fff3d4', 5 * alpha, alpha);
+    }
+  } else if (kind === 'armor' || kind === 'split') {
+    for (const side of [-1, 1]) {
+      const offset = (14 + age * 88) * side * burst.size;
+      const fragment = stamp(g, x + offset, y - age * 22, side * age * 5);
+      fragment([[-8,-8],[8,-4],[10,6],[-2,9],[-9,3]], kind === 'armor' ? '#b6dfe4' : '#caa4bf', undefined, alpha);
     }
   } else if (kind === 'death' || kind === 'wall') {
     if (burst.from) line(g, burst.from.x, burst.from.y, x, y, color, 4, alpha * .7);

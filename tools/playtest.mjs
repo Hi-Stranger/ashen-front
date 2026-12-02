@@ -40,6 +40,8 @@ async function checkCombatControls(page, mobile = false) {
   const damage = button(page, '伤害统计');
   const enemies = button(page, '怪物介绍');
   const rifle = button(page, '哨戒步枪 Lv.1');
+  assert.equal(await rifle.locator('b').textContent(), '哨戒步枪');
+  assert.match(await rifle.locator('.skill-portrait').getAttribute('src'), /skills\/rifle\.webp$/);
   const [speedBox, damageBox, enemiesBox, rifleBox] = await Promise.all([speed, damage, enemies, rifle].map((node) => node.boundingBox()));
   assert.ok(speedBox.x < battlefield.x + battlefield.width / 4);
   assert.ok(speedBox.y < damageBox.y && damageBox.y < enemiesBox.y);
@@ -73,9 +75,16 @@ async function checkCombatControls(page, mobile = false) {
   assert.equal(await page.locator('#timer').textContent(), time);
   await action(overview.getByRole('button', { name: '继续防守' }));
   await action(rifle);
+  const rangePreview = page.locator('#range-preview');
+  await rangePreview.waitFor();
+  assert.match(await rangePreview.locator('strong').textContent(), /有效范围/);
+  await action(rangePreview.getByRole('button', { name: '技能详情' }));
   assert.equal(await overview.locator('.overview-card.inspected').getAttribute('data-skill'), 'rifle');
+  assert.match(await overview.locator('.overview-card.inspected .skill-trigger').textContent(), /画面下方 73%/);
   await page.keyboard.press('Escape');
   await overview.waitFor({ state: 'hidden' });
+  await action(rifle);
+  await rangePreview.waitFor({ state: 'hidden' });
   log.actions.push({ label: mobile ? 'mobile' : 'desktop', verified: '倍率循环、开局五个空槽、实时伤害和筛选、怪物与技能详情、暂停与恢复' });
 }
 
@@ -86,7 +95,7 @@ async function waitForResult(page, label, capture) {
   while (Date.now() < deadline) {
     if (!await opened(page).isVisible()) {
       if (capture && await page.locator('#boss-hud').isVisible()) {
-        const wave = Number((await page.locator('#wave').textContent()).match(/波次 (\d+) \/ 20/)?.[1]);
+        const wave = Number(await page.locator('#boss-hud').getAttribute('data-wave'));
         assert.ok([10, 15, 20].includes(wave), `首领出现于第 ${wave} 波`);
         if (!bossWaves.has(wave)) {
           bossWaves.add(wave);

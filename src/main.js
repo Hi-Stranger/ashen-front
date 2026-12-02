@@ -1,5 +1,5 @@
 import './style.css';
-import { stages, campaign, progression } from './config.js';
+import { stages, campaign, progression, skillById } from './config.js';
 import { activeSkin, equipmentAction, openProfile, rank, recordBattle, research, stats } from './profile.js';
 import { Battle } from './battle.js';
 import { gameAudio } from './audio.js';
@@ -24,6 +24,7 @@ let noticeTimer;
 let accumulator = 0;
 let damageFilter = 'all';
 let damageMarkup = '';
+let rangeSkill;
 
 function renderHome(focusAction, focusId) {
   const p = profile.data;
@@ -93,13 +94,14 @@ function changePage(next) {
 }
 
 const hudIds = ['side-kills', 'wave', 'timer', 'wave-bar', 'hp-value', 'hp-bar', 'lv-value', 'xp-value', 'xp-bar',
-  'boss-hud', 'boss-name', 'boss-hp', 'run-skills', 'battle-notice', 'speed-button', 'damage-button', 'damage-panel', 'damage-values'];
+  'boss-hud', 'boss-name', 'boss-hp', 'run-skills', 'battle-notice', 'speed-button', 'damage-button', 'damage-panel', 'damage-values',
+  'range-preview', 'range-name'];
 
 function syncHUD(full = false) {
   if (!hud) return;
   hud['side-kills'].textContent = run.kills;
   hud.wave.textContent = `波次 ${run.wave + 1} / ${run.stage.waves.length}`;
-  hud['wave-bar'].max = run.currentWave.count + Number(Boolean(run.currentWave.elite)) + Number(Boolean(run.currentWave.boss));
+  hud['wave-bar'].max = run.waveSpawnCount;
   hud['wave-bar'].value = run.spawnIndex;
   hud.timer.textContent = clock(run.time);
   hud['hp-value'].textContent = `${run.hp} / ${run.maxHP}`;
@@ -112,7 +114,8 @@ function syncHUD(full = false) {
   const boss = run.enemies.find((enemy) => enemy.spec.rank === 'boss' && enemy.hp > 0);
   hud['boss-hud'].hidden = !boss;
   if (boss) {
-    hud['boss-name'].textContent = boss.spec.name;
+    hud['boss-hud'].dataset.wave = boss.waveIndex + 1;
+    hud['boss-name'].textContent = `第 ${boss.waveIndex + 1} 波 · ${boss.spec.name}`;
     hud['boss-hp'].max = boss.maxHP;
     hud['boss-hp'].value = boss.hp;
   }
@@ -120,8 +123,19 @@ function syncHUD(full = false) {
   for (const socket of hud['run-skills'].querySelectorAll('button')) {
     const { cooldown, cycle } = run.loadout[socket.dataset.id];
     socket.style.setProperty('--charge', 1 - Math.min(1, cooldown / (cycle || 1)));
+    socket.classList.toggle('awaiting-target', cooldown <= 0);
+    socket.setAttribute('aria-pressed', String(socket.dataset.id === rangeSkill));
   }
   if (!hud['damage-panel'].hidden) syncDamage();
+}
+
+function toggleRange(id) {
+  if (loading || !run || screen || run.state !== 'playing') return;
+  rangeSkill = rangeSkill === id ? undefined : id;
+  arena.previewRange(rangeSkill);
+  hud['range-preview'].hidden = !rangeSkill;
+  if (rangeSkill) hud['range-name'].textContent = `${skillById[rangeSkill].name} · 有效范围`;
+  syncHUD();
 }
 
 function syncDamage() {
@@ -165,13 +179,13 @@ function tick(dt, updateHUD) {
       accumulator -= 1 / 60;
     }
   } else accumulator = 0;
-  if (updateHUD) syncHUD();
-  for (const event of run.events) {
-    if (event.kind === 'wave') {
-      const wave = run.stage.waves[event.wave - 1];
-      notice(wave.boss ? `第 ${event.wave} 波 · 首领来袭` : `第 ${event.wave} 波感染潮`);
-    }
-    if (event.kind === 'boss') notice(`首领出现 · ${event.name}`);
+  const boss = run.events.findLast((event) => event.kind === 'boss');
+  const nextWave = run.events.findLast((event) => event.kind === 'wave');
+  if (updateHUD || boss || nextWave) syncHUD();
+  if (boss) notice(`第 ${boss.wave} 波首领出现 · ${boss.name}`);
+  else if (nextWave) {
+    const wave = run.stage.waves[nextWave.wave - 1];
+    notice(wave.boss ? `第 ${nextWave.wave} 波 · 首领来袭` : `第 ${nextWave.wave} 波感染潮`);
   }
   if (run.state === 'selecting' && screen !== 'choices') {
     syncHUD(true);
@@ -196,6 +210,7 @@ async function launch(stage) {
   const seed = new Uint32Array(1);
   crypto.getRandomValues(seed);
   run = new Battle(stage, stats(profile.data), seed[0]);
+  rangeSkill = undefined;
   outcome = undefined;
   accumulator = 0;
   damageFilter = 'all';
@@ -309,7 +324,8 @@ app.addEventListener('click', (event) => {
   if (action === 'pause') return pause();
   if (action === 'resume') return resume();
   if (action === 'overview') return showOverview(id);
-  if (action === 'skill-detail') return showOverview('skills', id);
+  if (action === 'skill-detail') return toggleRange(id);
+  if (action === 'range-details' && rangeSkill) return showOverview('skills', rangeSkill);
   if (action === 'damage-panel') return toggleDamage();
   if (action === 'damage-filter') {
     damageFilter = id;
@@ -379,7 +395,8 @@ document.addEventListener('keydown', (event) => {
   if (event.repeat || !run) return;
   if (event.key === 'Escape' && !screen) {
     event.preventDefault();
-    pause();
+    if (rangeSkill) toggleRange(rangeSkill);
+    else pause();
   }
   if (screen === 'choices' && ['1','2','3'].includes(event.key)) {
     event.preventDefault();

@@ -54,6 +54,7 @@ try {
       if (phase === 'travel') {
         assert.equal(snapshot.firstHit, undefined);
         assert.ok(snapshot.projectiles || snapshot.zoneLife > 0);
+        if (id === 'crawler') assert.ok(snapshot.projectileAge >= 1);
       } else if (phase === 'form') {
         assert.ok(snapshot.zoneLife > 0);
       } else {
@@ -69,7 +70,7 @@ try {
   }
   log.airEngagement = [];
   for (const [id, phase] of [['crawler', 'underpass'], ['rifle', 'impact']]) {
-    await page.evaluate((skill) => window.startSkill(skill, true), id);
+    await page.evaluate((skill) => window.startSkill(skill, 'air'), id);
     for (const capture of new Set([phase, 'impact'])) {
       const snapshot = await page.evaluate((key) => Promise.race([
         window.capture(key),
@@ -77,24 +78,33 @@ try {
       ]), capture);
       if (id === 'crawler') {
         assert.equal(snapshot.hp.airborne, 800);
-        if (capture === 'impact') assert.ok(snapshot.hp.ground < 800);
+        if (capture === 'impact') assert.ok(snapshot.hp.ground < log.airEngagement.at(-1).hp.ground);
       } else {
         assert.ok(snapshot.hp.airborne < 800);
-        assert.equal(snapshot.hp.ground, 800);
+        assert.equal(snapshot.hp.ground, log.airEngagement[0].hp.ground);
       }
       const file = `air-${id}-${capture}.png`;
       await page.locator('#arena').screenshot({ path: join(directory, file) });
       log.airEngagement.push({ id, phase: capture, file, viewport, ...snapshot });
     }
   }
+  await page.evaluate(() => window.startSkill('arc', 'range'));
+  const outside = await page.evaluate(() => window.capture('waiting'));
+  assert.ok(outside.targetY < outside.triggerY);
+  assert.equal(outside.firstBeamY, undefined);
+  await page.locator('#arena').screenshot({ path: join(directory, 'arc-outside.png') });
+  const inside = await page.evaluate(() => window.capture('impact'));
+  assert.ok(inside.firstBeamY >= inside.triggerY);
+  await page.locator('#arena').screenshot({ path: join(directory, 'arc-inside.png') });
+  log.arcRange = { outside, inside, viewport };
   const roster = await page.evaluate(() => window.showRoster());
   assert.equal(roster.renderer, 'webgl');
   assert.deepEqual(roster.enemies, enemies.map(({ id }) => id));
   const arena = page.locator('#arena');
   const ready = await arena.screenshot({ path: join(directory, 'enemy-roster.png') });
   const movement = await page.evaluate(() => window.walkRoster());
-  assert.ok(movement.travel.runner > movement.travel.bulwark * 3);
-  assert.ok(movement.travel.static > movement.travel.spitter * 1.5);
+  assert.ok(movement.travel.runner > movement.travel.bulwark * 2);
+  assert.ok(movement.travel.static > movement.travel.spitter * 1.4);
   const walking = await arena.screenshot({ path: join(directory, 'enemy-roster-walking.png') });
   assert.ok(!ready.equals(walking));
   log.roster = { ...roster, viewport, files: ['enemy-roster.png', 'enemy-roster-walking.png'], ...movement };

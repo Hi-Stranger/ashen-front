@@ -10,7 +10,7 @@ export const BOSS_WAVES = [10, 15, WAVES_PER_STAGE];
 const bossStrength = [.56, .78, 1];
 const eliteWaves = [7, 12, 17, 19];
 
-function buildWaves(phases, regionalBoss) {
+function buildWaves(phases, regionalBoss, danger) {
   const elites = phases.map((phase) => phase.elite).filter(Boolean);
   const finalBoss = phases.at(-1).boss;
   return Array.from({ length: WAVES_PER_STAGE }, (_, index) => {
@@ -25,8 +25,8 @@ function buildWaves(phases, regionalBoss) {
     const bossIndex = BOSS_WAVES.indexOf(wave);
     const eliteIndex = eliteWaves.indexOf(wave);
     return {
-      count: Math.max(4, Math.round(count * .52)),
-      interval: Math.max(.26, interval * .85),
+      count: Math.max(6, Math.round(count * .75)),
+      interval: Math.max(.27, interval * (danger === 1 ? 1.19 : 1.12)),
       normal: phases[Math.round(phase)].normal,
       elite: eliteIndex >= 0 ? elites[eliteIndex % elites.length] ?? null : null,
       boss: wave === WAVES_PER_STAGE ? finalBoss : bossIndex >= 0 ? regionalBoss : null,
@@ -42,12 +42,19 @@ export const campaign = campaignData.map((region) => {
   const regionalBoss = region.stages[0].phases.at(-1).boss;
   return {
     ...region,
-    stages: region.stages.map(({ phases, ...stage }) => ({ ...stage, waves: buildWaves(phases, regionalBoss) })),
+    stages: region.stages.map(({ phases, ...stage }) => ({ ...stage, waves: buildWaves(phases, regionalBoss, stage.danger) })),
   };
 });
 export const stages = campaign.flatMap((region) => region.stages.map((stage) => ({ ...stage, region })));
 export const enemyById = Object.fromEntries(enemies.map((enemy) => [enemy.id, enemy]));
 export const skillById = Object.fromEntries(skills.map((skill) => [skill.id, skill]));
+export function skillCooldown(skill, { level, evolved }, bonus) {
+  const reduction = Math.min(tactics.maxCooldownReductionPerSkill, (level - 1) * tactics.cooldownPerLevel);
+  const interval = skill.interval * (1 - bonus) * (1 - reduction) * (evolved ? tactics.evolution.cooldown : 1);
+  const minimumFraction = skill.mode === 'zone' ? tactics.minimumZoneCooldownFraction : tactics.minimumSkillCooldownFraction;
+  const floor = skill.id === 'rifle' ? .12 : skill.interval * minimumFraction;
+  return Math.max(floor, interval);
+}
 export const elements = {
   kinetic: { name: '物理', color: '#f6cf87' },
   fire: { name: '热能', color: '#ff9360' },
@@ -57,6 +64,7 @@ export const elements = {
 };
 export const WIDTH = 720;
 export const HEIGHT = 1280;
+export const skillTriggerLine = (skill) => HEIGHT - HEIGHT * skill.triggerDepth;
 export const DEFENSE = 1042;
 export const TURRET = { x: WIDTH / 2, y: 1080 };
 export const WEAPON_SLOTS = 6;

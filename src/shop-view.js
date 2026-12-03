@@ -1,8 +1,9 @@
 import { chestLooks } from './appearances.js';
 import { supplies } from './armory.js';
-import { gemColors, gemQuality } from './gems.js';
+import { progression } from './config.js';
+import { gemAffixText, gemColors, gemQuality } from './gems.js';
 import { itemName } from './profile.js';
-import { chests, coinOffers, diamondBonus, diamondOffers, drawsToGuarantee, levelPacks, levelPackStatus, materialOffers,
+import { chests, coinOffers, diamondBonus, diamondOffers, drawsToGuarantee, levelPacks, levelPackStatus, materialOffers, nextLevelPack,
   pityLimit, shopDay, shopItems, shopOffers, shopQuantity, specialOffers } from './shop.js';
 import { asset, icon, inventoryArt, modal } from './views.js';
 
@@ -14,6 +15,22 @@ const rarity = (index) => `--shop-rarity:${gemColors[index]}`;
 const shopModal = (title, body, classes = '') => modal(title, body, { className: 'armory-modal shop-modal ' + classes });
 const balanceView = (id, quantity) => `<span class="shop-price">${itemArt(id)}<b>${number(quantity)}</b></span>`;
 const offerName = (offer) => offer.name ?? shopItems[offer.item].name;
+const gemSlot = (gem) => progression.slots.find(([id]) => id === gem.slot)?.[1] ?? '通用';
+const gemArt = (gem) => inventoryArt('gem-' + gem.quality);
+
+function shopWallet(p, items, readOnly = false) {
+  return `<div class="shop-wallet" aria-label="商城资源">${items.map((id) => {
+    const balance = shopQuantity(p, id);
+    const attrs = `class="${balance >= 10_000_000 ? 'shop-wallet-large' : ''}" aria-label="${shopItems[id].name} ${balance}"`;
+    const amount = balanceView(id, balance);
+    return readOnly ? `<span ${attrs}>${amount}</span>` : `<button ${attrs} data-action="shop-item" data-id="${id}">${amount}</button>`;
+  }).join('')}</div>`;
+}
+
+function drawButtons(id) {
+  return [['single', '抽 1 次'], ['ten', '抽 10 次']].map(([method, label]) =>
+    `<button class="shop-buy" data-action="shop-draw" data-id="${id}" data-method="${method}"><small>免费</small><strong>${label}</strong></button>`).join('');
+}
 
 export function shopRefreshClock(now = new Date()) {
   const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -32,19 +49,15 @@ function chestCard(p, id, chest, daily) {
     </div>
     <div class="shop-draw-actions">
       <button class="shop-free" data-action="shop-draw" data-id="${id}" data-method="free" ${disabled(!free)}><small>每日 ${Number(free)}/1</small><strong>${free ? '额外抽 1 次' : '已用完'}</strong></button>
-      <button class="shop-buy" data-action="shop-draw" data-id="${id}" data-method="single"><small>免费</small><strong>抽 1 次</strong></button>
-      <button class="shop-buy" data-action="shop-draw" data-id="${id}" data-method="ten"><small>免费</small><strong>抽 10 次</strong></button>
+      ${drawButtons(id)}
     </div></article>`;
 }
 
-function packCard(p, selected) {
-  const stages = Object.keys(levelPacks);
-  const stage = selected ?? stages.find((id) => !levelPackStatus(p, id))
-    ?? stages.find((id) => levelPackStatus(p, id) !== '已领取') ?? stages.at(-1);
+function packCard(p) {
+  const stage = nextLevelPack(p);
+  if (!stage) return '<p class="shop-pack-complete">全部关卡礼包已领取</p>';
   const status = levelPackStatus(p, stage);
-  return `<div class="shop-pack-nav" role="group" aria-label="关卡礼包">${stages.map((id) =>
-    `<button data-action="shop-pack-preview" data-id="${id}" aria-pressed="${stage === id}">${id}关</button>`).join('')}</div>
-    <article class="shop-pack">
+  return `<article class="shop-pack">
       <img class="shop-pack-crate" src="${asset('tabletop-supply.webp')}" alt="" width="112" height="112" draggable="false">
       <div class="shop-pack-copy"><h3>第${stage}关礼包</h3><p>400% 返利</p></div>
       <div class="shop-pack-items">${levelPacks[stage].map(([id, quantity]) => `<button data-action="shop-item" data-id="${id}" data-context="pack" data-stage="${stage}"
@@ -80,9 +93,9 @@ function suppliesView(p) {
 const tabs = [['resources', '资源'], ['diamonds', '钻石商城'], ['special', '特惠礼包']];
 const sections = [['chests', '宝箱'], ['pack', '关卡礼包'], ['materials', '材料商城'], ['coins', '金币商城'], ['alloy', '补给']];
 const catalogue = (groups) => `<div class="shop-catalog">${groups.map(([id, name, content]) => `<section class="shop-section" id="shop-${id}" aria-labelledby="shop-label-${id}">
-  <h2 id="shop-label-${id}">${name}</h2>${content}</section>`).join('')}</div>`;
+  <h2 id="shop-label-${id}"${id === 'pack' ? ' tabindex="-1"' : ''}>${name}</h2>${content}</section>`).join('')}</div>`;
 
-export function storeView(p, tab, packStage) {
+export function storeView(p, tab) {
   const daily = shopDay(p.shop);
   const title = tab === 'resources' ? '资源商城' : tabs.find(([id]) => id === tab)[1];
   const grid = (offers, kind = '') => `<div class="shop-material-grid ${kind}">${offers.map((offer) => offerCard(p, offer, daily)).join('')}</div>`;
@@ -92,17 +105,13 @@ export function storeView(p, tab, packStage) {
   else if (tab === 'special') content = catalogue([['daily', `日礼包 <span class="shop-refresh">刷新倒计时 <time id="shop-refresh">${shopRefreshClock()}</time></span>`, grid(specialOffers, 'shop-special-grid')]]);
   else {
     const contents = [Object.entries(chests).map(([id, chest]) => chestCard(p, id, chest, daily)).join(''),
-      packCard(p, packStage), grid(materialOffers), grid(coinOffers), suppliesView(p)];
-    content = `<nav class="shop-sections" aria-label="资源商城分类">${sections.map(([id, name]) => `<button data-action="shop-jump" data-id="${id}">${name}</button>`).join('')}</nav>
-      ${catalogue(sections.map(([id, name], index) => [id, name, contents[index]]))}`;
+      packCard(p), grid(materialOffers), grid(coinOffers), suppliesView(p)];
+    content = catalogue(sections.map(([id, name], index) => [id, name, contents[index]]));
   }
   return `<section class="shop-hero shop-hero-${tab}" style="--shop-cover:url('${asset(cover)}')">
-    <div class="shop-wallet" aria-label="商城资源">${['diamonds', 'brilliantKeys', 'standardKeys', 'coins'].map((id) => {
-      const balance = shopQuantity(p, id);
-      return `<button class="${balance >= 10_000_000 ? 'shop-wallet-large' : ''}" data-action="shop-item" data-id="${id}" aria-label="${shopItems[id].name} ${balance}">${balanceView(id, balance)}</button>`;
-    }).join('')}</div><h1>${title}</h1>
-  </section><nav class="shop-tabs" aria-label="商城页面">${tabs.map(([id, name]) => `<button data-action="shop-tab" data-id="${id}" aria-pressed="${tab === id}">${name}</button>`).join('')}</nav>
-  ${content}`;
+    ${shopWallet(p, ['diamonds', 'brilliantKeys', 'standardKeys', 'coins'])}<h1>${title}</h1>
+  </section>${content}
+  <nav class="shop-tabs" aria-label="商城页面">${tabs.map(([id, name]) => `<button data-action="shop-tab" data-id="${id}" aria-pressed="${tab === id}">${name}</button>`).join('')}</nav>`;
 }
 
 export function shopItemView(p, id, context, stage) {
@@ -133,24 +142,40 @@ export function shopOddsView(p, id) {
 
 export function shopConfirmView(p, action, id) {
   const offer = shopOffers[id];
-  const ten = action === 'shop-draw';
-  const title = ten ? `${chests[id].name} · 十连抽` : action === 'shop-pack' ? `第${id}关礼包` : `${offerName(offer)} ×${number(offer.quantity)}`;
+  const title = action === 'shop-pack' ? `第${id}关礼包` : `${offerName(offer)} ×${number(offer.quantity)}`;
   const bonus = offer ? diamondBonus(p, offer) : 0;
-  return shopModal(title, `<div class="shop-item-body shop-confirm"><p>${ten ? '免费抽奖 10 次。' : '免费领取。'}${bonus ? `首次额外获得 ${number(bonus)} 钻石。` : ''}</p></div>
+  return shopModal(title, `<div class="shop-item-body shop-confirm"><p>免费领取。${bonus ? `首次额外获得 ${number(bonus)} 钻石。` : ''}</p></div>
     <div class="armory-actions"><button class="armory-chip" data-action="close" autofocus>取消</button>
-      <button class="armory-gold" data-action="${action}-confirm" data-id="${id}">${ten ? '确认免费抽奖' : '确认免费领取'}</button></div>`);
+      <button class="armory-gold" data-action="${action}-confirm" data-id="${id}">确认免费领取</button></div>`);
 }
 
-export function shopResultView(id, rewards) {
+export function chestRoomView(p, { id, rewards }) {
   const cards = rewards.map((reward) => {
     if (reward.type === 'gem') {
       const gem = reward.item;
-      return `<button data-action="gem" data-id="${gem.id}" style="${rarity(gem.quality)}">${inventoryArt('gem-' + gem.quality)}<strong>${itemName(gem)}</strong></button>`;
+      return `<button class="chest-gem" data-action="shop-reward-gem" data-id="${gem.id}" style="${rarity(gem.quality)}"
+        aria-label="${gemSlot(gem)} · ${itemName(gem)}">${gemArt(gem)}<b aria-hidden="true">1</b></button>`;
     }
     const look = chestLooks[reward.id];
     if (reward.duplicate) return `<div style="${rarity(look.quality)}">${itemArt('coins')}<strong>金币 ×${number(reward.duplicate)}</strong><small>重复外观</small></div>`;
     return `<button data-action="shop-look" data-id="${reward.id}" style="${rarity(look.quality)}">${lookArt(reward.id)}<strong>${look.name}</strong><small>已解锁</small></button>`;
   });
-  return shopModal(chests[id].name + ' · 抽奖结果', `<div class="shop-results ${rewards.length === 1 ? 'shop-result-one' : ''}">${cards.join('')}</div>
-    <div class="armory-actions"><button class="armory-chip" data-action="close" autofocus>继续抽奖</button><button class="armory-gold" data-action="shop-bag">查看宝石背包</button></div>`, 'shop-result');
+  return `<div class="chest-room chest-room-${id}">
+    <div class="chamber-architecture" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <header class="chest-room-header">${shopWallet(p, ['diamonds', 'brilliantKeys', 'standardKeys'], true)}<h1 tabindex="-1" data-action="shop-room-heading">${chests[id].name}</h1></header>
+    <section class="chest-stage" aria-label="抽奖结果">
+      <div class="shop-results ${rewards.length === 1 ? 'shop-result-one' : ''}">${cards.join('')}</div>
+      <div class="chest-platform" aria-hidden="true"><img src="${asset(`inventory/shop-${id}-open.webp`)}" alt="" width="370" height="300" draggable="false"></div>
+    </section>
+    <div class="shop-draw-actions chest-room-actions">${drawButtons(id)}</div>
+    <footer class="chest-room-footer"><button class="shop-back" data-action="shop-back" aria-label="返回商城">${icon('back')}</button></footer>
+  </div>`;
+}
+
+export function shopGemPeekView(gem) {
+  const quality = gemQuality[gem.quality];
+  const slot = gemSlot(gem);
+  return shopModal(`${slot} · ${itemName(gem)}`, `<div class="shop-gem-summary" style="${rarity(gem.quality)}">${gemArt(gem)}<dl>
+    <div><dt>部位</dt><dd>${slot}</dd></div><div><dt>品质</dt><dd>${quality}</dd></div><div><dt>数量</dt><dd>1</dd></div>
+  </dl></div><div class="shop-gem-effects"><h3>宝石效果</h3>${gem.affixes.map((affix) => `<p>${gemAffixText(affix)}</p>`).join('')}</div>`, 'shop-gem-peek');
 }

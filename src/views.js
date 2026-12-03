@@ -29,7 +29,7 @@ const stageCode = (value) => String(value).padStart(2, '0');
 const artRoot = new URL('art/', new URL(import.meta.env.BASE_URL, document.baseURI));
 export const asset = (name) => new URL(name, artRoot).href;
 const briefing = (code) => asset(code === '01' ? 'checkpoint.webp' : `briefing-${Number(code)}.webp`);
-export const commandBackdrop = (page) => briefing({ campaign: '01', equipment: '02', workbench: '02', store: '03', core: '04', research: '04', archive: '05' }[page]);
+export const commandBackdrop = (page) => briefing({ campaign: '01', equipment: '02', workbench: '02', rifle: '02', store: '03', core: '04', research: '04', archive: '05' }[page]);
 const inventorySource = (name) => asset(`inventory/${name}.webp`);
 export const inventoryArt = (name) => `<img class="inventory-art" src="${inventorySource(name)}" alt="" width="128" height="128" draggable="false">`;
 export const skillArt = (id) => `<img class="skill-portrait" src="${asset(`skills/${id}.webp`)}" alt="" width="96" height="62" draggable="false">`;
@@ -53,7 +53,7 @@ export function header(page, p) {
       <span class="brand-type"><strong>灰烬防线</strong><progress aria-label="指挥等级进度" max="95" value="${p.xp % 95}"></progress></span>
     </button>
     <nav class="navigation" aria-label="基地导航">${nav.map(([id, image, label]) => `
-      <button data-action="${id}" class="nav-item ${id === page || (id === 'research' && page === 'archive') ? 'active' : ''}" ${id === page ? 'aria-current="page"' : ''}>
+      <button data-action="${id}" class="nav-item ${id === page || (id === 'research' && page === 'archive') || (id === 'equipment' && page === 'rifle') ? 'active' : ''}" ${id === page ? 'aria-current="page"' : ''}>
         ${image.startsWith('tabletop-') ? `<img class="inventory-art" src="${asset(image + '.webp')}" alt="">` : inventoryArt(id === 'equipment' ? 'skin-' + activeSkin(p)[0] : image)}<span>${label}</span></button>`).join('')}</nav>
     <div class="top-right">
       <div class="resources"><span title="情报" aria-label="情报">${icon('gem')}<strong>${n(p.intel)}</strong></span><span title="合金" aria-label="合金">${icon('coins')}<strong>${n(p.scrap)}</strong></span><span title="核心芯片" aria-label="核心芯片">${icon('cpu')}<strong>${n(p.chips)}</strong></span></div>
@@ -343,11 +343,11 @@ export function overviewView(run, tab, selectedSkill) {
 }
 
 export function choicesView(run) {
-  const typeLabel = { learn: '新技能', level: '等级强化', evolve: '技能进阶', focused: '互斥词条', wide: '互斥词条', overcharge: '技能改装', repair: '防线支援', power: '全局强化', cooldown: '全局强化' };
+  const typeLabel = { learn: '新技能', level: '等级强化', evolve: '技能进阶', focused: '互斥词条', wide: '互斥词条', overcharge: '技能改装', 'rifle-perk': '枪械词条', repair: '防线支援', power: '全局强化', cooldown: '全局强化' };
   return modal('选择战术强化', `<p class="modal-note">已升至 Lv. ${run.level}。选择一项强化并继续防守。</p>
     <div class="choice-list">${run.offer.map(({ type, spec, name, text, icon: image }, i) => `
       <button class="choice" data-action="choose" data-id="${i}" style="--rarity:${spec ? elements[spec.element].color : '#edbb73'}">
-      <span class="little-icon">${spec ? skillArt(spec.id) : icon(image)}</span><span><small>${typeLabel[type]}${spec?.groundOnly ? ' · 仅对地' : ''}</small><strong>${name}</strong><span>${text}</span></span><kbd>${i + 1}</kbd></button>`).join('')}</div>`, { fixed: true, className: 'battle-modal' });
+      <span class="little-icon">${image ? icon(image) : skillArt(spec.id)}</span><span><small>${typeLabel[type]}${spec?.groundOnly ? ' · 仅对地' : ''}</small><strong>${name}</strong><span>${text}</span></span><kbd>${i + 1}</kbd></button>`).join('')}</div>`, { fixed: true, className: 'battle-modal' });
 }
 
 export function resultView(run, reward, stars) {

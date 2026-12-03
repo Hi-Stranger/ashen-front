@@ -8,7 +8,7 @@ import { coreLevelCap } from '../src/core-perks.js';
 import { fuseItems, gemAction, tuneCore } from '../src/armory.js';
 import { gemAffixKey, gemAffixOptions, gemAffixes } from '../src/gems.js';
 import { openProfile, recordBattle, rollItem, stats } from '../src/profile.js';
-import { chests, claimLevelPack, claimShopOffer, drawChest, drawsToGuarantee, levelPacks, levelPackStatus,
+import { chests, claimLevelPack, claimShopOffer, drawChest, drawsToGuarantee, levelPacks, levelPackStatus, nextLevelPack,
   shopDay, shopQuantity } from '../src/shop.js';
 
 const key = 'ashen-front-profile-v1';
@@ -67,9 +67,16 @@ for (const [stage, rewards] of Object.entries(levelPacks)) {
   assert.deepEqual(rewards.map(([id], index) => shopQuantity(free, id) - before[index]), rewards.map(([, quantity]) => quantity));
 }
 assert.equal(free.shop.diamonds, 780);
+assert.equal(nextLevelPack(free), undefined);
 const legacyPack = fresh();
 legacyPack.shop.levelPackBought = true;
+legacyPack.cleared = { 1: 1, 5: 1, 10: 1, 15: 1, 20: 1 };
+const beforeClaim = structuredClone(legacyPack.shop);
+assert.equal(claimLevelPack(legacyPack, 20), '请先领取第1关礼包');
+assert.deepEqual(legacyPack.shop, beforeClaim);
 assert.equal(claimLevelPack(legacyPack, 15), '已领取');
+for (const stage of [1, 5, 10]) assert.equal(claimLevelPack(legacyPack, stage), undefined);
+assert.equal(nextLevelPack(legacyPack), '20');
 
 const drops = fresh();
 for (const [roll, quality] of [[.9932, 5], [.99385, 6]]) {
@@ -269,12 +276,29 @@ const tap = async (action, id, method) => {
 const save = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
 const close = () => tap('close');
 const nav = (id) => page.locator(`.navigation [data-action="${id}"]`).tap();
+const scrollShop = (id) => page.locator(`#shop-${id}`).evaluate((section) => section.scrollIntoView({ block: 'start' }));
 const shot = async (tab, name) => {
   await tab.locator('img').evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
   assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await tab.screenshot({ path: join(directory, name + '.jpg'), type: 'jpeg', quality: 90 });
   log.screenshots.push({ name, viewport: tab.viewportSize() });
 };
+
+async function checkShopNavigation(tab) {
+  assert.equal(await tab.locator('.page-store nav').count(), 1);
+  assert.equal(await tab.locator('.shop-tabs button').count(), 3);
+  assert.equal(await tab.locator('.shop-hero + .shop-catalog').count(), 1);
+  assert.equal(await tab.locator('#shop-pack select').count(), 0);
+  const shopTabs = tab.locator('.shop-tabs');
+  const [shopDock, mainDock] = await Promise.all([shopTabs.boundingBox(), tab.locator('.navigation').boundingBox()]);
+  assert.ok(Math.abs(shopDock.y + shopDock.height - mainDock.y) <= 1);
+  assert.equal(shopDock.width, mainDock.width);
+  await tab.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  assert.equal((await shopTabs.boundingBox()).y, shopDock.y);
+  const lastOffer = await tab.locator('#shop-alloy [data-action="buy-supply"]').last().boundingBox();
+  assert.ok(lastOffer.y + lastOffer.height <= shopDock.y);
+  await tab.evaluate(() => window.scrollTo(0, 0));
+}
 
 await mkdir(directory, { recursive: true });
 try {
@@ -288,6 +312,7 @@ try {
   const entering = performance.now();
   await nav('store');
   log.shopVisibleMs = Math.round(performance.now() - entering);
+  await checkShopNavigation(page);
   await shot(page, 'chests-390');
   assert.equal(await button('shop-pack', '1').textContent(), '通关第1关后解锁');
   assert.ok(await button('shop-draw', 'brilliant', 'ten').isEnabled());
@@ -300,27 +325,30 @@ try {
   await tap('shop-draw', 'standard', 'free');
   const firstDraw = await save();
   assert.equal(firstDraw.gems.length, 1);
-  await close();
+  assert.equal(await page.locator('#app').getAttribute('data-page'), 'chest');
+  assert.equal(await page.locator('.chest-room-actions button').count(), 2);
+  assert.equal(await page.locator('dialog').count(), 0);
+  await tap('shop-back');
   assert.ok(await button('shop-draw', 'standard', 'free').isDisabled());
   await tap('shop-draw', 'standard', 'single');
   assert.equal((await save()).shop.standardKeys, firstDraw.shop.standardKeys);
-  await close();
+  assert.equal(await page.locator('dialog').count(), 0);
+  assert.equal(await button('shop-reward-gem').count(), 1);
   await tap('shop-draw', 'standard', 'ten');
-  await close();
   assert.equal((await save()).shop.diamonds, firstDraw.shop.diamonds);
-  await tap('shop-draw', 'standard', 'ten');
-  await tap('shop-draw-confirm', 'standard');
-  assert.equal((await save()).shop.diamonds, firstDraw.shop.diamonds);
-  assert.equal(await page.locator('.shop-results button').count(), 10);
+  assert.equal(await button('shop-reward-gem').count(), 10);
   assert.equal((await save()).gems[9].quality, 2);
+  assert.equal(await page.locator('dialog').count(), 0);
   await shot(page, 'ten-draw-390');
-  await tap('shop-bag');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#app').getAttribute('data-page'), 'store');
+  await nav('equipment');
   assert.equal(await page.locator('.bag-grid button').count(), 12);
 
   // Load an older gem and a level-clear fixture through the real save format.
   await page.evaluate(({ key, skill }) => {
     const data = JSON.parse(localStorage.getItem(key));
-    data.cleared[15] = 1;
+    for (const stage of [1, 5, 10, 15]) data.cleared[stage] = 1;
     data.intel = 12;
     data.coreLevels.arc = 1;
     data.gems.push({ id: 'legacy-legendary', gem: true, slot: 'head', locked: true, level: 0, quality: 4,
@@ -332,20 +360,31 @@ try {
   await page.reload();
   await nav('store');
   assert.ok(await button('shop-draw', 'standard', 'free').isDisabled());
-  await tap('shop-jump', 'pack');
-  await tap('shop-pack-preview', '15');
+  await scrollShop('pack');
+  for (const [stage, next] of [['1', '5'], ['5', '10'], ['10', '15']]) {
+    assert.equal(await button('shop-pack').count(), 1);
+    assert.ok(await button('shop-pack', stage).isEnabled());
+    assert.equal(await button('shop-pack', next).count(), 0);
+    await tap('shop-pack', stage);
+    await tap('shop-pack-confirm', stage);
+    assert.equal((await save()).shop.levelPacks[stage], true);
+    assert.equal(await button('shop-pack', next).count(), 1);
+  }
+  assert.ok(await button('shop-pack', '15').isEnabled());
   await shot(page, 'level-pack-390');
   await page.locator('[data-context="pack"][data-id="reagent"]').tap();
   assert.match(await page.locator('dialog').textContent(), /焕新试剂/);
   await shot(page, 'item-390');
   await close();
+  const beforeFifteen = (await save()).shop;
   await tap('shop-pack', '15');
   await tap('shop-pack-confirm', '15');
   const pack = (await save()).shop;
   assert.deepEqual([pack.diamonds, pack.brilliantKeys, pack.coins, pack.materials.reagent],
-    [firstDraw.shop.diamonds, firstDraw.shop.brilliantKeys + 10, firstDraw.shop.coins + 5000, 3]);
-  assert.equal(await button('shop-pack', '15').textContent(), '已领取');
-  await tap('shop-jump', 'materials');
+    [beforeFifteen.diamonds, beforeFifteen.brilliantKeys + 10, beforeFifteen.coins + 5000, beforeFifteen.materials.reagent + 3]);
+  assert.equal(await button('shop-pack', '15').count(), 0);
+  assert.equal(await button('shop-pack', '20').textContent(), '通关第20关后解锁');
+  await scrollShop('materials');
   await shot(page, 'materials-390');
   for (const [id, amount] of [['blueprint', 10], ['manual', 100], ['recruit', 1], ['defense', 1], ['supplement', 1], ['construction', 10], ['powder', 1], ['weapon', 10]]) {
     await tap('shop-offer', id);
@@ -353,14 +392,15 @@ try {
     assert.equal((await save()).shop.materials[id], amount);
   }
   const beforeCoins = (await save()).shop.coins;
-  await tap('shop-jump', 'coins');
+  await scrollShop('coins');
   await tap('shop-offer', 'coins-500');
   await tap('shop-offer-confirm', 'coins-500');
   assert.equal((await save()).shop.coins, beforeCoins + 500);
   assert.ok(await button('shop-offer', 'coins-500').isDisabled());
-  await tap('shop-jump', 'alloy');
+  await scrollShop('alloy');
+  const beforeParts = (await save()).parts;
   await tap('buy-supply', 'parts');
-  assert.equal((await save()).parts, 5);
+  assert.equal((await save()).parts, beforeParts + 5);
   assert.equal((await save()).scrap, 0);
   await tap('shop-tab', 'diamonds');
   assert.equal(await page.locator('.shop-diamond-grid article').count(), 6);
@@ -382,7 +422,7 @@ try {
   assert.equal((await save()).shop.diamonds, 180);
   await nav('equipment');
   await tap('bag-tab', 'parts');
-  assert.equal(await page.locator('.bag-shop-materials button').count(), 13);
+  assert.equal(await page.locator('.bag-shop-materials button').count(), 14);
   await tap('bag-tab', 'gems');
   await tap('gem', 'legacy-legendary');
   assert.match(await page.locator('dialog .gem-effects').textContent(), /\+20%/);
@@ -448,16 +488,33 @@ try {
   await close();
   await page.reload();
   await nav('store');
-  await tap('shop-pack-preview', '15');
-  assert.equal(await button('shop-pack', '15').textContent(), '已领取');
+  await scrollShop('pack');
+  assert.equal((await save()).shop.levelPacks[15], true);
+  assert.equal(await button('shop-pack', '20').textContent(), '通关第20关后解锁');
   assert.match(await page.locator('#shop-materials').textContent(), /每日限领 1\/10/);
   await tap('shop-tab', 'diamonds');
   assert.equal(await page.locator('.shop-first-bonus').count(), 5);
   await tap('shop-tab', 'resources');
+  await page.evaluate(() => { window.shopTestRoll = .95; });
+  await tap('shop-draw', 'brilliant', 'single');
+  const gemButton = button('shop-reward-gem');
+  const rewardId = await gemButton.getAttribute('data-id');
+  assert.match(await gemButton.getAttribute('aria-label'), /完美宝石/);
+  const rewarded = (await save()).gems.length;
+  await shot(page, 'brilliant-draw-390');
+  await tap('shop-reward-gem', rewardId);
+  const peek = page.locator('dialog.shop-gem-peek');
+  assert.match(await peek.textContent(), /部位.*品质完美.*数量1.*宝石效果/s);
+  assert.equal(await peek.locator('button').count(), 1);
+  assert.doesNotMatch(await peek.textContent(), /镶嵌|洗练|合成/);
+  await shot(page, 'draw-gem-detail-390');
+  await page.touchscreen.tap(5, 5);
+  assert.equal(await peek.count(), 0);
+  assert.equal(await gemButton.getAttribute('data-id'), rewardId);
+  assert.equal((await save()).gems.length, rewarded);
   await page.evaluate(() => { window.shopTestRoll = .99385; });
   await tap('shop-draw', 'brilliant', 'single');
-  assert.match(await page.locator('.shop-results').textContent(), /至尊宝石/);
-  await close();
+  assert.match(await button('shop-reward-gem').getAttribute('aria-label'), /至尊宝石/);
   await page.evaluate(() => { window.shopTestRoll = .995; });
   await tap('shop-draw', 'brilliant', 'single');
   await tap('shop-look', 'astral');
@@ -485,9 +542,44 @@ try {
     watch(tab);
     await tab.goto(url);
     await tab.locator('.navigation [data-action="store"]').click();
+    await checkShopNavigation(tab);
     await shot(tab, `chests-${viewport.width}`);
+    if (viewport.width === 320) {
+      await tab.locator('[data-action="shop-draw"][data-id="brilliant"][data-method="ten"]').tap();
+      assert.equal(await tab.locator('#app').getAttribute('data-page'), 'chest');
+      await shot(tab, 'ten-draw-320');
+      await tab.locator('[data-action="shop-back"]').tap();
+    }
     await tab.close();
   }
+  const resetPage = await browser.newPage({ viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  watch(resetPage);
+  await resetPage.goto(url);
+  await resetPage.evaluate((key) => {
+    const stored = JSON.parse(localStorage.getItem(key));
+    Object.assign(stored, { xp: 280, unlocked: 12, cleared: { 1: 3, 5: 2 }, muted: true, speed: 2,
+      gems: [{ id: 'reset-test-gem', gem: true, slot: null, quality: 0, level: 0, affixes: [{ stat: 'power', value: .09 }] }] });
+    stored.shop.levelPacks = { 1: true, 5: true };
+    localStorage.setItem(key, JSON.stringify(stored));
+    localStorage.setItem('ashen-reset-unrelated-test', 'keep');
+  }, key);
+  await resetPage.reload();
+  await resetPage.locator('[data-action="settings"]').tap();
+  await resetPage.locator('[data-action="reset-save"]').tap();
+  await shot(resetPage, 'reset-save-390');
+  await resetPage.getByRole('button', { name: '取消', exact: true }).tap();
+  const readResetSave = () => resetPage.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
+  assert.equal((await readResetSave()).unlocked, 12);
+  assert.equal((await readResetSave()).shop.levelPacks[5], true);
+  await resetPage.locator('[data-action="reset-save"]').tap();
+  await Promise.all([resetPage.waitForEvent('load'), resetPage.locator('[data-action="confirm-reset-save"]').tap()]);
+  await resetPage.locator('.mission-id').waitFor();
+  const reset = await readResetSave();
+  assert.equal(reset.unlocked, 1);
+  assert.deepEqual([reset.cleared, reset.gems, reset.shop.levelPacks, reset.muted, reset.speed], [{}, [], {}, false, 1]);
+  assert.equal(await resetPage.evaluate(() => localStorage.getItem('ashen-reset-unrelated-test')), 'keep');
+  log.actions.push('取消重置保留存档 · 确认重置回到第 1 关');
+  await resetPage.close();
   assert.deepEqual(log.errors, []);
   assert.deepEqual(log.resources, []);
   console.log('免费商城、保底、关卡礼包、七档宝石、外观换装及旧存档通过验收。');

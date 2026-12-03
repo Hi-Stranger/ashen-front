@@ -68,6 +68,56 @@ def chest(name, palette):
     image.resize((370, 237), Image.Resampling.LANCZOS).save(OUT / f'shop-{name}.webp', quality=91)
 
 
+def opened_chest(name, palette):
+    panel, dark, metal, edge, jewel, bright = palette
+    image = Image.new('RGBA', (740, 600))
+    draw = ImageDraw.Draw(image)
+    draw.ellipse((38, 485, 700, 579), fill=(8, 5, 13, 205))
+    image = image.filter(ImageFilter.GaussianBlur(19))
+    draw = ImageDraw.Draw(image)
+
+    def facet(points, fill, outline='#201b26', width=2):
+        shape = [(x * 2, y * 2) for x, y in points]
+        draw.polygon(shape, fill=fill)
+        if outline:
+            draw.line([*shape, shape[0]], fill=outline, width=width * 2, joint='curve')
+
+    # Raised lid and its inner plates.
+    facet([(49, 144), (51, 87), (80, 43), (126, 24), (295, 18), (327, 37), (322, 86), (296, 115), (97, 162)], metal, width=4)
+    facet([(70, 135), (75, 86), (97, 52), (136, 41), (305, 32), (299, 77), (277, 97), (107, 142)], dark)
+    facet([(90, 117), (97, 79), (140, 54), (277, 46), (288, 62), (267, 82), (115, 127)], panel)
+    facet([(76, 42), (126, 24), (295, 18), (311, 29), (144, 37), (101, 52)], edge, None)
+    facet([(166, 25), (220, 20), (233, 37), (212, 59), (181, 58), (161, 42)], dark)
+    facet([(173, 30), (213, 26), (224, 37), (206, 51), (186, 51), (169, 40)], jewel)
+    facet([(173, 30), (213, 26), (201, 37), (169, 40)], bright, None)
+
+    # Open rim, illuminated contents, and the original crate's front styling.
+    facet([(30, 155), (84, 128), (290, 91), (343, 119), (351, 155), (345, 237), (299, 266), (106, 286), (44, 254), (24, 229)], dark, width=4)
+    facet([(29, 155), (84, 128), (290, 91), (343, 119), (300, 151), (105, 185)], metal)
+    facet([(51, 152), (92, 133), (290, 101), (323, 119), (288, 143), (105, 173)], '#523427')
+    facet([(63, 151), (111, 140), (151, 123), (246, 111), (294, 107), (313, 119), (278, 135), (105, 165)], edge, None)
+    for x, y, size in [(94, 138, 16), (146, 125, 26), (189, 117, 34), (234, 114, 26), (277, 110, 17)]:
+        facet([(x, y - size), (x + size, y - 7), (x + size - 4, y + 12), (x - 6, y + 16), (x - size, y + 2)], jewel)
+        facet([(x, y - size), (x + size, y - 7), (x - 6, y + 4), (x - size, y + 2)], bright, None)
+    facet([(107, 175), (349, 137), (345, 237), (299, 266), (107, 286)], panel)
+    facet([(123, 200), (325, 165), (323, 232), (287, 250), (122, 269)], dark)
+    facet([(134, 207), (312, 178), (310, 224), (283, 237), (134, 253)], panel)
+    facet([(29, 173), (96, 199), (96, 274), (48, 250), (30, 228)], panel)
+    facet([(38, 189), (82, 206), (80, 251), (47, 235)], dark)
+    facet([(25, 155), (103, 175), (296, 142), (343, 119), (351, 141), (308, 166), (104, 201), (26, 176)], metal, width=3)
+    facet([(34, 156), (104, 177), (298, 144), (340, 122), (324, 138), (300, 151), (103, 185)], edge, None)
+    for x, y in [(91, 181), (288, 147)]:
+        facet([(x, y), (x + 27, y - 5), (x + 24, y + 89), (x + 9, y + 99), (x - 1, y + 86)], metal)
+        facet([(x + 4, y + 10), (x + 12, y + 8), (x + 11, y + 79), (x + 5, y + 84)], edge, None)
+        facet([(x + 7, y + 35), (x + 19, y + 33), (x + 19, y + 49), (x + 7, y + 52)], jewel)
+    facet([(166, 179), (223, 168), (242, 181), (232, 233), (208, 249), (178, 248), (157, 229), (157, 192)], metal, width=3)
+    facet([(174, 189), (225, 180), (228, 199), (217, 223), (194, 234), (171, 219)], dark)
+    facet([(184, 191), (219, 184), (222, 198), (207, 216), (192, 219), (179, 208)], jewel)
+    facet([(184, 191), (219, 184), (202, 199), (179, 208)], bright, None)
+    facet([(46, 203), (65, 211), (67, 231), (79, 236), (78, 242), (61, 236), (58, 215), (44, 209)], jewel, None)
+    image.resize((370, 300), Image.Resampling.LANCZOS).save(OUT / f'shop-{name}-open.webp', quality=92)
+
+
 def key(name, metal, shade, jewel, light):
     a = Icon()
     a.poly([(15, 104), (21, 88), (36, 94), (64, 59), (58, 46), (66, 23), (89, 15), (109, 28),
@@ -182,8 +232,12 @@ def diamond_bundles():
 
 
 if __name__ == '__main__':
-    chest('standard', ('#3c6078', '#233349', '#7897a9', '#bce1ed', '#54c9f2', '#e7ffff'))
-    chest('brilliant', ('#745137', '#392537', '#c18b45', '#ffd482', '#c783f2', '#ffedff'))
+    for name, palette in {
+        'standard': ('#3c6078', '#233349', '#7897a9', '#bce1ed', '#54c9f2', '#e7ffff'),
+        'brilliant': ('#745137', '#392537', '#c18b45', '#ffd482', '#c783f2', '#ffedff'),
+    }.items():
+        chest(name, palette)
+        opened_chest(name, palette)
     key('standardKeys', '#9abfca', '#3d6682', '#50b5dd', '#e0f7ff')
     key('brilliantKeys', '#e7be58', '#8f5638', '#b05bd8', '#fff0ab')
     book('blueprint', '#2d456a', '#4d83ad', '#b3e8ef')

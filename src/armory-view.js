@@ -1,4 +1,5 @@
 import { progression, skillById, stages } from './config.js';
+import { RIFLE_LEVEL_CAP, rifleNodeAt } from './rifle-tree.js';
 import { Battle } from './battle.js';
 import { coreLooks, outfitList } from './appearances.js';
 import { coreLevelCap, coreMilestones, emberCore } from './core-perks.js';
@@ -267,4 +268,29 @@ export function appearanceView(p, core) {
       ${core ? `<img class="inventory-art" src="${asset('reactor-' + id + '.webp')}" alt="">` : inventoryArt('skin-' + id)}
       <span><strong>${name}</strong><small>${hint}</small></span>${icon(current ? 'check' : available ? 'chevron' : 'lock')}</button>`;
   }).join('')}</div>`);
+}
+
+export function rifleTreeView(p) {
+  const maxed = p.rifleLevel >= RIFLE_LEVEL_CAP;
+  return `<section class="rifle-tree" aria-label="枪械研发">
+    <div class="rifle-tree-heading">
+      <button class="armory-chip" data-action="rifle-back" aria-label="返回角色">${icon('back')}</button>
+      <div><small>枪械研发</small><h1>${skillById.rifle.name}</h1></div>
+      <span>当前 ${p.rifleLevel} 级</span>
+    </div>
+    <div class="rifle-track-scroll" tabindex="0" aria-label="枪械升级路线"><div class="rifle-track">
+      ${Array.from({ length: RIFLE_LEVEL_CAP }, (_, index) => {
+        const node = rifleNodeAt(index);
+        const state = index < p.rifleLevel ? '已点亮' : index === p.rifleLevel ? '下一节点' : '未点亮';
+        const stateClass = index < p.rifleLevel ? 'is-lit' : index === p.rifleLevel ? 'is-next' : 'is-locked';
+        return `<button class="rifle-node ${node.id ? 'rifle-node-major' : ''} ${node.green ? 'rifle-node-green' : ''} ${stateClass}"
+          data-action="rifle-node" data-id="${index}" aria-label="${index + 1} 级 · ${node.name} · ${state}">
+          <span>${icon(node.icon)}</span><small>${index + 1}</small></button>`;
+      }).join('')}
+    </div></div>
+    <div class="rifle-tree-footer">
+      <span>核心芯片 <b>${amount(p.chips)}</b></span>
+      <button class="armory-gold" data-action="rifle-upgrade" ${disabled(maxed)}>${maxed ? '已满级' : '升级 · 1 核心芯片'}</button>
+    </div>
+  </section>`;
 }

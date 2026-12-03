@@ -1,6 +1,7 @@
 import { stages, progression, clamp } from './config.js';
 import { gemAffixes, gemQuality, migrateGem, rollGemAffixes } from './gems.js';
 import { outfitList, ownsLook } from './appearances.js';
+import { RIFLE_LEVEL_CAP, rifleBonuses } from './rifle-tree.js';
 
 const KEY = 'ashen-front-profile-v1';
 const { slots, quality, affixes, upgrades } = progression;
@@ -14,7 +15,7 @@ const initial = () => ({
   scrap: 250, intel: 0, xp: 0, unlocked: 1, cleared: {}, upgrades: {}, equipped: {},
   gear: [], gems: [], seen: [], claimed: [], skin: 'field', speed: 1, muted: false,
   wins: 0, kills: 0, attempts: 0,
-  parts: 0, chips: 0, coreLevels: {}, coreSkin: 'standard', supplyClaimed: false,
+  parts: 0, chips: 0, rifleLevel: 0, coreLevels: {}, coreSkin: 'standard', supplyClaimed: false,
   loadout: 0, reserve: {}, shop: initialShop(), gemWishes: [],
   currencyGrantReceived: false,
   currencyResetReceived: false,
@@ -32,6 +33,7 @@ export function openProfile(storage) {
           typeof value === typeof fallback && value !== null && !Array.isArray(value)) data[key] = value;
       }
       data.unlocked = clamp(Math.trunc(data.unlocked), 1, stages.length);
+      data.rifleLevel = clamp(Math.trunc(data.rifleLevel), 0, RIFLE_LEVEL_CAP);
       if (![1, 1.5, 2].includes(data.speed)) data.speed = 1;
       data.gear = data.gear.map(({ socket, ...item }) => ({ ...item, sockets: socketIds({ ...item, socket }) }));
       data.gems = data.gems.map(migrateGem);
@@ -48,6 +50,15 @@ export function openProfile(storage) {
   }
   return {
     data,
+    clearSave() {
+      try {
+        if (!storage) return false;
+        storage.removeItem(KEY);
+        return true;
+      } catch {
+        return false;
+      }
+    },
     change(action) {
       const next = structuredClone(this.data);
       const error = action(next);
@@ -114,6 +125,7 @@ export function stats(p) {
   result.skillBonus = skillBonus;
   result.gemTraits = gemTraits;
   result.coreLevels = p.coreLevels;
+  result.rifle = rifleBonuses(p.rifleLevel ?? 0);
   return result;
 }
 

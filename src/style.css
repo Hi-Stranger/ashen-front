@@ -329,6 +329,9 @@ progress::-moz-progress-bar { background: var(--progress-color, var(--amber)); }
 .setting-row > span, .socket-row > span { display: inline-flex; align-items: center; gap: 7px; }
 .setting-row span svg, .socket-row svg { width: 16px; height: 16px; color: var(--amber); }
 .setting-row + p { margin: 10px 0 0; }
+.setting-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.secondary.reset-save-button { background: #5d332e; border-color: #ca8b78; color: #ffdfd0; }
+.secondary.reset-save-button:hover { background: #754239; }
 .speed-options { display: flex; gap: 4px; }
 .speed-options button, .setting-row button, .socket-row button { min-height: 37px; padding: 6px 8px; font-size: 12px; }
 .item-head { display: flex; align-items: center; gap: 15px; background: #131f20; border-left: 3px solid var(--rarity); padding: 10px; }

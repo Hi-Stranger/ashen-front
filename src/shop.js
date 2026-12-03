@@ -116,9 +116,15 @@ export function drawChest(p, id, method, random = Math.random, now = new Date())
   return rewards;
 }
 
+const claimedLevelPack = (p, stage) => p.shop.levelPacks[stage] || (Number(stage) === 15 && p.shop.levelPackBought);
+
+export const nextLevelPack = (p) => Object.keys(levelPacks).find((stage) => !claimedLevelPack(p, stage));
+
 export function levelPackStatus(p, stage) {
   if (!Object.hasOwn(levelPacks, stage)) return '礼包已下架';
-  if (p.shop.levelPacks[stage] || (Number(stage) === 15 && p.shop.levelPackBought)) return '已领取';
+  if (claimedLevelPack(p, stage)) return '已领取';
+  const next = nextLevelPack(p);
+  if (String(stage) !== next) return `请先领取第${next}关礼包`;
   if (!p.cleared[stage]) return `通关第${stage}关后解锁`;
   return '';
 }

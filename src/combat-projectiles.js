@@ -104,8 +104,10 @@ export function drawProjectile(g, p) {
     return;
   }
   if (skill.id === 'rifle') {
-    part([[-45,0],[-5,-2],[13,0],[-5,2]], '#f6b95f', undefined, .75);
-    part([[-9,-3],[7,-3],[14,0],[7,3],[-9,3]], '#fff0b9');
+    const electric = skill.element === 'shock';
+    const tail = p.shot.secondary ? -25 : -45;
+    part([[tail,0],[-5,-2],[13,0],[-5,2]], electric ? '#6bcfff' : '#f6b95f', undefined, .75);
+    part([[-9,-3],[7,-3],[14,0],[7,3],[-9,3]], electric ? '#d7f8ff' : '#fff0b9');
   }
 }
 

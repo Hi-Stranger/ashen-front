@@ -7,6 +7,7 @@ import './workshop.css';
 import './armory.css';
 import './shop.css';
 import { stages, campaign, progression, skillById } from './config.js';
+import { RIFLE_LEVEL_CAP, rifleNodeAt } from './rifle-tree.js';
 import { activeSkin, canUseLook, equipmentAction, openProfile, recordBattle, research, stats } from './profile.js';
 import { chestLooks, coreLooks, outfitList } from './appearances.js';
 import { gemAffixKey, gemAffixText } from './gems.js';
@@ -16,9 +17,9 @@ import { gameAudio } from './audio.js';
 import { archiveView, battlefield, campaignView, choicesView, clock, commandBackdrop, damageView, deploymentView, header, icon,
   itemView, loadoutView, modal, overviewView, researchView, resultView, routeView, skillArt } from './views.js';
 import { appearanceView, characterView, coreView, fusionView, gemDetailView, gemTargetsView, rerollView,
-  tuneView, wishListView, workbenchView } from './armory-view.js';
+  tuneView, wishListView, workbenchView, rifleTreeView } from './armory-view.js';
 import { claimLevelPack, claimShopOffer, drawChest, shopItems, shopOffers } from './shop.js';
-import { shopConfirmView, shopItemView, shopOddsView, shopRefreshClock, shopResultView, storeView } from './shop-view.js';
+import { chestRoomView, shopConfirmView, shopGemPeekView, shopItemView, shopOddsView, shopRefreshClock, storeView } from './shop-view.js';
 
 const app = document.querySelector('#app');
 const profile = openProfile();
@@ -27,8 +28,8 @@ let page = 'campaign';
 let selected = profile.data.unlocked;
 let archiveTab = 'achievements';
 let shopTab = 'resources';
-let shopPackStage;
 let shopRefreshTimer;
+let chestRoom;
 let bagTab = 'gems';
 const bagFilter = { open: false, slot: 'all', quality: new Set() };
 let forgeId;
@@ -59,14 +60,16 @@ function renderHome(focusAction, focusId, focusMethod) {
     campaign: () => campaignView(p, stage),
     equipment: () => characterView(p, bagTab, bagFilter),
     workbench: () => workbenchView(p, p.gear.find(({ id }) => id === forgeId), forgeMode),
-    store: () => storeView(p, shopTab, shopPackStage),
+    store: () => storeView(p, shopTab),
+    chest: () => chestRoomView(p, chestRoom),
     core: () => coreView(p),
+    rifle: () => rifleTreeView(p),
     research: () => researchView(p),
     archive: () => archiveView(p, archiveTab),
   };
   app.dataset.page = page;
-  app.innerHTML = `${header(page, p)}<main class="base-content page-${page}">${view[page]()}</main>
-    <div class="command-backdrop backdrop-${page}" style="--cover: url('${commandBackdrop(page)}')" aria-hidden="true"></div>
+  app.innerHTML = `${page === 'chest' ? '' : header(page, p)}<main class="base-content page-${page}">${view[page]()}</main>
+    ${page === 'chest' ? '' : `<div class="command-backdrop backdrop-${page}" style="--cover: url('${commandBackdrop(page)}')" aria-hidden="true"></div>`}
     <div id="dialog-host"></div><div class="toast" role="status" hidden></div>`;
   const refresh = app.querySelector('#shop-refresh');
   if (page === 'store' && (shopTab === 'resources' || refresh)) {
@@ -79,6 +82,12 @@ function renderHome(focusAction, focusId, focusMethod) {
   }
   if (bagScroll !== undefined) app.querySelector('.bag-content')?.scrollTo(0, bagScroll);
   if (forgeScroll !== undefined) app.querySelector('.forge-tray')?.scrollTo(forgeScroll, 0);
+  if (page === 'rifle') {
+    const track = app.querySelector('.rifle-track-scroll');
+    const index = focusAction === 'rifle-upgrade' ? p.rifleLevel - 1 : Math.min(p.rifleLevel, RIFLE_LEVEL_CAP - 1);
+    const node = track.querySelector(`[data-id="${index}"]`);
+    track.scrollTop = node.offsetTop - track.clientHeight / 2 + node.offsetHeight / 2;
+  }
   if (focusAction) {
     const buttons = app.querySelectorAll(`[data-action="${focusAction}"]`);
     [...buttons].find((button) => (focusId ? button.dataset.id === focusId : !button.classList.contains('brand'))
@@ -130,6 +139,7 @@ function transaction(action, onSuccess, message) {
 
 function changePage(next, focusAction = next) {
   if (next !== 'equipment') bagFilter.open = false;
+  if (page === 'chest' && next !== 'chest') chestRoom = undefined;
   page = next;
   closeDialog(false);
   renderHome(focusAction);
@@ -375,6 +385,15 @@ function previewFusion(gem, id) {
   showDialog(fusionView(plan, gem), 'fusion');
 }
 
+function returnToShop() {
+  const { id, origin } = chestRoom;
+  chestRoom = undefined;
+  page = 'store';
+  closeDialog(false);
+  renderHome('shop-draw', id, origin.method === 'free' ? 'single' : origin.method);
+  window.scrollTo(0, origin.scroll);
+}
+
 function shopClick(button) {
   const { action, id, method, context, stage } = button.dataset;
   if (!action.startsWith('shop-')) return false;
@@ -384,36 +403,34 @@ function shopClick(button) {
     shopTab = id;
     renderHome(action, id);
     window.scrollTo(0, 0);
-  } else if (action === 'shop-pack-preview') {
-    shopPackStage = id;
-    renderHome(action, id);
+  } else if (action === 'shop-odds') showDialog(shopOddsView(p, id), action);
+  else if (action === 'shop-back' && page === 'chest') returnToShop();
+  else if (action === 'shop-reward-gem' && page === 'chest') {
+    const reward = chestRoom.rewards.find(({ item }) => item?.id === id);
+    if (reward) showDialog(shopGemPeekView(reward.item), 'shop-gem-peek');
   }
-  else if (action === 'shop-jump') document.getElementById(`shop-${id}`)?.scrollIntoView({ block: 'start' });
-  else if (action === 'shop-odds') showDialog(shopOddsView(p, id), action);
   else if (action === 'shop-look') {
     const core = chestLooks[id].type === 'core';
     changePage(core ? 'core' : 'equipment');
     showDialog(appearanceView(p, core), core ? 'core-skins' : 'outfits');
-  } else if (action === 'shop-bag') {
-    setBagTab('gems');
-    changePage('equipment');
-  } else if (action === 'shop-pack' || action === 'shop-offer' || (action === 'shop-draw' && method === 'ten')) {
+  } else if (action === 'shop-pack' || action === 'shop-offer') {
     showDialog(shopConfirmView(p, action, id), 'shop-confirm');
-  } else if (action === 'shop-draw' || (action === 'shop-draw-confirm' && screen === 'shop-confirm')) {
-    const drawMethod = method ?? 'ten';
+  } else if (action === 'shop-draw') {
+    const opened = page === 'chest';
+    const origin = opened ? chestRoom.origin : { method, scroll: window.scrollY };
     let rewards;
-    transaction((next) => { rewards = drawChest(next, id, drawMethod); return rewards; }, () => {
-      closeDialog(false);
-      renderHome('shop-draw', id, drawMethod);
-      showDialog(shopResultView(id, rewards), 'shop-result');
+    transaction((next) => { rewards = drawChest(next, id, method); return rewards; }, () => {
+      chestRoom = { id, rewards, origin };
+      if (opened) renderHome('shop-draw', id, method);
+      else changePage('chest', 'shop-room-heading');
     });
   } else if (screen === 'shop-confirm' && (action === 'shop-pack-confirm' || action === 'shop-offer-confirm')) {
     const pack = action === 'shop-pack-confirm';
     let quantity;
     transaction((next) => pack ? claimLevelPack(next, id) : (quantity = claimShopOffer(next, id)), () => {
-      if (pack) shopPackStage = id;
       closeDialog(false);
-      renderHome(pack ? 'shop-pack-preview' : 'shop-offer', id);
+      renderHome(pack ? undefined : 'shop-offer', id);
+      if (pack) app.querySelector('#shop-label-pack')?.focus({ preventScroll: true });
       notify(pack ? '礼包已发放' : `${shopItems[shopOffers[id].item].name} ×${quantity.toLocaleString('zh-CN')} 已领取`);
     });
   }
@@ -424,6 +441,26 @@ function armoryClick(button) {
   const { action, id, target, index } = button.dataset;
   const p = profile.data;
   const armoryDialog = (title, body, name) => showDialog(modal(title, body, { className: 'armory-modal' }), name);
+  if (action === 'rifle-upgrade') {
+    transaction((next) => {
+      if (next.rifleLevel >= RIFLE_LEVEL_CAP) return '已达最高等级';
+      if (next.chips < 1) return '核心芯片不足';
+      next.chips -= 1;
+      next.rifleLevel += 1;
+    }, () => renderHome('rifle-upgrade'), '升级成功，已点亮节点');
+    return true;
+  }
+  if (action === 'rifle-back') {
+    changePage('equipment', 'rifle-info');
+    return true;
+  }
+  if (action === 'rifle-node') {
+    const index = Number(id);
+    const node = rifleNodeAt(index);
+    const status = index < p.rifleLevel ? (node.id ? '已加入局内词条池' : '属性已生效') : `枪械达到 ${index + 1} 级时解锁`;
+    armoryDialog(node.name, `<div class="rifle-node-detail"><span>${icon(node.icon)}</span><p>${node.text}</p><small>${status}</small></div>`, action);
+    return true;
+  }
   if (action === 'bag-tab' || action === 'empty-slot') {
     setBagTab(action === 'empty-slot' ? 'gear' : id);
     if (action === 'empty-slot') bagFilter.slot = id;
@@ -550,8 +587,7 @@ function armoryClick(button) {
   }
   if (action === 'core-info') armoryDialog('核心加成', '<p class="armory-note">每次校准提升对应技能 4% 伤害和全局 1% 暴击伤害。基地中的反应核心设施也会提高全局暴击伤害。</p>', action);
   else if (action === 'rifle-info') {
-    const skill = skillById.rifle;
-    armoryDialog(skill.name, `<div class="core-detail">${skillArt(skill.id)}<div><p>${skill.description}</p><p>每局初始装备，可通过局内升级提高射击性能。</p></div></div>`, action);
+    changePage('rifle', 'rifle-back');
   } else if (action === 'character-stats') {
     const { power, crit, health, critDamage, area } = stats(p);
     armoryDialog('角色属性', `<div class="character-stats">${[['伤害加成', power], ['防线生命加成', health], ['暴击率', crit], ['暴击额外伤害', critDamage], ['范围加成', area]]
@@ -573,10 +609,18 @@ function settings() {
   const p = profile.data;
   showDialog(modal('游戏设置', `<div class="setting-row"><span>${icon(p.muted ? 'mute' : 'sound')} 战斗音效</span><button class="toggle" data-action="sound" role="switch" aria-label="战斗音效" aria-checked="${!p.muted}"></button></div>
     <div class="setting-row"><span>${icon('clock')} 默认战斗速度</span><div class="speed-options">${[1,1.5,2].map((speed) => `<button class="secondary ${p.speed === speed ? 'current' : ''}" data-action="default-speed" data-id="${speed}" aria-pressed="${p.speed === speed}">${speed}×</button>`).join('')}</div></div>
-    <div class="setting-row"><span>${icon('shield')} 本地进度</span><button class="secondary" data-action="download-save">导出存档</button></div>
+    <div class="setting-row"><span>${icon('shield')} 本地进度</span><div class="setting-actions">
+      <button class="secondary" data-action="download-save">导出存档</button>
+      <button class="secondary reset-save-button" data-action="reset-save">重置存档</button></div></div>
     <div class="setting-row"><span>${icon('target')} 训练靶场</span><button class="secondary" data-action="skill-lab">技能调试</button></div>
     ${window.chrome?.webview ? `<div class="modal-actions"><button class="secondary" data-action="quit-game">退出游戏</button></div>` : ''}
     <p class="modal-note">进度保存在本机。战斗中途退出时取消本次结算。</p>`), 'settings');
+}
+
+function confirmResetSave() {
+  showDialog(modal('重置存档？', `<p class="modal-note">这会清除本机的关卡进度、装备、宝石及商城领取记录，随后从初始存档重新开始。确认后无法撤销。</p>
+    <div class="modal-actions"><button class="secondary" data-action="settings" autofocus>取消</button>
+      <button class="secondary reset-save-button" data-action="confirm-reset-save">确认重置</button></div>`), 'reset-save');
 }
 
 function saveDownload() {
@@ -589,6 +633,7 @@ function saveDownload() {
 }
 
 app.addEventListener('click', (event) => {
+  if (screen === 'shop-gem-peek' && event.target instanceof HTMLDialogElement) return closeDialog();
   const button = event.target.closest('[data-action]');
   if (!button || button.disabled) return;
   const { action, id } = button.dataset;
@@ -638,6 +683,11 @@ app.addEventListener('click', (event) => {
   if (action === 'guide') return guide();
   if (action === 'settings') return settings();
   if (action === 'download-save') return saveDownload();
+  if (action === 'reset-save' && screen === 'settings') return confirmResetSave();
+  if (action === 'confirm-reset-save' && screen === 'reset-save') {
+    if (!profile.clearSave()) return notify('无法清除本地存档，请检查浏览器存储权限。');
+    return window.location.reload();
+  }
   if (action === 'sound') return transaction((p) => { p.muted = !p.muted; }, () => {
     button.setAttribute('aria-checked', String(!profile.data.muted));
     button.previousElementSibling.innerHTML = `${icon(profile.data.muted ? 'mute' : 'sound')} 战斗音效`;
@@ -685,6 +735,7 @@ app.addEventListener('click', (event) => {
 app.addEventListener('cancel', (event) => {
   if (!screen) return;
   event.preventDefault();
+  if (screen === 'reset-save') return settings();
   if (screen === 'choices' || screen === 'result') return;
   if (screen === 'pause' || screen === 'exit' || screen === 'overview') return resume();
   closeDialog();
@@ -707,6 +758,10 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault();
     if (!event.repeat) window.chrome.webview.postMessage('toggle-fullscreen');
     return;
+  }
+  if (!event.repeat && event.key === 'Escape' && page === 'chest' && !screen) {
+    event.preventDefault();
+    return returnToShop();
   }
   if (event.repeat || !run) return;
   if (event.key === 'Escape' && !screen) {

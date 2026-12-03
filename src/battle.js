@@ -1,8 +1,10 @@
 import { DEFENSE, ENEMY_ENTRY_Y, HEIGHT, WIDTH, SCOUT, WEAPON_SLOTS, clamp, enemyById, flightHeight, seededRandom, skills, skillById, skillCooldown, skillTriggerLine, tactics } from './config.js';
 import { emberCore, emberPressure } from './core-perks.js';
+import { rifleBonuses, riflePerkEffects } from './rifle-tree.js';
 
 const xpTarget = (level) => 9 + (level - 1) * 5;
 const projectileOrigin = { x: SCOUT.x, y: SCOUT.y - 24 };
+const electricRifle = { ...skillById.rifle, element: 'shock', stunTime: riflePerkEffects.stunTime };
 const canHit = (skill, enemy) => enemy.hp > 0 && !(skill.groundOnly && enemy.spec.airborne);
 const aimY = (enemy) => enemy.y - flightHeight(enemy);
 const targetPoint = (enemy) => ({ x: enemy.x, y: aimY(enemy) });
@@ -73,6 +75,9 @@ export class Battle {
   constructor(stage, stats, seed) {
     this.stage = stage;
     this.stats = stats;
+    this.rifle = stats.rifle ?? rifleBonuses(0);
+    this.riflePerks = new Set();
+    this.rifleAmmo = 0;
     this.random = seededRandom(seed);
     this.seed = seed;
     this.state = 'playing';
@@ -253,6 +258,7 @@ export class Battle {
 
   weaponSpec(id) {
     const skill = skillById[id];
+    if (id === 'rifle' && this.riflePerks.has('electric')) return electricRifle;
     if (id === 'lance' && this.calibrated(id, 10)) return { ...skill, range: skill.range + 200, triggerDepth: skill.triggerDepth + 200 / HEIGHT };
     if (id === 'crawler' && this.calibrated(id, 2)) return { ...skill, size: (skill.size ?? 1) * 1.25, burnTime: this.calibrated(id, 10) ? 1.5 : skill.burnTime };
     return skill;
@@ -262,6 +268,7 @@ export class Battle {
 
   cooldownFor(skill, weapon) {
     return skillCooldown(skill, weapon, this.stats.cooldown)
+      / (skill.id === 'rifle' ? 1 + this.rifle.reload : 1)
       * (skill.id === 'beam' ? Math.max(.5, 1 - .05 * this.trait('beam-cycle')) : 1)
       * (skill.id === 'crawler' ? 1 - this.crawlerReduction() : 1);
   }
@@ -284,7 +291,9 @@ export class Battle {
     const damageFactor = 1 + this.stats.power + (this.stats[skill.element] ?? 0) + (this.stats.skillBonus[id] ?? 0) + traitDamage;
     const blastBonus = id === 'ember' ? .20 * this.trait('ember-blast') : 0;
     const pressure = id === 'ember' && overcharged;
-    const damage = base * (damageFactor + blastBonus) * (pressure ? 1 + emberCore.pressure.damage : 1);
+    const rifleAmp = this.riflePerks.has('amplify') ? riflePerkEffects.amplifiedDamage : 1;
+    const rifleScale = id === 'rifle' ? (1 + this.rifle.power) * rifleAmp : 1;
+    const damage = base * (damageFactor + blastBonus) * (pressure ? 1 + emberCore.pressure.damage : 1) * rifleScale;
     const directDamage = id === 'ember' ? base * damageFactor * emberCore.directScale * (1 + .20 * this.trait('ember-impact')) : undefined;
     const radius = skill.radius * (1 + tactics.radiusPerLevel * (level - 1) + this.stats.area + (doctrine === 'wide' ? wide.radius : 0)
       + (id === 'ember' ? .15 * this.trait('ember-blast') : 0) + (id === 'beam' && this.calibrated(id, 10) ? .20 : 0)
@@ -351,7 +360,13 @@ export class Battle {
       this.zones.push({ x: target.x, y: Math.min(DEFENSE - 20, aimY(target) + 37), shot, tick: .06,
         life: skill.id === 'drop' ? skill.duration : shot.duration });
     } else {
-      const salvo = skill.mode === 'salvo' ? count : skill.id === 'rifle' ? 1 + count : 1 + Number(skill.id === 'crawler' && this.calibrated('crawler', 6));
+      let salvo = skill.mode === 'salvo' ? count : skill.id === 'rifle' ? 1 + count : 1 + Number(skill.id === 'crawler' && this.calibrated('crawler', 6));
+      if (skill.id === 'rifle') {
+        this.rifleAmmo += salvo * this.rifle.magazine;
+        const extra = Math.floor(this.rifleAmmo + 1e-9);
+        this.rifleAmmo -= extra;
+        salvo += extra;
+      }
       const firingAngle = interceptAngle(target, skill.speed, this.time, dt);
       const angles = new Map([[target, firingAngle]]);
       const pierce = this.projectilePierce(shot);
@@ -373,6 +388,7 @@ export class Battle {
   }
 
   updateProjectiles(dt) {
+    const fragments = [];
     for (const p of this.projectiles) {
       const x = p.x;
       const y = p.y;
@@ -396,11 +412,22 @@ export class Battle {
         if (t !== undefined) hits.push({ enemy, t });
       }
       hits.sort((a, b) => a.t - b.t);
-      for (const { enemy } of hits) {
+      for (const { enemy, t } of hits) {
         if (!canHit(p.shot.skill, enemy)) continue;
         p.hit.add(enemy.id);
         if (p.shot.skill.mode === 'blast') this.blast(targetPoint(enemy), p.shot, enemy.id);
-        else this.impact(enemy, p.shot, 1, Math.atan2(p.vy, p.vx));
+        else {
+          const angle = Math.atan2(p.vy, p.vx);
+          this.impact(enemy, p.shot, 1, angle);
+          if (p.shot.skill.id === 'rifle' && !p.shot.secondary && this.riflePerks.has('split')) {
+            const shot = { ...p.shot, damage: p.shot.damage * riflePerkEffects.fragmentDamage, secondary: true };
+            for (const spread of [-.38, .38]) {
+              const speed = shot.skill.speed * .8;
+              fragments.push({ x: x + dx * t, y: y + dy * t, vx: Math.cos(angle + spread) * speed,
+                vy: Math.sin(angle + spread) * speed, shot, hit: new Set([enemy.id]), pierce: 1, age: 0, distanceLeft: 215 });
+            }
+          }
+        }
         p.pierce -= 1;
         if (!p.pierce) break;
       }
@@ -411,6 +438,7 @@ export class Battle {
       }
     }
     this.projectiles = this.projectiles.filter((p) => p.pierce && p.distanceLeft > 1e-8 && p.y > 55 && p.x >= -24 && p.x <= WIDTH + 24);
+    for (const fragment of fragments) this.projectiles.push(fragment);
   }
 
   updateZones(dt) {
@@ -452,7 +480,8 @@ export class Battle {
   impact(enemy, shot, multiplier = 1, angle) {
     const { skill, damage, level, secondary, critBonus = 0 } = shot;
     if (!canHit(skill, enemy)) return;
-    const crit = this.random() < this.stats.crit + critBonus;
+    const rifle = skill.id === 'rifle' ? this.rifle : null;
+    const crit = this.random() < Math.min(.8, this.stats.crit + (rifle?.crit ?? 0)) + critBonus;
     const thermalShock = skill.element === 'fire' && enemy.slow > 0;
     const conductive = skill.element === 'shock' && enemy.burn > 0;
     const synergy = thermalShock ? tactics.synergy.thermalShock : conductive ? tactics.synergy.conductive : 1;
@@ -460,7 +489,8 @@ export class Battle {
     const affected = enemy.slow || enemy.freeze || enemy.burn || enemy.stun;
     const vortex = affected && skill.id === 'vortex' && !secondary ? .60 * this.trait('vortex-control') : 0;
     const beam = skill.id === 'beam' && this.calibrated('beam', 2) ? (enemy.beamHits = Math.min(6, (enemy.beamHits ?? 0) + 1)) - 1 : 0;
-    const dealt = this.hurt(enemy, damage * multiplier * synergy * (1 + healthy + vortex + beam * .1) * (crit ? 1 + this.stats.critDamage : 1),
+    const critMultiplier = crit ? 1 + this.stats.critDamage + (rifle?.critDamage ?? 0) : 1;
+    const dealt = this.hurt(enemy, damage * multiplier * synergy * (1 + healthy + vortex + beam * .1) * critMultiplier,
       skill, crit, 'hit', angle, secondary);
     if (!dealt) return;
     if (!secondary) this.skillHit(enemy, shot);
@@ -594,6 +624,12 @@ export class Battle {
     this.level++;
     this.xpTarget = xpTarget(this.level);
     const choices = [];
+    for (const node of this.rifle.perks) {
+      if (!this.riflePerks.has(node.id)) {
+        const spec = node.id === 'electric' ? electricRifle : skillById.rifle;
+        choices.push({ type: 'rifle-perk', perk: node.id, spec, icon: node.icon, name: node.name, text: node.text });
+      }
+    }
     for (const spec of skills) {
       const weapon = this.loadout[spec.id];
       const prerequisite = spec.requires && !this.loadout[spec.requires];
@@ -635,6 +671,7 @@ export class Battle {
     const choice = this.offer[index];
     if (this.state !== 'selecting' || !choice) return;
     const { type, spec } = choice;
+    if (type === 'rifle-perk') this.riflePerks.add(choice.perk);
     if (type === 'learn') this.loadout[spec.id] = { level: 1, cooldown: .16, doctrine: '', evolved: false };
     if (type === 'level') this.loadout[spec.id].level++;
     if (type === 'evolve') {

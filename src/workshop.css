@@ -156,7 +156,7 @@ progress::-moz-progress-bar { background: var(--progress-color); }
 .toggle::after { background: linear-gradient(#fff4d6,#cbb397); }
 .toggle[aria-checked="true"]::before { border-color: #ffdb94; background: linear-gradient(110deg,#a36935,#d9a45e); }
 .toggle[aria-checked="true"]::after { background: #fff4ca; }
-.toast,.modal-toast { color: #fff2d1; border-color: #f8c281; background: #664834; }
+.modal-toast { color: #fff2d1; border-color: #f8c281; background: #664834; }
 .route-medal { border-color: #d4a677; background: radial-gradient(ellipse at 40% 14%,#9d7958,#574035 80%); }
 .route-stage[aria-pressed="true"] .route-medal { background: radial-gradient(ellipse at 46% 12%,#d89b59,#7f482e 82%); }
 
@@ -179,6 +179,16 @@ progress::-moz-progress-bar { background: var(--progress-color); }
 .combat-layout::after { filter: brightness(.62) sepia(.16); }
 .battlefield { border-color: #c89c75; box-shadow: 0 0 0 4px #594237,0 0 0 5px #a97d5b,0 12px 45px #24191cb0; }
 .battle-top .icon-button,.battle-tools .icon-button { border-color: #d2a778; color: #ffe9b7; }
+.battle-clock { display: grid; justify-items: center; gap: 2px; color: #fff4cf; }
+.battle-clock .icon-button { width: 34px; height: 34px; }
+.battle-clock #timer { font: 750 11px var(--mono); text-shadow: 0 1px 4px #342321; }
+.battle-status .battle-heading { grid-template-columns: minmax(0,1fr) auto; }
+.battle-fps { justify-self: center; font: 750 10px var(--mono); color: #ffe0a4; text-shadow: 0 1px 4px #342321; }
+.battle-chat {
+  position: absolute; top: 57%; right: var(--hud-edge); display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 50%; color: #ffe4b3; border: 1px solid #be956eaa;
+  background: #47352cdb; pointer-events: none;
+}
 .battle-tools .icon-button[aria-expanded="true"] { background: linear-gradient(#9a7048,#5d4132); color: #fff0bd; }
 .battle-status,.battle-bottom > div,.damage-panel,.range-preview,.battle-notice {
   color: #ffefca; border-color: #be956ecc; background: linear-gradient(125deg,#664938f4,#3d2f2ff4);
@@ -191,7 +201,14 @@ progress::-moz-progress-bar { background: var(--progress-color); }
   background: radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--rarity) 36%,#715341),#432e2c 82%);
   box-shadow: inset 0 0 0 2px #49302baf,0 2px 4px #302025ac;
 }
-.battle-loadout .empty-slot { color: #ffe2a88c; border-color: #d5a47180; background: #49362fbd; }
+.battle-loadout .empty-slot { width: 30px; height: 30px; border-radius: 50%; color: #ffe2a88c; border-color: #d5a47180; background: #49362fbd; }
+.battle-loadout .rifle-slot { grid-template-rows: 22px auto 5px; height: 49px; }
+.battle-ammo { display: flex; justify-content: center; align-items: center; gap: 2px; }
+.battle-ammo em { width: 8px; height: 3px; border: 1px solid #d8b979a3; border-radius: 1px; }
+@media (max-height: 560px) {
+  .battle-loadout .empty-slot { width: 22px; height: 22px; }
+  .battle-chat { top: auto; bottom: 18%; }
+}
 .damage-track { background: #3f2e2b; }
 kbd { color: #ffebc7; background: #634733; border-color: #ad825e; }
 #app .battle-modal .choice {

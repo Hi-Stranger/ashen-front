@@ -73,7 +73,8 @@ def opened_chest(name, palette):
     image = Image.new('RGBA', (740, 600))
     draw = ImageDraw.Draw(image)
     draw.ellipse((38, 485, 700, 579), fill=(8, 5, 13, 205))
-    image = image.filter(ImageFilter.GaussianBlur(19))
+    shadow = image.filter(ImageFilter.GaussianBlur(19))
+    image = Image.new('RGBA', shadow.size)
     draw = ImageDraw.Draw(image)
 
     def facet(points, fill, outline='#201b26', width=2):
@@ -90,6 +91,8 @@ def opened_chest(name, palette):
     facet([(166, 25), (220, 20), (233, 37), (212, 59), (181, 58), (161, 42)], dark)
     facet([(173, 30), (213, 26), (224, 37), (206, 51), (186, 51), (169, 40)], jewel)
     facet([(173, 30), (213, 26), (201, 37), (169, 40)], bright, None)
+    lid, image = image, shadow
+    draw = ImageDraw.Draw(image)
 
     # Open rim, illuminated contents, and the original crate's front styling.
     facet([(30, 155), (84, 128), (290, 91), (343, 119), (351, 155), (345, 237), (299, 266), (106, 286), (44, 254), (24, 229)], dark, width=4)
@@ -115,7 +118,8 @@ def opened_chest(name, palette):
     facet([(184, 191), (219, 184), (222, 198), (207, 216), (192, 219), (179, 208)], jewel)
     facet([(184, 191), (219, 184), (202, 199), (179, 208)], bright, None)
     facet([(46, 203), (65, 211), (67, 231), (79, 236), (78, 242), (61, 236), (58, 215), (44, 209)], jewel, None)
-    image.resize((370, 300), Image.Resampling.LANCZOS).save(OUT / f'shop-{name}-open.webp', quality=92)
+    for part, layer in [('lid', lid), ('open', image)]:
+        layer.resize((370, 300), Image.Resampling.LANCZOS).save(OUT / f'shop-{name}-{part}.webp', quality=92)
 
 
 def key(name, metal, shade, jewel, light):
@@ -245,6 +249,7 @@ if __name__ == '__main__':
     ticket('recruit', '#e2ba85', '#914b35', 'person')
     ticket('defense', '#aaa3bc', '#563955', 'shield')
     vial('reagent', '#b85bca')
+    vial('regularReagent', '#e78647')
     vial('supplement', '#489cbd')
     misc()
     new_supplies()

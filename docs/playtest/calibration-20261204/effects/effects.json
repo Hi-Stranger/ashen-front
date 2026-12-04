@@ -1,0 +1,905 @@
+{
+  "url": "http://127.0.0.1:50024/tools/effects-fixture.html",
+  "frames": [
+    {
+      "id": "rifle",
+      "mode": "shot",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "哨戒步枪",
+      "phase": "travel",
+      "file": "rifle-travel.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.31666666666666665,
+      "events": [
+        "fire"
+      ],
+      "projectiles": 1,
+      "projectileAge": 0.26666666666666666
+    },
+    {
+      "id": "rifle",
+      "mode": "shot",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "哨戒步枪",
+      "phase": "impact",
+      "file": "rifle-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.5666666666666668,
+      "firstHit": 0.4666666666666666,
+      "events": [
+        "fire",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 5.395500000000001
+      },
+      "projectiles": 1,
+      "projectileAge": 0.05
+    },
+    {
+      "id": "ember",
+      "mode": "blast",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "余烬榴弹",
+      "phase": "travel",
+      "file": "ember-travel.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.31666666666666665,
+      "events": [
+        "fire"
+      ],
+      "projectiles": 1,
+      "projectileAge": 0.26666666666666666
+    },
+    {
+      "id": "ember",
+      "mode": "blast",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "余烬榴弹",
+      "phase": "impact",
+      "file": "ember-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.966666666666668,
+      "firstHit": 0.8666666666666677,
+      "events": [
+        "fire",
+        "blast",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 215.38400000000001
+      },
+      "projectiles": 0
+    },
+    {
+      "id": "rime",
+      "mode": "blast",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "零度弹",
+      "phase": "travel",
+      "file": "rime-travel.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.31666666666666665,
+      "events": [
+        "fire"
+      ],
+      "projectiles": 1,
+      "projectileAge": 0.26666666666666666
+    },
+    {
+      "id": "rime",
+      "mode": "blast",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "零度弹",
+      "phase": "impact",
+      "file": "rime-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.9333333333333346,
+      "firstHit": 0.8333333333333343,
+      "events": [
+        "fire",
+        "blast",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 139.52
+      },
+      "projectiles": 0
+    },
+    {
+      "id": "needle",
+      "mode": "pierce",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "磁轨长钉",
+      "phase": "travel",
+      "file": "needle-travel.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.31666666666666665,
+      "events": [
+        "fire"
+      ],
+      "projectiles": 1,
+      "projectileAge": 0.26666666666666666
+    },
+    {
+      "id": "needle",
+      "mode": "pierce",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "磁轨长钉",
+      "phase": "impact",
+      "file": "needle-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.7666666666666674,
+      "firstHit": 0.6666666666666671,
+      "events": [
+        "fire",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 45.78
+      },
+      "projectiles": 1,
+      "projectileAge": 0.7166666666666672
+    },
+    {
+      "id": "pitch",
+      "mode": "zone",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "烈焰地带",
+      "phase": "form",
+      "file": "pitch-form.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.11666666666666665,
+      "firstHit": 0.11666666666666665,
+      "events": [
+        "blast",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 103.55000000000001
+      },
+      "projectiles": 0,
+      "zoneLife": 3.6333333333333337
+    },
+    {
+      "id": "pitch",
+      "mode": "zone",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "烈焰地带",
+      "phase": "impact",
+      "file": "pitch-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.21666666666666665,
+      "firstHit": 0.11666666666666665,
+      "events": [
+        "blast",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 103.55000000000001
+      },
+      "projectiles": 0,
+      "zoneLife": 3.533333333333334
+    },
+    {
+      "id": "pitch",
+      "mode": "zone",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "烈焰地带",
+      "phase": "sustain",
+      "file": "pitch-sustain.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.8000000000000008,
+      "firstHit": 0.11666666666666665,
+      "events": [
+        "blast",
+        "hit",
+        "burn"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 232.98750000000004
+      },
+      "projectiles": 0,
+      "zoneLife": 2.950000000000003
+    },
+    {
+      "id": "crawler",
+      "mode": "pierce",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "破门履带",
+      "phase": "travel",
+      "file": "crawler-travel.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 1.0500000000000012,
+      "events": [
+        "fire"
+      ],
+      "projectiles": 1,
+      "projectileAge": 1.0000000000000013
+    },
+    {
+      "id": "crawler",
+      "mode": "pierce",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "破门履带",
+      "phase": "impact",
+      "file": "crawler-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 1.4333333333333331,
+      "firstHit": 1.3333333333333335,
+      "events": [
+        "fire",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 45.562000000000005
+      },
+      "projectiles": 1,
+      "projectileAge": 1.3833333333333333
+    },
+    {
+      "id": "vortex",
+      "mode": "zone",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "旋涡炮",
+      "phase": "form",
+      "file": "vortex-form.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.11666666666666665,
+      "firstHit": 0.11666666666666665,
+      "events": [
+        "blast",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 98.10000000000001
+      },
+      "projectiles": 0,
+      "zoneLife": 4.133333333333334
+    },
+    {
+      "id": "vortex",
+      "mode": "zone",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "旋涡炮",
+      "phase": "impact",
+      "file": "vortex-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.21666666666666665,
+      "firstHit": 0.11666666666666665,
+      "events": [
+        "blast",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 98.10000000000001
+      },
+      "projectiles": 0,
+      "zoneLife": 4.033333333333334
+    },
+    {
+      "id": "vortex",
+      "mode": "zone",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "旋涡炮",
+      "phase": "sustain",
+      "file": "vortex-sustain.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.8000000000000008,
+      "firstHit": 0.11666666666666665,
+      "events": [
+        "blast",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 117.72000000000001
+      },
+      "projectiles": 0,
+      "zoneLife": 3.450000000000003
+    },
+    {
+      "id": "hail",
+      "mode": "zone",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "白霜阵列",
+      "phase": "form",
+      "file": "hail-form.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.11666666666666665,
+      "firstHit": 0.11666666666666665,
+      "events": [
+        "blast",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 125.35
+      },
+      "projectiles": 0,
+      "zoneLife": 3.8333333333333335
+    },
+    {
+      "id": "hail",
+      "mode": "zone",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "白霜阵列",
+      "phase": "impact",
+      "file": "hail-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.21666666666666665,
+      "firstHit": 0.11666666666666665,
+      "events": [
+        "blast",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 125.35
+      },
+      "projectiles": 0,
+      "zoneLife": 3.733333333333334
+    },
+    {
+      "id": "hail",
+      "mode": "zone",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "白霜阵列",
+      "phase": "sustain",
+      "file": "hail-sustain.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.8000000000000008,
+      "firstHit": 0.11666666666666665,
+      "events": [
+        "blast",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 265.74199999999996
+      },
+      "projectiles": 0,
+      "zoneLife": 3.1500000000000026
+    },
+    {
+      "id": "beam",
+      "mode": "beam",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "烈光切线",
+      "phase": "impact",
+      "file": "beam-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.16666666666666666,
+      "firstHit": 0.06666666666666667,
+      "events": [
+        "beam",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 222.36
+      },
+      "projectiles": 0
+    },
+    {
+      "id": "beam",
+      "mode": "beam",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "烈光切线",
+      "phase": "fade",
+      "file": "beam-fade.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.26666666666666666,
+      "firstHit": 0.06666666666666667,
+      "events": [
+        "beam",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 222.36
+      },
+      "projectiles": 0
+    },
+    {
+      "id": "lance",
+      "mode": "beam",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "跟踪光矛",
+      "phase": "impact",
+      "file": "lance-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.16666666666666666,
+      "firstHit": 0.06666666666666667,
+      "events": [
+        "beam",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 120.99000000000001
+      },
+      "projectiles": 0
+    },
+    {
+      "id": "lance",
+      "mode": "beam",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "跟踪光矛",
+      "phase": "fade",
+      "file": "lance-fade.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.26666666666666666,
+      "firstHit": 0.06666666666666667,
+      "events": [
+        "beam",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 120.99000000000001
+      },
+      "projectiles": 0
+    },
+    {
+      "id": "drone",
+      "mode": "salvo",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "蜂鸟机群",
+      "phase": "travel",
+      "file": "drone-travel.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.31666666666666665,
+      "events": [
+        "deploy"
+      ],
+      "projectiles": 4,
+      "projectileAge": 0.26666666666666666
+    },
+    {
+      "id": "drone",
+      "mode": "salvo",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "蜂鸟机群",
+      "phase": "impact",
+      "file": "drone-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.9333333333333346,
+      "firstHit": 0.8333333333333343,
+      "events": [
+        "deploy",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 34.33500000000001
+      },
+      "projectiles": 1,
+      "projectileAge": 0.8833333333333344
+    },
+    {
+      "id": "drop",
+      "mode": "blast",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "天际信标",
+      "phase": "travel",
+      "file": "drop-travel.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.41666666666666663,
+      "events": [],
+      "projectiles": 0,
+      "zoneLife": 0.5333333333333322
+    },
+    {
+      "id": "drop",
+      "mode": "blast",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "天际信标",
+      "phase": "impact",
+      "file": "drop-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 1.0500000000000012,
+      "firstHit": 0.9500000000000013,
+      "events": [
+        "blast",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 463.25
+      },
+      "projectiles": 0
+    },
+    {
+      "id": "shear",
+      "mode": "pierce",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "风切轮",
+      "phase": "travel",
+      "file": "shear-travel.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.31666666666666665,
+      "events": [
+        "fire"
+      ],
+      "projectiles": 1,
+      "projectileAge": 0.26666666666666666
+    },
+    {
+      "id": "shear",
+      "mode": "pierce",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "风切轮",
+      "phase": "impact",
+      "file": "shear-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.966666666666668,
+      "firstHit": 0.8666666666666677,
+      "events": [
+        "fire",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 33.79
+      },
+      "projectiles": 1,
+      "projectileAge": 0.9166666666666679
+    },
+    {
+      "id": "arc",
+      "mode": "chain",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "电弧跳跃",
+      "phase": "impact",
+      "file": "arc-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.16666666666666666,
+      "firstHit": 0.06666666666666667,
+      "events": [
+        "beam",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 140.828
+      },
+      "projectiles": 0
+    },
+    {
+      "id": "arc",
+      "mode": "chain",
+      "renderer": "webgl",
+      "seed": 1729,
+      "name": "电弧跳跃",
+      "phase": "fade",
+      "file": "arc-fade.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.26666666666666666,
+      "firstHit": 0.06666666666666667,
+      "events": [
+        "beam",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 140.828
+      },
+      "projectiles": 0
+    }
+  ],
+  "errors": [],
+  "resources": [],
+  "browser": "158.0.8127.109",
+  "airEngagement": [
+    {
+      "id": "crawler",
+      "phase": "underpass",
+      "file": "air-crawler-underpass.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.9166666666666679,
+      "events": [
+        "fire"
+      ],
+      "projectiles": 1,
+      "projectileAge": 0.8666666666666677,
+      "hp": {
+        "airborne": 800,
+        "ground": 855
+      }
+    },
+    {
+      "id": "crawler",
+      "phase": "impact",
+      "file": "air-crawler-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 1.3666666666666667,
+      "firstHit": 1.266666666666667,
+      "events": [
+        "fire",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 45.562000000000005
+      },
+      "projectiles": 1,
+      "projectileAge": 1.3166666666666669,
+      "hp": {
+        "airborne": 800,
+        "ground": 809.438
+      }
+    },
+    {
+      "id": "rifle",
+      "phase": "impact",
+      "file": "air-rifle-impact.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "time": 0.41666666666666663,
+      "firstHit": 0.31666666666666665,
+      "events": [
+        "fire",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 9.81
+      },
+      "projectiles": 0,
+      "hp": {
+        "airborne": 790.19,
+        "ground": 855
+      }
+    }
+  ],
+  "arcRange": {
+    "outside": {
+      "time": 0.18333333333333332,
+      "events": [],
+      "projectiles": 0,
+      "targetY": 828.5815642559651,
+      "triggerY": 853.3333333333334
+    },
+    "inside": {
+      "time": 1.3666666666666667,
+      "firstHit": 1.266666666666667,
+      "events": [
+        "beam",
+        "hit"
+      ],
+      "damage": {
+        "boss": 0,
+        "other": 41.42
+      },
+      "projectiles": 0,
+      "firstBeamY": 853.684746980607,
+      "targetY": 853.684746980607,
+      "triggerY": 853.3333333333334
+    },
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "calibration": {
+    "renderer": "webgl",
+    "lance": "触发范围 · 从画面上沿开始",
+    "crawler": "\n      破门履带 Lv.1 · 仅对地 · 冷却 5.24 秒\n      派出履带车碾压并击退地面敌人，车辆会从飞行敌人下方驶过。点燃 1.5 秒 · 每 0.5 秒造成灼烧伤害触发范围 · 画面下方 73%",
+    "support": {
+      "damage": 176.44920000000002,
+      "time": 1.0000000000000013,
+      "dps": "176",
+      "rows": [
+        "破门履带",
+        "哨戒步枪"
+      ]
+    },
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "file": "calibrated-lance-range.png"
+  },
+  "roster": {
+    "renderer": "webgl",
+    "seed": 1729,
+    "enemies": [
+      "drifter",
+      "runner",
+      "bulwark",
+      "cinder",
+      "frost",
+      "spitter",
+      "split",
+      "static",
+      "shield",
+      "lurker",
+      "leech",
+      "husk",
+      "alpha",
+      "warden",
+      "oracle",
+      "gate",
+      "furnace",
+      "mire",
+      "signal",
+      "winter",
+      "zero"
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "files": [
+      "enemy-roster.png",
+      "enemy-roster-walking.png"
+    ],
+    "time": 0.5166666666666666,
+    "travel": {
+      "drifter": 11.972287145597562,
+      "runner": 18.392209238164384,
+      "bulwark": 7.113967724195334,
+      "cinder": 12.839844185133643,
+      "frost": 8.849081803267495,
+      "spitter": 10.063661658617832,
+      "split": 11.451752921876619,
+      "static": 15.095492487927629,
+      "shield": 7.287479132102021,
+      "lurker": 14.05442404048398,
+      "leech": 7.9815247637322955,
+      "husk": 9.890150250711145,
+      "alpha": 15.269003895834317,
+      "warden": 6.593433500475271,
+      "oracle": 10.757707290246344,
+      "gate": 9.022593211175945,
+      "furnace": 7.460990540010471,
+      "mire": 10.931218698154794,
+      "signal": 0,
+      "winter": 6.940456316288646,
+      "zero": 11.798775737689994
+    }
+  },
+  "pass": true
+}

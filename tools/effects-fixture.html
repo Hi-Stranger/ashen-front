@@ -17,8 +17,9 @@
   <script type="module">
     import { createArena } from '../src/arena.js';
     import { Battle } from '../src/battle.js';
-    import { enemies, flightHeight, skillById, skillTriggerLine, stages } from '../src/config.js';
+    import { DEFENSE, enemies, flightHeight, skillById, skillTriggerLine, stages } from '../src/config.js';
     import { activeSkin, openProfile, stats } from '../src/profile.js';
+    import { damageView, overviewView } from '../src/views.js';
 
     const profile = openProfile({ getItem: () => null, setItem() {} }).data;
     const host = document.querySelector('#arena');
@@ -94,6 +95,31 @@
     }
 
     window.startSkill = start;
+    window.showCombatCalibration = async () => {
+      arena?.destroy();
+      const run = new Battle(stages[0], { ...stats(profile), coreLevels: { lance: 10, crawler: 10 }, gemTraits: { 'wall-support': 1 } }, 1729);
+      run.spawnIn = 99;
+      run.loadout.rifle.cooldown = 99;
+      const target = run.spawn('drifter', 360, DEFENSE - 12);
+      target.hp = target.maxHP = 800;
+      target.damage = Math.ceil(run.maxHP * .08);
+      run.defenseHit(target, 1 / 60);
+      for (let frame = 0; frame < 60; frame++) run.step(1 / 60);
+      const html = document.createElement('template');
+      html.innerHTML = damageView(run, 'all');
+      const support = { damage: run.damageBySkill.crawler?.other ?? 0, time: run.time,
+        dps: html.content.querySelector('.damage-total strong').textContent,
+        rows: [...html.content.querySelectorAll('.damage-row span:first-child')].map(({ textContent }) => textContent) };
+      run.loadout.lance = { level: 1 };
+      run.loadout.crawler = { level: 1 };
+      html.innerHTML = overviewView(run, 'skills', 'lance');
+      const lance = html.content.querySelector('[data-skill="lance"] .skill-trigger').textContent;
+      const crawler = html.content.querySelector('[data-skill="crawler"]').textContent;
+      run.pause();
+      arena = await createArena(host, run, activeSkin(profile), () => {}, () => {});
+      arena.previewRange(run.weaponSpec('lance'));
+      return { renderer: arena.renderer, lance, crawler, support };
+    };
     window.showRoster = async () => {
       arena?.destroy();
       const run = new Battle(stages[0], stats(profile), 1729);

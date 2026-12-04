@@ -1,0 +1,398 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "input": "touch",
+  "browser": "158.0.8127.109",
+  "effects": [
+    {
+      "quality": 0,
+      "damage": 4,
+      "range": 0
+    },
+    {
+      "quality": 1,
+      "damage": 8,
+      "range": 0
+    },
+    {
+      "quality": 2,
+      "damage": 12,
+      "range": 0
+    },
+    {
+      "quality": 3,
+      "damage": 16,
+      "range": 0
+    },
+    {
+      "quality": 4,
+      "damage": 20,
+      "range": 0
+    },
+    {
+      "quality": 5,
+      "damage": 24,
+      "range": 0
+    },
+    {
+      "quality": 6,
+      "damage": 28,
+      "range": 0
+    }
+  ],
+  "actions": [
+    "日礼包存档失败后重试、旧高计数保留至本地午夜并跨日刷新；六档钻石首领、重载及跨日复领",
+    "close",
+    "shop-odds standard",
+    "close",
+    "shop-draw standard single",
+    "shop-draw brilliant ten",
+    "shop-draw standard single",
+    "shop-back",
+    "shop-draw standard single",
+    "shop-draw standard ten",
+    "shop-draw standard ten",
+    "shop-pack 1",
+    "shop-pack 5",
+    "shop-pack 10",
+    "close",
+    "shop-pack 15",
+    "shop-offer regularReagent",
+    "shop-offer blueprint",
+    "shop-offer manual",
+    "shop-offer recruit",
+    "shop-offer defense",
+    "shop-offer supplement",
+    "shop-offer construction",
+    "shop-offer powder",
+    "shop-offer weapon",
+    "shop-offer coins-500",
+    "shop-offer coins-500",
+    "buy-supply parts",
+    "shop-tab diamonds",
+    "shop-offer diamonds-60",
+    "shop-offer diamonds-60",
+    "shop-tab special",
+    "shop-offer daily-stamina-6",
+    "体力视频在本地午夜前开始，跨日继续播放，完整播放后计入新一天",
+    "shop-offer daily-forge-30",
+    "shop-offer daily-reagent-6",
+    "shop-offer daily-stamina-30",
+    "bag-tab parts",
+    "shop-item stamina",
+    "shop-use-stamina",
+    "两档体力礼包共发 36 份材料，背包使用一份后体力为 31/30",
+    "bag-tab gems",
+    "gem legacy-legendary",
+    "gem-lock legacy-legendary",
+    "reroll-preview legacy-legendary",
+    "reroll-material regularReagent",
+    "close",
+    "reroll-rules",
+    "reroll-rule-page 0",
+    "reroll-rule-page 1",
+    "reroll-rule-page 2",
+    "close",
+    "gem-wishes legacy-legendary",
+    "gem-wishes-reset legacy-legendary",
+    "gem-wishes-confirm legacy-legendary",
+    "gem-reroll legacy-legendary",
+    "reroll-material reagent",
+    "reroll-choose legacy-legendary",
+    "close",
+    "reroll-choose legacy-legendary",
+    "gem-reroll-universal legacy-legendary",
+    "gem legacy-excellent",
+    "close",
+    "core-skill arc",
+    "core-tune arc",
+    "close",
+    "core-skill ember",
+    "core-tune ember",
+    "close",
+    "shop-tab diamonds",
+    "shop-tab resources",
+    "shop-draw brilliant single",
+    "shop-reward-gem 9e3b9cec-0a0e-45ed-a273-ab535f9ac10f",
+    "shop-draw brilliant single",
+    "shop-draw brilliant single",
+    "shop-look astral",
+    "core-skin astral",
+    "close",
+    "shop-draw brilliant single",
+    "shop-look arc",
+    "outfit-activate arc",
+    "outfit-upgrade arc",
+    "skin arc",
+    "close",
+    "shop-draw brilliant single",
+    "shop-look arc",
+    "outfit-upgrade arc",
+    "close",
+    "launch",
+    "十连闭箱、光柱、逐张揭晓及重复点击；单抽跳过与自然结束",
+    "视频失效不扣次数；两个宝箱完整播放后独立记次、免费抽奖并重载保留",
+    "取消重置保留存档 · 确认重置回到第 1 关"
+  ],
+  "screenshots": [
+    {
+      "name": "daily-reset-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "chests-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "wallet-scrolled-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "brilliant-odds-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "ten-draw-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "level-pack-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "item-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "materials-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "diamonds-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "special-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "legendary-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "reroll-regular-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "reroll-rules-1-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "reroll-rules-2-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "reroll-rules-3-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "affix-settings-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "reroll-reagent-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "reroll-universal-picker-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "reroll-universal-picker-320",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      }
+    },
+    {
+      "name": "reroll-universal-rolling-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "reroll-universal-result-320",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      }
+    },
+    {
+      "name": "reroll-universal-result-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "excellent-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "core-arc-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "core-ember-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "brilliant-draw-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "draw-gem-detail-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "outfit-stars-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "chests-320",
+      "viewport": {
+        "width": 320,
+        "height": 720
+      }
+    },
+    {
+      "name": "opening-charge-320",
+      "viewport": {
+        "width": 320,
+        "height": 720
+      }
+    },
+    {
+      "name": "opening-burst-320",
+      "viewport": {
+        "width": 320,
+        "height": 720
+      }
+    },
+    {
+      "name": "opening-reveal-320",
+      "viewport": {
+        "width": 320,
+        "height": 720
+      }
+    },
+    {
+      "name": "ten-draw-320",
+      "viewport": {
+        "width": 320,
+        "height": 720
+      }
+    },
+    {
+      "name": "chests-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "rewarded-video-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "reset-save-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  ],
+  "errors": [],
+  "resources": [],
+  "shopVisibleMs": 141,
+  "battleOutfit": "webgl",
+  "singleOpeningMs": 2394
+}

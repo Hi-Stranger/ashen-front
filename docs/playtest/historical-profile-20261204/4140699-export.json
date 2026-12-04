@@ -1,0 +1,276 @@
+{
+  "scrap": 70,
+  "intel": 0,
+  "xp": 0,
+  "unlocked": 1,
+  "cleared": {},
+  "upgrades": {},
+  "equipped": {
+    "head": "d314d628-d213-4b7c-8e32-85453faf428f"
+  },
+  "gear": [
+    {
+      "id": "d314d628-d213-4b7c-8e32-85453faf428f",
+      "gem": false,
+      "slot": "head",
+      "quality": 1,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "health",
+          "value": 0.158
+        }
+      ],
+      "sockets": [
+        "f9f0087a-ebd8-4004-9087-69b13c72893c",
+        "4999a940-86f8-4e86-9c11-96584c7761df"
+      ]
+    },
+    {
+      "id": "1b37bfe1-fe59-4fbb-a255-31009c07f0a5",
+      "gem": false,
+      "slot": "chest",
+      "quality": 0,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "fire",
+          "value": 0.13
+        }
+      ],
+      "sockets": []
+    },
+    {
+      "id": "f94f9792-9c15-49c0-a339-4863210cde28",
+      "gem": false,
+      "slot": "legs",
+      "quality": 0,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "wind",
+          "value": 0.13
+        }
+      ],
+      "sockets": []
+    },
+    {
+      "id": "76b01f3f-9410-44a6-a9b9-f1da6df64c44",
+      "gem": false,
+      "slot": "arms",
+      "quality": 0,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "fire",
+          "value": 0.13
+        }
+      ],
+      "sockets": []
+    },
+    {
+      "id": "54e6c89d-bdba-4c51-936d-2048a9300747",
+      "gem": false,
+      "slot": "hands",
+      "quality": 0,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "power",
+          "value": 0.09
+        }
+      ],
+      "sockets": []
+    },
+    {
+      "id": "03d10d5c-3848-4205-b301-bfd3fc87b52c",
+      "gem": false,
+      "slot": "feet",
+      "quality": 0,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "fire",
+          "value": 0.13
+        }
+      ],
+      "sockets": []
+    }
+  ],
+  "gems": [
+    {
+      "id": "f9f0087a-ebd8-4004-9087-69b13c72893c",
+      "gem": true,
+      "slot": "head",
+      "quality": 3,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "power",
+          "skill": "pitch",
+          "value": 0.16
+        }
+      ]
+    },
+    {
+      "id": "56c128f5-0a42-4582-82d6-1ae8279884b1",
+      "gem": true,
+      "slot": "feet",
+      "quality": 2,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "wind",
+          "value": 0.2132
+        }
+      ]
+    },
+    {
+      "id": "1746fcdd-a082-4cff-b5af-502f4ff58b05",
+      "gem": true,
+      "slot": "hands",
+      "quality": 1,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "power",
+          "skill": "crawler",
+          "value": 0.08
+        }
+      ]
+    },
+    {
+      "id": "4999a940-86f8-4e86-9c11-96584c7761df",
+      "gem": true,
+      "slot": null,
+      "quality": 0,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "cooldown",
+          "value": 0.065
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "c1139181-91e8-4001-82e4-63fcd873962d",
+      "gem": true,
+      "slot": null,
+      "quality": 0,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "health",
+          "value": 0.12
+        }
+      ]
+    },
+    {
+      "id": "6cb6bd37-be32-4841-b4fa-5e9c6bda98c9",
+      "gem": true,
+      "slot": null,
+      "quality": 0,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "power",
+          "skill": "drone",
+          "value": 0.04
+        }
+      ]
+    },
+    {
+      "id": "41835d20-9505-449d-9a0e-380fe6c70dd9",
+      "gem": true,
+      "slot": null,
+      "quality": 0,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "fire",
+          "value": 0.13
+        }
+      ]
+    },
+    {
+      "id": "8d66831e-ecbf-47d1-8da0-a9bd9e7a5536",
+      "gem": true,
+      "slot": null,
+      "quality": 0,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "power",
+          "skill": "lance",
+          "value": 0.04
+        }
+      ]
+    },
+    {
+      "id": "5401bd34-3ec1-4488-91d2-64d44015f7a5",
+      "gem": true,
+      "slot": null,
+      "quality": 0,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "critDamage",
+          "value": 0.15
+        }
+      ]
+    }
+  ],
+  "seen": [],
+  "claimed": [],
+  "skin": "field",
+  "speed": 1,
+  "muted": false,
+  "wins": 0,
+  "kills": 0,
+  "attempts": 0,
+  "parts": 7,
+  "chips": 4,
+  "rifleLevel": 0,
+  "coreLevels": {},
+  "coreSkin": "standard",
+  "supplyClaimed": true,
+  "loadout": 1,
+  "reserve": {
+    "head": "d314d628-d213-4b7c-8e32-85453faf428f",
+    "chest": "1b37bfe1-fe59-4fbb-a255-31009c07f0a5",
+    "legs": "f94f9792-9c15-49c0-a339-4863210cde28",
+    "arms": "76b01f3f-9410-44a6-a9b9-f1da6df64c44",
+    "hands": "54e6c89d-bdba-4c51-936d-2048a9300747",
+    "feet": "03d10d5c-3848-4205-b301-bfd3fc87b52c"
+  },
+  "shop": {
+    "diamonds": 120,
+    "standardKeys": 0,
+    "brilliantKeys": 2,
+    "coins": 200,
+    "levelPackBought": false,
+    "streaks": {},
+    "materials": {
+      "stamina": 36
+    },
+    "looks": {},
+    "diamondBonuses": {
+      "diamonds-60": true
+    },
+    "levelPacks": {},
+    "daily": {
+      "day": "2026-12-04",
+      "draws": {},
+      "purchases": {
+        "daily-coins-200": 1,
+        "daily-stamina-6": 1,
+        "daily-stamina-30": 1,
+        "daily-brilliantKeys-2": 1
+      }
+    }
+  },
+  "gemWishes": [],
+  "currencyGrantReceived": false,
+  "currencyResetReceived": true
+}

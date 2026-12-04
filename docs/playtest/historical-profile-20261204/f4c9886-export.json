@@ -1,0 +1,63 @@
+{
+  "scrap": 445,
+  "intel": 1,
+  "xp": 66,
+  "unlocked": 2,
+  "cleared": {
+    "1": 3
+  },
+  "upgrades": {
+    "firepower": 1
+  },
+  "equipped": {
+    "hands": "108e927a-1d17-46ea-9959-f9f3259c12f5"
+  },
+  "gear": [
+    {
+      "id": "108e927a-1d17-46ea-9959-f9f3259c12f5",
+      "gem": false,
+      "slot": "hands",
+      "quality": 1,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "cooldown",
+          "value": 0.086
+        }
+      ],
+      "socket": "2676ad9a-25c2-458c-9117-2190d63840a8"
+    }
+  ],
+  "gems": [
+    {
+      "id": "2676ad9a-25c2-458c-9117-2190d63840a8",
+      "gem": true,
+      "slot": null,
+      "quality": 0,
+      "level": 0,
+      "affixes": [
+        {
+          "stat": "fire",
+          "value": 0.13
+        }
+      ],
+      "socket": null
+    }
+  ],
+  "seen": [
+    "drifter",
+    "runner",
+    "alpha",
+    "warden",
+    "gate"
+  ],
+  "claimed": [
+    "first"
+  ],
+  "skin": "field",
+  "speed": 2,
+  "muted": false,
+  "wins": 1,
+  "kills": 48,
+  "attempts": 1
+}

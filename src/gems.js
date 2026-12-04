@@ -11,6 +11,7 @@ const primaryScale = [1, 1.32, 1.64, 1.96, 2.28, 2.60, 2.92];
 const pick = (options, random) => options[Math.floor(random() * options.length)];
 
 export const gemAffixKey = (affix) => affix.trait ?? (affix.skill ? `skill:${affix.skill}` : `stat:${affix.stat}`);
+export const isRareGem = (gem) => gem.affixes.some((affix) => Boolean(affix.trait));
 
 export function gemAffixText(affix) {
   if (affix.trait) return gemTraits[affix.trait].text;
@@ -48,8 +49,15 @@ export function rollGemAffixes(quality, random, exclude) {
 }
 
 export function migrateGem(gem) {
-  const primary = gem.affixes?.find((affix) => affix.skill && affix.value > 0) ?? gem.affixes?.[0] ?? { stat: 'power' };
-  return { ...gem, affixes: gemAffixes(gem.quality, primary) };
+  const saved = Array.isArray(gem.affixes) ? gem.affixes.filter((affix) => affix && (
+    affix.trait ? Object.hasOwn(gemTraits, affix.trait) : Number.isFinite(affix.value) && (
+      statPrimaries.some(({ stat }) => stat === affix.stat) && (!affix.skill || Object.hasOwn(skillById, affix.skill))
+    )
+  )) : [];
+  const quality = Number.isInteger(gem.quality) && gem.quality >= 0 && gem.quality < gemQuality.length ? gem.quality : 0;
+  if (saved.length === 1) return { ...gem, quality, affixes: saved };
+  const primary = saved.find((affix) => affix.skill && affix.value > 0) ?? saved[0] ?? { stat: 'power' };
+  return { ...gem, quality, affixes: gemAffixes(quality, primary) };
 }
 
 export function refreshGemSkill(gem, random) {

@@ -9,6 +9,22 @@ const palettes = {
   ember: { sun: '#d9a288', body: '#a06151', shadow: '#704840', edge: '#472f31', hem: '#4d3a3b', accent: '#dba262' },
   dusk: { sun: '#bfabd1', body: '#806b9b', shadow: '#534464', edge: '#3c3049', hem: '#4d415f', accent: '#e1a5ed' },
 };
+const outfitPalettes = {
+  pitch: ['#bc8b58', '#73473b', '#392b2d', '#ffb85a'],
+  crawler: ['#b0ad83', '#686b52', '#373d34', '#e8ca75'],
+  vortex: ['#82ada8', '#37666c', '#253f4e', '#77e3cc'],
+  hail: ['#c6dce3', '#647e9e', '#384e72', '#dbf4ff'],
+  beam: ['#d9bc76', '#77613d', '#484451', '#ffe185'],
+  lance: ['#b694a8', '#73526b', '#40334b', '#f1c5dc'],
+  drone: ['#e0a873', '#9d633e', '#4f423c', '#ffe089'],
+  drop: ['#a7b398', '#5e735a', '#3d4e48', '#edcfa1'],
+  shear: ['#9cb6ad', '#546b6b', '#3b4554', '#9be6d4'],
+  arc: ['#9c9dca', '#555b8b', '#36344d', '#aebeff'],
+};
+for (const [id, [sun, body, shadow, accent]] of Object.entries(outfitPalettes)) {
+  palettes[id] = { sun, body, shadow, edge: '#302a33', hem: shadow, accent, 'helmet-display': 'inline' };
+}
+const requested = process.argv.slice(2);
 const artwork = await readFile(new URL('./scout-rear.svg', import.meta.url), 'utf8');
 const art = new URL('../public/art/', import.meta.url);
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -17,6 +33,7 @@ try {
   const page = await browser.newPage();
   const turns = Array.from({ length: scoutArt.steps + 1 }, (_, pose) => scoutTurn(pose));
   for (const [skin, colors] of Object.entries(palettes)) {
+    if (requested.length && !requested.includes(skin)) continue;
     const declarations = Object.entries(colors).map(([name, value]) => `--${name}:${value}`).join(';');
     const svg = artwork.replace('/* palette */', `svg{${declarations}}`);
     const dataUrl = await page.evaluate(async ({ svg, turns, art }) => {

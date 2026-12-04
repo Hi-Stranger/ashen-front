@@ -1,0 +1,450 @@
+{
+  "build": "Vite production builds from Git and current workspace",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "input": "touch (Chrome emulation)",
+  "clockUtc": "2026-12-04T04:00:00Z",
+  "cases": {
+    "4140699": {
+      "inputs": [
+        "旧版打开商城",
+        "旧版领取新兵补给",
+        "旧版打开钻石商城",
+        "旧版选择免费礼包 diamonds-60",
+        "旧版确认领取 diamonds-60",
+        "旧版打开特惠礼包",
+        "旧版选择免费礼包 daily-coins-200",
+        "旧版确认领取 daily-coins-200",
+        "旧版选择免费礼包 daily-stamina-6",
+        "旧版确认领取 daily-stamina-6",
+        "旧版选择免费礼包 daily-stamina-30",
+        "旧版确认领取 daily-stamina-30",
+        "旧版选择免费礼包 daily-brilliantKeys-2",
+        "旧版确认领取 daily-brilliantKeys-2",
+        "旧版打开角色",
+        "旧版打开备用装备方案",
+        "旧版切换至备用装备方案",
+        "旧版打开装备背包",
+        "旧版选择头盔",
+        "旧版装备头盔",
+        "旧版关闭装备详情",
+        "旧版打开锻造",
+        "旧版在锻造选中头盔",
+        "旧版选择升品",
+        "旧版升品至二阶以打开第二个孔位",
+        "旧版退出锻造",
+        "旧版打开宝石背包",
+        "旧版打开头盔宝石",
+        "旧版选择镶嵌孔位",
+        "旧版将宝石镶嵌至头盔",
+        "旧版关闭第一枚宝石详情",
+        "旧版打开通用宝石",
+        "旧版打开通用宝石的镶嵌孔位",
+        "旧版镶嵌到头盔的第二个孔位",
+        "旧版锁定第二枚宝石",
+        "旧版关闭宝石详情",
+        "旧版打开设置以导出存档",
+        "旧版导出存档",
+        "新版打开角色",
+        "新版查看迁移后的孔位",
+        "新版关闭装备详情",
+        "新版打开材料背包",
+        "新版查看体力补给",
+        "新版使用一份旧体力补给",
+        "新版打开商城",
+        "新版打开特惠礼包",
+        "新版返回战斗大厅",
+        "新版打开设置",
+        "新版切换音效以写档",
+        "新版关闭设置",
+        "再次刷新"
+      ],
+      "checks": [
+        "存档由旧版真实操作生成，下载原件与 LocalStorage 一致。切换静态文件后在相同地址和同一浏览器上下文刷新，未注入档案。",
+        "已对比保护字段、装备孔位、宝石及新体力字段；有商城的旧档逐字段对比商城对象。",
+        "经新版界面操作保存后刷新，逐字段比较 LocalStorage 与刷新前一致。"
+      ],
+      "screenshots": [
+        "4140699-old-multiple-sockets.jpg",
+        "4140699-current-socket.jpg",
+        "4140699-current-stamina.jpg",
+        "4140699-current-daily-limits.jpg"
+      ],
+      "errors": [],
+      "resources": [],
+      "before": {
+        "wins": 0,
+        "cleared": {},
+        "unlocked": 1,
+        "claimed": [],
+        "scrap": 70,
+        "intel": 0,
+        "xp": 0,
+        "speed": 1,
+        "gearCount": 6,
+        "gemsCount": 9,
+        "loadout": 1,
+        "equipped": {
+          "head": "d314d628-d213-4b7c-8e32-85453faf428f"
+        },
+        "reserve": {
+          "head": "d314d628-d213-4b7c-8e32-85453faf428f",
+          "chest": "1b37bfe1-fe59-4fbb-a255-31009c07f0a5",
+          "legs": "f94f9792-9c15-49c0-a339-4863210cde28",
+          "arms": "76b01f3f-9410-44a6-a9b9-f1da6df64c44",
+          "hands": "54e6c89d-bdba-4c51-936d-2048a9300747",
+          "feet": "03d10d5c-3848-4205-b301-bfd3fc87b52c"
+        },
+        "sockets": [
+          {
+            "gear": "d314d628-d213-4b7c-8e32-85453faf428f",
+            "sockets": [
+              "f9f0087a-ebd8-4004-9087-69b13c72893c",
+              "4999a940-86f8-4e86-9c11-96584c7761df"
+            ]
+          }
+        ],
+        "shop": {
+          "diamonds": 120,
+          "standardKeys": 0,
+          "brilliantKeys": 2,
+          "coins": 200,
+          "levelPackBought": false,
+          "streaks": {},
+          "materials": {
+            "stamina": 36
+          },
+          "looks": {},
+          "diamondBonuses": {
+            "diamonds-60": true
+          },
+          "levelPacks": {},
+          "daily": {
+            "day": "2026-12-04",
+            "draws": {},
+            "purchases": {
+              "daily-coins-200": 1,
+              "daily-stamina-6": 1,
+              "daily-stamina-30": 1,
+              "daily-brilliantKeys-2": 1
+            }
+          }
+        }
+      },
+      "sourceExport": "4140699-export.json",
+      "migrationLoadMs": 127,
+      "afterMigration": {
+        "wins": 0,
+        "cleared": {},
+        "unlocked": 1,
+        "claimed": [],
+        "scrap": 70,
+        "intel": 0,
+        "xp": 0,
+        "speed": 1,
+        "gearCount": 6,
+        "gemsCount": 9,
+        "loadout": 1,
+        "equipped": {
+          "head": "d314d628-d213-4b7c-8e32-85453faf428f"
+        },
+        "reserve": {
+          "head": "d314d628-d213-4b7c-8e32-85453faf428f",
+          "chest": "1b37bfe1-fe59-4fbb-a255-31009c07f0a5",
+          "legs": "f94f9792-9c15-49c0-a339-4863210cde28",
+          "arms": "76b01f3f-9410-44a6-a9b9-f1da6df64c44",
+          "hands": "54e6c89d-bdba-4c51-936d-2048a9300747",
+          "feet": "03d10d5c-3848-4205-b301-bfd3fc87b52c"
+        },
+        "sockets": [
+          {
+            "gear": "d314d628-d213-4b7c-8e32-85453faf428f",
+            "sockets": [
+              "f9f0087a-ebd8-4004-9087-69b13c72893c",
+              "4999a940-86f8-4e86-9c11-96584c7761df"
+            ]
+          }
+        ],
+        "shop": {
+          "diamonds": 120,
+          "standardKeys": 0,
+          "brilliantKeys": 2,
+          "coins": 200,
+          "levelPackBought": false,
+          "streaks": {},
+          "materials": {
+            "stamina": 36
+          },
+          "looks": {},
+          "diamondBonuses": {
+            "diamonds-60": true
+          },
+          "levelPacks": {},
+          "daily": {
+            "day": "2026-12-04",
+            "draws": {},
+            "purchases": {
+              "daily-coins-200": 1,
+              "daily-stamina-6": 1,
+              "daily-stamina-30": 1,
+              "daily-brilliantKeys-2": 1
+            }
+          },
+          "brilliantGemStreaks": {}
+        },
+        "stamina": 30,
+        "staminaUpdatedAt": 1796356800000
+      },
+      "afterReload": {
+        "wins": 0,
+        "cleared": {},
+        "unlocked": 1,
+        "claimed": [],
+        "scrap": 70,
+        "intel": 0,
+        "xp": 0,
+        "speed": 1,
+        "gearCount": 6,
+        "gemsCount": 9,
+        "loadout": 1,
+        "equipped": {
+          "head": "d314d628-d213-4b7c-8e32-85453faf428f"
+        },
+        "reserve": {
+          "head": "d314d628-d213-4b7c-8e32-85453faf428f",
+          "chest": "1b37bfe1-fe59-4fbb-a255-31009c07f0a5",
+          "legs": "f94f9792-9c15-49c0-a339-4863210cde28",
+          "arms": "76b01f3f-9410-44a6-a9b9-f1da6df64c44",
+          "hands": "54e6c89d-bdba-4c51-936d-2048a9300747",
+          "feet": "03d10d5c-3848-4205-b301-bfd3fc87b52c"
+        },
+        "sockets": [
+          {
+            "gear": "d314d628-d213-4b7c-8e32-85453faf428f",
+            "sockets": [
+              "f9f0087a-ebd8-4004-9087-69b13c72893c",
+              "4999a940-86f8-4e86-9c11-96584c7761df"
+            ]
+          }
+        ],
+        "shop": {
+          "diamonds": 120,
+          "standardKeys": 0,
+          "brilliantKeys": 2,
+          "coins": 200,
+          "levelPackBought": false,
+          "streaks": {},
+          "materials": {
+            "stamina": 35
+          },
+          "looks": {},
+          "diamondBonuses": {
+            "diamonds-60": true
+          },
+          "levelPacks": {},
+          "daily": {
+            "day": "2026-12-04",
+            "draws": {},
+            "purchases": {
+              "daily-coins-200": 1,
+              "daily-stamina-6": 1,
+              "daily-stamina-30": 1,
+              "daily-brilliantKeys-2": 1
+            }
+          },
+          "brilliantGemStreaks": {}
+        },
+        "stamina": 31,
+        "staminaUpdatedAt": 1796356800000
+      },
+      "pass": true
+    },
+    "f4c9886": {
+      "inputs": [
+        "旧版进入基地",
+        "旧版升级火力设施",
+        "旧版返回战役",
+        "旧版打开设置",
+        "旧版设置 2×",
+        "旧版关闭设置",
+        "旧版出战第 1 关",
+        "旧版选牌 新技能烈焰地带生成火区，持续灼伤踏入的敌人。1",
+        "旧版选牌 新技能磁轨长钉长钉直线贯穿多个目标。3",
+        "旧版选牌 新技能余烬榴弹命中时引爆，点燃范围内的感染者。2",
+        "旧版选牌 新技能烈光切线以热光束贯穿一条直线。1",
+        "旧版选牌 新技能电弧跳跃电弧在相邻感染者之间多次跳跃。1",
+        "旧版选牌 等级强化烈焰地带升至 Lv.2 · 提高伤害与攻速3",
+        "旧版选牌 等级强化磁轨长钉升至 Lv.2 · 提高伤害与攻速1",
+        "旧版返回指挥部",
+        "旧版打开装备",
+        "旧版打开掉落装备",
+        "旧版装备首关掉落",
+        "旧版镶嵌首关晶体",
+        "旧版关闭装备详情",
+        "旧版打开档案",
+        "旧版领取首胜成就",
+        "旧版打开设置以导出存档",
+        "旧版导出存档",
+        "新版打开角色",
+        "新版查看迁移后的孔位",
+        "新版关闭装备详情",
+        "新版回到战斗大厅",
+        "新版返回已通关的第 1 关",
+        "新版打开设置",
+        "新版切换音效以写档",
+        "新版关闭设置",
+        "再次刷新"
+      ],
+      "checks": [
+        "存档由旧版真实操作生成，下载原件与 LocalStorage 一致。切换静态文件后在相同地址和同一浏览器上下文刷新，未注入档案。",
+        "已对比保护字段、装备孔位、宝石及新体力字段；有商城的旧档逐字段对比商城对象。",
+        "经新版界面操作保存后刷新，逐字段比较 LocalStorage 与刷新前一致。"
+      ],
+      "screenshots": [
+        "f4c9886-old-battle.jpg",
+        "f4c9886-old-single-socket.jpg",
+        "f4c9886-current-socket.jpg",
+        "f4c9886-current-first-clear.jpg"
+      ],
+      "errors": [],
+      "resources": [],
+      "seed": 1050923446,
+      "oldDeploymentMs": 268,
+      "frameStats": {
+        "samples": 60,
+        "p95Ms": 17
+      },
+      "victory": "防线守住了 边境检查站 · 00:57 · 击败 48 名敌人 +180 合金 +1 情报 +66 经验 精良手套 制式晶体 返回指挥部 下一关",
+      "before": {
+        "wins": 1,
+        "cleared": {
+          "1": 3
+        },
+        "unlocked": 2,
+        "claimed": [
+          "first"
+        ],
+        "scrap": 445,
+        "intel": 1,
+        "xp": 66,
+        "speed": 2,
+        "gearCount": 1,
+        "gemsCount": 1,
+        "equipped": {
+          "hands": "108e927a-1d17-46ea-9959-f9f3259c12f5"
+        },
+        "sockets": [
+          {
+            "gear": "108e927a-1d17-46ea-9959-f9f3259c12f5",
+            "socket": "2676ad9a-25c2-458c-9117-2190d63840a8"
+          }
+        ]
+      },
+      "sourceExport": "f4c9886-export.json",
+      "migrationLoadMs": 174,
+      "afterMigration": {
+        "wins": 1,
+        "cleared": {
+          "1": 3
+        },
+        "unlocked": 2,
+        "claimed": [
+          "first"
+        ],
+        "scrap": 445,
+        "intel": 1,
+        "xp": 66,
+        "speed": 2,
+        "gearCount": 1,
+        "gemsCount": 1,
+        "loadout": 0,
+        "equipped": {
+          "hands": "108e927a-1d17-46ea-9959-f9f3259c12f5"
+        },
+        "reserve": {},
+        "sockets": [
+          {
+            "gear": "108e927a-1d17-46ea-9959-f9f3259c12f5",
+            "sockets": [
+              "2676ad9a-25c2-458c-9117-2190d63840a8"
+            ]
+          }
+        ],
+        "shop": {
+          "diamonds": 0,
+          "standardKeys": 0,
+          "brilliantKeys": 0,
+          "coins": 0,
+          "levelPackBought": false,
+          "streaks": {},
+          "brilliantGemStreaks": {},
+          "materials": {},
+          "looks": {},
+          "diamondBonuses": {},
+          "levelPacks": {},
+          "daily": {
+            "day": "",
+            "draws": {},
+            "purchases": {}
+          }
+        },
+        "stamina": 30,
+        "staminaUpdatedAt": 1796356800000
+      },
+      "afterReload": {
+        "wins": 1,
+        "cleared": {
+          "1": 3
+        },
+        "unlocked": 2,
+        "claimed": [
+          "first"
+        ],
+        "scrap": 445,
+        "intel": 1,
+        "xp": 66,
+        "speed": 2,
+        "gearCount": 1,
+        "gemsCount": 1,
+        "loadout": 0,
+        "equipped": {
+          "hands": "108e927a-1d17-46ea-9959-f9f3259c12f5"
+        },
+        "reserve": {},
+        "sockets": [
+          {
+            "gear": "108e927a-1d17-46ea-9959-f9f3259c12f5",
+            "sockets": [
+              "2676ad9a-25c2-458c-9117-2190d63840a8"
+            ]
+          }
+        ],
+        "shop": {
+          "diamonds": 0,
+          "standardKeys": 0,
+          "brilliantKeys": 0,
+          "coins": 0,
+          "levelPackBought": false,
+          "streaks": {},
+          "brilliantGemStreaks": {},
+          "materials": {},
+          "looks": {},
+          "diamondBonuses": {},
+          "levelPacks": {},
+          "daily": {
+            "day": "",
+            "draws": {},
+            "purchases": {}
+          }
+        },
+        "stamina": 30,
+        "staminaUpdatedAt": 1796356800000
+      },
+      "pass": true
+    }
+  },
+  "pass": true,
+  "browser": "158.0.8127.109"
+}

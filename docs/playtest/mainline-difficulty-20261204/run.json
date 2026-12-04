@@ -1,0 +1,310 @@
+{
+  "build": "Vite production build",
+  "pass": true,
+  "cases": {
+    "defeat": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "seed": 6,
+      "renderer": "webgl",
+      "inputs": [
+        "精英",
+        "成功通关",
+        "50% 血量通关",
+        "完美通关",
+        "游戏设置",
+        "2×",
+        "关闭",
+        "开始战斗",
+        {
+          "choice": 1,
+          "position": 2,
+          "label": "等级强化 哨戒步枪 升至 Lv.2 · 提高伤害与攻速"
+        },
+        {
+          "choice": 2,
+          "position": 3,
+          "label": "互斥词条 哨戒步枪 · 高载 本局该技能额外获得 27% 伤害。"
+        },
+        {
+          "choice": 3,
+          "position": 1,
+          "label": "新技能 风切轮 投出风轮切割并击退一列敌人。"
+        },
+        {
+          "choice": 4,
+          "position": 3,
+          "label": "等级强化 风切轮 升至 Lv.2 · 提高伤害与攻速"
+        },
+        "再试一次",
+        "暂停",
+        "退出行动",
+        "确认退出"
+      ],
+      "checks": [
+        "普通标记保持选中，点精英和三档达成记录后没有弹窗、出战或存档变化",
+        "结算界面保持 1800ms 后完整存档一致",
+        "失败进度未解锁第二关，重试启动同一关，退出并重载后存档等于失败结算时"
+      ],
+      "startupMs": 286,
+      "deploymentMs": 384,
+      "result": "防线失守",
+      "resultNote": "边境检查站 · 00:54 · 击败 44 名敌人",
+      "rewards": [
+        "+57 合金",
+        "+0 情报",
+        "+28 经验"
+      ],
+      "delta": {
+        "attempts": 1,
+        "wins": 0,
+        "kills": 44,
+        "scrap": 57,
+        "intel": 0,
+        "xp": 28,
+        "parts": 0,
+        "chips": 0,
+        "diamonds": 0,
+        "blueprints": 0,
+        "coins": 0,
+        "gear": 0,
+        "gems": 0
+      }
+    },
+    "victory": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "seed": 1,
+      "renderer": "webgl",
+      "inputs": [
+        "精英",
+        "成功通关",
+        "50% 血量通关",
+        "完美通关",
+        "游戏设置",
+        "2×",
+        "关闭",
+        "开始战斗",
+        "Escape",
+        "Escape",
+        {
+          "choice": 1,
+          "position": 1,
+          "label": "新技能 余烬榴弹 榴弹直击时击退并点燃目标，爆炸波及周围感染者。 1"
+        },
+        {
+          "choice": 2,
+          "position": 1,
+          "label": "新技能 旋涡炮 用持续旋流牵制目标并造成伤害。 1"
+        },
+        {
+          "choice": 3,
+          "position": 1,
+          "label": "新技能 零度弹 霜弹爆裂并使群体减速和冻结。 1"
+        },
+        {
+          "choice": 4,
+          "position": 1,
+          "label": "新技能 风切轮 投出风轮切割并击退一列敌人。 1"
+        },
+        {
+          "choice": 5,
+          "position": 1,
+          "label": "等级强化 哨戒步枪 升至 Lv.2 · 提高伤害与攻速 1"
+        },
+        {
+          "choice": 6,
+          "position": 1,
+          "label": "等级强化 旋涡炮 升至 Lv.2 · 提高伤害与攻速 1"
+        },
+        {
+          "choice": 7,
+          "position": 1,
+          "label": "新技能 蜂鸟机群 无人机向多个目标发射小型弹丸。 1"
+        },
+        {
+          "choice": 8,
+          "position": 1,
+          "label": "等级强化 哨戒步枪 升至 Lv.3 · 提高伤害与攻速 1"
+        },
+        {
+          "choice": 9,
+          "position": 1,
+          "label": "等级强化 零度弹 升至 Lv.2 · 提高伤害与攻速 1"
+        },
+        {
+          "choice": 10,
+          "position": 1,
+          "label": "等级强化 哨戒步枪 升至 Lv.4 · 提高伤害与攻速 1"
+        },
+        {
+          "choice": 11,
+          "position": 1,
+          "label": "等级强化 风切轮 升至 Lv.2 · 提高伤害与攻速 1"
+        },
+        {
+          "choice": 12,
+          "position": 1,
+          "label": "等级强化 零度弹 升至 Lv.3 · 提高伤害与攻速 1"
+        },
+        {
+          "choice": 13,
+          "position": 1,
+          "label": "互斥词条 旋涡炮 · 扩散 提高范围，范围技延长持续时间，部分技能增加命中数。 1"
+        },
+        {
+          "choice": 14,
+          "position": 1,
+          "label": "互斥词条 零度弹 · 扩散 提高范围，范围技延长持续时间，部分技能增加命中数。 1"
+        },
+        {
+          "choice": 15,
+          "position": 1,
+          "label": "互斥词条 风切轮 · 扩散 提高范围，范围技延长持续时间，部分技能增加命中数。 1"
+        },
+        {
+          "choice": 16,
+          "position": 1,
+          "label": "等级强化 余烬榴弹 升至 Lv.2 · 提高伤害与攻速 1"
+        },
+        {
+          "choice": 17,
+          "position": 1,
+          "label": "等级强化 蜂鸟机群 升至 Lv.2 · 提高伤害与攻速 1"
+        },
+        {
+          "choice": 18,
+          "position": 1,
+          "label": "等级强化 哨戒步枪 升至 Lv.5 · 提高伤害与攻速 1"
+        },
+        {
+          "choice": 19,
+          "position": 1,
+          "label": "互斥词条 蜂鸟机群 · 扩散 本局每次额外发射一枚投射物。 1"
+        },
+        {
+          "choice": 20,
+          "position": 1,
+          "label": "互斥词条 余烬榴弹 · 扩散 提高范围，范围技延长持续时间，部分技能增加命中数。 1"
+        },
+        "返回指挥部",
+        "战役地图",
+        "战役地图第 2 关"
+      ],
+      "checks": [
+        "普通标记保持选中，点精英和三档达成记录后没有弹窗、出战或存档变化",
+        "暂停计时冻结，恢复后计时继续",
+        "结算界面保持 1800ms 后完整存档一致",
+        "返回指挥部并重载后完整存档等于胜利结算时，战役地图可选第 2 关"
+      ],
+      "startupMs": 256,
+      "deploymentMs": 271,
+      "frameStats": {
+        "samples": 60,
+        "p50Ms": 6.099999999999909,
+        "p95Ms": 6.200000000000273
+      },
+      "result": "防线守住了",
+      "resultNote": "边境检查站 · 03:34 · 击败 556 名敌人",
+      "rewards": [
+        "+180 合金",
+        "+1 情报",
+        "+66 经验",
+        "+3 强化零件",
+        "+2 核心芯片",
+        "+100 钻石",
+        "+65 枪械图纸",
+        "+460 金币",
+        "+1 招募令"
+      ],
+      "delta": {
+        "attempts": 1,
+        "wins": 1,
+        "kills": 556,
+        "scrap": 180,
+        "intel": 1,
+        "xp": 66,
+        "parts": 3,
+        "chips": 2,
+        "diamonds": 100,
+        "blueprints": 65,
+        "coins": 460,
+        "gear": 1,
+        "gems": 1
+      }
+    }
+  },
+  "frames": [
+    {
+      "file": "lobby-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "defeat-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "confirm-exit-mobile.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "lobby-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "paused-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "resumed-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "victory-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "milestones-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "reload-unlocked-desktop.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    }
+  ],
+  "errors": [],
+  "resources": [],
+  "url": "http://127.0.0.1:60166/",
+  "browser": "158.0.8127.109"
+}

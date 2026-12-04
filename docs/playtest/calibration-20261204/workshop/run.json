@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-04",
+  "environment": "Vite 开发服务 http://127.0.0.1:5173/",
+  "browser": "Chromium（Google Chrome，headless）",
+  "input": "Playwright 触屏",
+  "viewports": [[320, 844], [390, 844]],
+  "checks": [
+    "装备工坊显示单次消耗 20 合金、10 金币、1 强化零件。点击强化后，装备升至 1 级，三项余额均归零。下一次强化显示缺少 65 货币和 1 强化零件。",
+    "温压弹核心从 6 级校准到 7 级，预览和实际扣除均为 20 合金、245 金币、3 核心芯片和 100 技能手册。",
+    "核心下一次校准显示还差 300 货币和 400 技能手册，升级按钮禁用。两种分辨率的材料标签完整换行，页面无横向溢出、脚本错误或失败的 HTTP 响应。",
+    "node tools/check-progression.mjs 通过。"
+  ],
+  "screenshots": ["forge-320.png", "core-320.png"]
+}

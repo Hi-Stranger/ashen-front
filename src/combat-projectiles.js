@@ -2,6 +2,12 @@ import { SCOUT } from './config.js';
 import { TAU, arc, line, stamp } from './combat-drawing.js';
 
 const ice = '#8deaff';
+const rifleColors = {
+  kinetic: ['#f6b95f', '#fff0b9'],
+  shock: ['#6bcfff', '#d7f8ff'],
+  ice: ['#93dbff', '#eefaff'],
+  fire: ['#ff763a', '#fff0af'],
+};
 
 function shell(g, x, y, angle, scale, color) {
   const part = stamp(g, x, y, angle, scale);
@@ -104,10 +110,10 @@ export function drawProjectile(g, p) {
     return;
   }
   if (skill.id === 'rifle') {
-    const electric = skill.element === 'shock';
+    const [trail, tip] = rifleColors[skill.element] ?? rifleColors.kinetic;
     const tail = p.shot.secondary ? -25 : -45;
-    part([[tail,0],[-5,-2],[13,0],[-5,2]], electric ? '#6bcfff' : '#f6b95f', undefined, .75);
-    part([[-9,-3],[7,-3],[14,0],[7,3],[-9,3]], electric ? '#d7f8ff' : '#fff0b9');
+    part([[tail,0],[-5,-2],[13,0],[-5,2]], trail, undefined, .75);
+    part([[-9,-3],[7,-3],[14,0],[7,3],[-9,3]], tip);
   }
 }
 

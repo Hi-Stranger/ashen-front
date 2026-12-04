@@ -1,0 +1,496 @@
+{
+  "browser": "158.0.8127.109",
+  "screenshots": [
+    {
+      "file": "lobby-320.jpg",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      }
+    },
+    {
+      "file": "base-320.jpg",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      }
+    },
+    {
+      "file": "lobby-390.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "lobby-1440.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "character-390.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "rifle-390.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "workbench-390.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "core-390.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "base-390.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "store-390.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "daily-deals-390.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "rewarded-video-390.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "viewing-treasure-390.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "combat-390.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n  \n  \n\n排行榜",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n\n好友邀请",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n  \n\n小游戏",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n\n公告",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n\n密藏之匣",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n  \n  \n  \n  \n\n影映观礼",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n\n里程碑",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n\n月卡",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n\n首充",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n  \n巡逻车",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      }
+    },
+    {
+      "name": "窄屏基地",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n  \n  \n\n排行榜",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n\n好友邀请",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n  \n\n小游戏",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n\n公告",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n\n密藏之匣",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n  \n  \n  \n  \n\n影映观礼",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n\n里程碑",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n\n月卡",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n\n首充",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n  \n巡逻车",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n  \n  \n\n排行榜",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n\n好友邀请",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n  \n\n小游戏",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n\n公告",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n\n密藏之匣",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n  \n  \n  \n  \n\n影映观礼",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n\n里程碑",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n\n月卡",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n\n首充",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "展示入口 \n\n  \n  \n  \n  \n  \n巡逻车",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "equipment",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "枪械研发",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "返回角色",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "装备锻造",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "返回角色",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "core",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "research",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "研究所",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "store",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "每日特惠",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "campaign",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "战役地图",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "关闭地图",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "观影宝藏",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "尝试观看视频",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "提前关闭视频",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "完整观看视频",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "重载后查看次数",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "检查当日上限",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "检查次日恢复",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "关闭观影宝藏",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "开始战斗",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "暂停",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "继续战斗",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  ],
+  "resources": [],
+  "errors": [],
+  "combat": {
+    "renderer": "webgl",
+    "frameRate": 62
+  }
+}

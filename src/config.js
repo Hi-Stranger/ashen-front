@@ -5,6 +5,7 @@ import progression from './data/progression.json' with { type: 'json' };
 import tactics from './data/tactics.json' with { type: 'json' };
 
 export { enemies, skills, progression, tactics };
+export const MAINLINE_NORMAL = 'normal';
 export const WAVES_PER_STAGE = 20;
 export const BOSS_WAVES = [10, 15, WAVES_PER_STAGE];
 export const DEFENSE = 1042;
@@ -71,7 +72,9 @@ export const campaign = campaignData.map((region) => {
   const regionalBoss = region.stages[0].phases.at(-1).boss;
   return {
     ...region,
-    stages: region.stages.map(({ phases, ...stage }) => ({ ...stage, waves: buildWaves(phases, regionalBoss, stage.danger) })),
+    stages: region.stages.map(({ phases, ...stage }) => ({
+      ...stage, difficulty: MAINLINE_NORMAL, waves: buildWaves(phases, regionalBoss, stage.danger),
+    })),
   };
 });
 export const stages = campaign.flatMap((region) => region.stages.map((stage) => ({ ...stage, region })));
@@ -100,10 +103,12 @@ export const flightHeight = (enemy) => enemy.spec.airborne ? 28 * enemy.size : 0
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
 export function seededRandom(seed) {
-  return () => {
+  const next = () => {
     seed = (seed + 0x6d2b79f5) >>> 0;
     let bits = Math.imul(seed ^ (seed >>> 15), seed | 1);
     bits ^= bits + Math.imul(bits ^ (bits >>> 7), bits | 61);
     return ((bits ^ (bits >>> 14)) >>> 0) / 4294967296;
   };
+  next.state = () => seed >>> 0;
+  return next;
 }

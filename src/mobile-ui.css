@@ -149,8 +149,7 @@ progress::-webkit-progress-value { background: linear-gradient(90deg, color-mix(
 .gem-option > svg { display: none; position: absolute; left: 2px; top: 2px; color: var(--amber-light); filter: drop-shadow(0 1px 3px #14283d); }
 .gem-option[aria-pressed="true"] { border-color: var(--amber); background: #44648d; }
 .gem-option[aria-pressed="true"] > svg { display: block; }
-.toast, .modal-toast { color: #fff3d4; background: #28476b; border-color: #acd9f8; border-radius: 8px; }
-.toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+.modal-toast { color: #fff3d4; background: #28476b; border-color: #acd9f8; border-radius: 8px; }
 
 .battlefield { background: #557999; border-color: #aad7e5; box-shadow: 0 0 0 4px #274672, 0 0 0 5px #8bb3d6, 0 12px 46px #142b559c; }
 .arena-edge { box-shadow: inset 0 0 16px #17305379; }

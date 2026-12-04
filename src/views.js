@@ -4,12 +4,13 @@ import {
   ArrowLeft, Pause, HeartPulse, Plus, Swords, Box, Trophy, HardHat, Shirt, StretchHorizontal, ShieldHalf,
   Hand, Footprints, Users, Bot, Flame, Snowflake, FlameKindling, Truck, Tornado, CloudSnow, ScanLine, Radar, Plane,
   Bomb, Wind, BatteryCharging, Wrench, X, TriangleAlert, Package, Star, Coins, Cable, CircleDot, Radio,
-  ChartNoAxesColumnIncreasing,
+  ChartNoAxesColumnIncreasing, List, Award, ChevronUp, Film, Gamepad2, Gift, Megaphone, MessageCircle, Ticket,
 } from 'lucide';
 import { campaign, enemies, enemyById, progression, stages, elements, skillById, WEAPON_SLOTS } from './config.js';
-import { gemAffixText, gemColors } from './gems.js';
+import { gemColors } from './gems.js';
 import { outfitList } from './appearances.js';
-import { rank, itemName, upgradeCost, activeSkin, canUseLook, gearAffix, socketIds, socketLimit } from './profile.js';
+import { BATTLE_STAR_HP_PERCENT, rank, itemName, upgradeCost, activeSkin, outfitStars } from './profile.js';
+import { staminaState, STAMINA_BATTLE_COST, STAMINA_CAP } from './stamina.js';
 
 const iconByName = {
   shield: Shield, crosshair: Crosshair, factory: Factory, waves: Waves, 'radio-tower': RadioTower, biohazard: Biohazard,
@@ -21,7 +22,8 @@ const iconByName = {
   users: Users, bot: Bot, flame: Flame, snowflake: Snowflake, 'flame-kindling': FlameKindling, truck: Truck,
   tornado: Tornado, 'cloud-snow': CloudSnow, 'scan-line': ScanLine, radar: Radar, plane: Plane, bomb: Bomb,
   wind: Wind, 'battery-charging': BatteryCharging, wrench: Wrench, x: X, warning: TriangleAlert, package: Package,
-  star: Star, coins: Coins, cable: Cable, dot: CircleDot, radio: Radio, chart: ChartNoAxesColumnIncreasing,
+  star: Star, coins: Coins, cable: Cable, dot: CircleDot, radio: Radio, chart: ChartNoAxesColumnIncreasing, list: List,
+  award: Award, up: ChevronUp, film: Film, gamepad: Gamepad2, gift: Gift, megaphone: Megaphone, chat: MessageCircle, ticket: Ticket,
 };
 export const icon = (name) => iconByName[name] ?? Crosshair;
 const n = (value) => value.toLocaleString('zh-CN');
@@ -35,7 +37,6 @@ export const inventoryArt = (name) => `<img class="inventory-art" src="${invento
 export const skillArt = (id) => `<img class="skill-portrait" src="${asset(`skills/${id}.webp`)}" alt="" width="96" height="62" draggable="false">`;
 const itemArt = (item) => inventoryArt(item.gem ? `gem-${item.quality}` : `gear-${item.slot}`);
 const rarityStyle = (item) => `--rarity:${item.gem ? gemColors[item.quality] : progression.quality[item.quality][1]}`;
-const itemLabel = (item) => itemName(item) + (item.level ? ` +${item.level}` : '');
 const brand = `<span class="brand-mark"><img src="${asset('emblem.png')}" alt="" width="48" height="48"></span>
   <span class="brand-type"><strong>灰烬防线</strong><small>ASHEN FRONT</small></span>`;
 const nav = [
@@ -46,25 +47,50 @@ const nav = [
   ['research', 'tabletop-1', '基地'],
 ];
 
-export function header(page, p) {
+export function navigation(page, p) {
+  return `<nav class="navigation" aria-label="基地导航">${nav.map(([id, image, label]) => `
+    <button data-action="${id}" class="nav-item ${id === page || (id === 'research' && page === 'archive') || (id === 'equipment' && page === 'rifle') ? 'active' : ''}" ${id === page ? 'aria-current="page"' : ''}>
+      ${image.startsWith('tabletop-') ? `<img class="inventory-art" src="${asset(image + '.webp')}" alt="">` : inventoryArt(id === 'equipment' ? 'skin-' + activeSkin(p)[0] : image)}<span>${label}</span></button>`).join('')}</nav>`;
+}
+
+export function header(p) {
+  const { amount, remainingMs } = staminaState(p);
   return `<header class="topbar"><div class="topbar-inner">
     <button class="brand command-identity" data-action="equipment" aria-label="角色资料">
       <span class="command-avatar">${inventoryArt('skin-' + activeSkin(p)[0])}<b>${rank(p)}</b></span>
       <span class="brand-type"><strong>灰烬防线</strong><progress aria-label="指挥等级进度" max="95" value="${p.xp % 95}"></progress></span>
     </button>
-    <nav class="navigation" aria-label="基地导航">${nav.map(([id, image, label]) => `
-      <button data-action="${id}" class="nav-item ${id === page || (id === 'research' && page === 'archive') || (id === 'equipment' && page === 'rifle') ? 'active' : ''}" ${id === page ? 'aria-current="page"' : ''}>
-        ${image.startsWith('tabletop-') ? `<img class="inventory-art" src="${asset(image + '.webp')}" alt="">` : inventoryArt(id === 'equipment' ? 'skin-' + activeSkin(p)[0] : image)}<span>${label}</span></button>`).join('')}</nav>
     <div class="top-right">
-      <div class="resources"><span title="情报" aria-label="情报">${icon('gem')}<strong>${n(p.intel)}</strong></span><span title="合金" aria-label="合金">${icon('coins')}<strong>${n(p.scrap)}</strong></span><span title="核心芯片" aria-label="核心芯片">${icon('cpu')}<strong>${n(p.chips)}</strong></span></div>
+      <div class="resources command-wallet" aria-label="资源">
+        <span title="钻石">${icon('gem')}<strong aria-label="钻石 ${n(p.shop.diamonds)}">${n(p.shop.diamonds)}</strong>${icon('plus')}</span>
+        <span title="金币">${icon('coins')}<strong aria-label="金币 ${n(p.shop.coins)}">${n(p.shop.coins)}</strong>${icon('plus')}</span>
+        <span class="wallet-stamina" data-stamina-status title="${staminaLabel(p)}">${icon('zap')}<strong data-stamina-wallet>${n(amount)}/${STAMINA_CAP}</strong>${icon('plus')}
+          <small data-stamina-recovery ${remainingMs > 0 ? '' : 'hidden'}>${clock(Math.ceil(remainingMs / 1000))}</small></span>
+      </div>
       <button class="icon-button settings" data-action="settings" aria-label="游戏设置" title="游戏设置">${icon('settings')}</button>
     </div>
   </div></header>`;
 }
 
+function lobbyEntrance(glyph, label, action) {
+  const content = `<i>${icon(glyph)}</i><span>${label}</span>`;
+  return action ? `<button class="lobby-entry" data-action="${action}">${content}</button>`
+    : `<span class="lobby-entry">${content}</span>`;
+}
+
 function heading(kicker, title, model, side = '') {
   return `<div class="page-heading"><div><div class="eyebrow"><i></i>${kicker}</div><h1>${title}</h1></div>
     <img class="heading-model" src="${asset(`tabletop-${model}.webp`)}" alt="" width="460" height="460" draggable="false">${side}</div>`;
+}
+
+export function staminaLabel(p) {
+  const { amount, remainingMs } = staminaState(p);
+  const remaining = remainingMs > 0 ? ` · 下一点 ${clock(Math.ceil(remainingMs / 1000))}` : '';
+  return `体力 ${n(amount)} / ${STAMINA_CAP}${remaining}`;
+}
+
+function staminaStatus(p, details = `通关消耗 ${STAMINA_BATTLE_COST} 点`) {
+  return `<p class="stamina-status"><strong data-stamina-status>${staminaLabel(p)}</strong><span>${details}</span></p>`;
 }
 
 function deployButton(locked) {
@@ -75,24 +101,45 @@ export function campaignView(p, stage) {
   const locked = stage.id > p.unlocked;
   const stars = p.cleared[stage.id] ?? 0;
   return `<section class="hangar tabletop" aria-label="主线战役">
+    <div class="lobby-shortcuts" role="group" aria-label="大厅入口">
+      ${lobbyEntrance('trophy', '排行榜')}${lobbyEntrance('users', '好友邀请')}
+      ${lobbyEntrance('gamepad', '小游戏')}${lobbyEntrance('megaphone', '公告')}
+    </div>
     <div class="tabletop-heading">
-      <button class="tabletop-tool" data-action="route">${icon('map')}<span>战役地图</span></button>
-      <div class="tabletop-title"><div class="mission-id">第 ${stageCode(stage.id)} 关 · ${stage.region.name}</div><h1>${stage.name}</h1></div>
-      <button class="tabletop-tool" data-action="guide">${icon('book')}<span>新兵手册</span></button>
+      <div class="tabletop-title"><div class="mission-id">第 ${stageCode(stage.id)} 关 · ${stage.region.name}</div>
+        <div class="tabletop-name"><h1>${stage.name}</h1><button class="tabletop-help" data-action="guide" aria-label="新兵手册" title="新兵手册">${icon('help')}</button></div></div>
+      <button class="tabletop-tool" data-action="route" aria-label="战役地图" title="战役地图">${icon('list')}</button>
     </div>
-    <div class="tabletop-board" style="--board-art:url('${briefing(stage.region.code)}')">
-      <div class="tabletop-grid" aria-hidden="true"></div>
-      <img class="tabletop-model" src="${asset(`tabletop-${Number(stage.region.code)}.webp`)}" alt="${stage.region.name}沙盘模型" width="460" height="460" draggable="false">
-      <button class="tabletop-arrow previous" data-action="cycle-stage" data-id="-1" aria-label="上一关" ${stage.id === 1 ? 'disabled' : ''}>${icon('chevron')}</button>
-      <button class="tabletop-arrow next" data-action="cycle-stage" data-id="1" aria-label="下一关" ${stage.id === stages.length ? 'disabled' : ''}>${icon('chevron')}</button>
+    <div class="lobby-difficulty" role="group" aria-label="主线难度">
+      <strong aria-current="true">${icon('shield')}普通</strong><span>${icon('skull')}精英</span>
     </div>
-    <ol class="tabletop-milestones" aria-label="本关达成记录">${['成功通关', '至少 50% 生命', '至少 85% 生命'].map((label, index) => {
+    <div class="lobby-scene">
+      <div class="lobby-rail lobby-rail-left" role="group" aria-label="活动入口">
+        ${lobbyEntrance('box', '密藏之匣')}${lobbyEntrance('film', '影映观礼')}
+        ${lobbyEntrance('gift', '观影宝藏', 'ad-treasure')}
+        <span class="lobby-rail-marker" aria-hidden="true">${icon('up')}</span>
+      </div>
+      <div class="tabletop-board" style="--board-art:url('${briefing(stage.region.code)}')">
+        <div class="tabletop-grid" aria-hidden="true"></div>
+        <img class="tabletop-model" src="${asset(`tabletop-${Number(stage.region.code)}.webp`)}" alt="${stage.region.name}沙盘模型" width="460" height="460" draggable="false">
+        <button class="tabletop-arrow previous" data-action="cycle-stage" data-id="-1" aria-label="上一关" ${stage.id === 1 ? 'disabled' : ''}>${icon('chevron')}</button>
+        <button class="tabletop-arrow next" data-action="cycle-stage" data-id="1" aria-label="下一关" ${stage.id === stages.length ? 'disabled' : ''}>${icon('chevron')}</button>
+      </div>
+      <div class="lobby-rail lobby-rail-right" role="group" aria-label="福利与社交入口">
+        ${lobbyEntrance('award', '里程碑')}${lobbyEntrance('ticket', '月卡')}${lobbyEntrance('zap', '首充')}
+        <span class="lobby-emblem" role="img" aria-label="徽章入口">${icon('shield')}</span>
+        <span class="lobby-emblem" role="img" aria-label="聊天入口">${icon('chat')}</span>
+      </div>
+    </div>
+    <ol class="tabletop-milestones" aria-label="本关达成记录">${['成功通关', `${BATTLE_STAR_HP_PERCENT[0]}% 血量通关`, '完美通关'].map((label, index) => {
       const achieved = stars > index;
+      const threshold = BATTLE_STAR_HP_PERCENT[index - 1];
       return `<li class="${achieved ? 'achieved' : ''}"><img src="${asset('tabletop-supply.webp')}" alt="" width="112" height="112" draggable="false">
-        <span>${label}</span><small>${achieved ? '已达成' : '未达成'}</small></li>`;
+        <span>${label}</span><small>${achieved ? '已达成' : '未达成'}${threshold ? ` · 生命 ≥ ${threshold}%` : ''}</small></li>`;
     }).join('')}</ol>
     <div class="tabletop-deploy">
-      ${deployButton(locked)}
+      ${lobbyEntrance('truck', '巡逻车')}
+      <div class="lobby-start">${deployButton(locked)}<span class="lobby-deploy-cost" title="通关消耗 ${STAMINA_BATTLE_COST} 点体力">${icon('zap')}${STAMINA_BATTLE_COST}</span></div>
     </div>
   </section>`;
 }
@@ -130,23 +177,31 @@ export function routeView(p, stage) {
       <div class="route-boss-art">${inventoryArt(`enemy-${boss.id}`)}</div><div><h3>${stage.name}</h3><p>${region.description}</p>
       <p>${stage.waves.length} 波 · ${boss.name} · <span class="boss-schedule">${bossWaves.join(' / ')} 波</span></p>
       <div class="route-rewards">${icon('coins')} ${stage.scrap} ${icon('gem')} ${stage.intel}</div></div></div>
+      ${staminaStatus(p)}
       ${deployButton(stage.id > p.unlocked)}</div>`, { className: 'route-modal' });
 }
 
-function affixList(item) {
-  if (item.gem) return item.affixes.map((affix) => `<span>${gemAffixText(affix)}</span>`).join('');
-  return item.affixes.map((affix) => {
-    const stat = progression.affixes.find(([key]) => key === affix.stat);
-    const percent = Number((gearAffix(item, affix) * 100).toFixed(1));
-    return `<span>${affix.skill && affix.stat === 'power' ? skillById[affix.skill].name + '伤害' : stat[1]} <b>${percent < 0 ? '−' : '+'}${Math.abs(percent)}%</b></span>`;
-  }).join('');
+const baseBuildings = [
+  ['lab', '研究所', 5], ['barrier', '防线', 1], ['training', '历练大厅', 4],
+  ['canteen', '食堂', 2], ['ranking', '排行榜', 3], ['tavern', '酒馆', 'supply'],
+];
+
+function baseOverview() {
+  return `<section class="base-overview" aria-label="基地总览">${baseBuildings.map(([id, name, model]) => {
+    const content = `<img src="${asset(`tabletop-${model}.webp`)}" alt="" width="460" height="460" draggable="false"><strong>${name}</strong>`;
+    return id === 'lab' ? `<button class="base-building base-${id}" data-action="base-lab">${content}</button>`
+      : `<div class="base-building base-${id}">${content}</div>`;
+  }).join('')}</section>`;
 }
 
 export function researchView(p) {
   const level = rank(p);
   return `${heading('前线工事', '基地设施', 5,
     `<button class="secondary" data-action="archive">${icon('book')} 档案</button>`)}
-    <div class="facility-grid">${progression.upgrades.map((upgrade) => {
+    <div class="facility-resources" aria-label="基地资源"><span>${icon('gem')} 情报 <b>${n(p.intel)}</b></span>
+      <span>${icon('coins')} 合金 <b>${n(p.scrap)}</b></span><span>${icon('cpu')} 核心芯片 <b>${n(p.chips)}</b></span></div>
+    ${baseOverview()}
+    <div class="facility-grid" aria-label="基地设施升级">${progression.upgrades.map((upgrade) => {
       const [id, name,, description,, max, required] = upgrade;
       const current = p.upgrades[id] ?? 0;
       const intel = current === 0 ? upgrade[9] ?? 0 : 0;
@@ -158,7 +213,7 @@ export function researchView(p) {
         ${level < required ? icon('lock') + ` 指挥等级 ${required}` : current >= max ? '已满级' : price}</button></section>`;
     }).join('')}</div>
     <section class="panel skins"><div class="panel-title"><h2>角色时装</h2><span>${activeSkin(p)[1]}</span></div><div class="skin-grid">${outfitList.map(([id, label, color, required]) => {
-      const available = canUseLook(p, id, required);
+      const available = outfitStars(p, id) > 0;
       const hint = p.skin === id ? '使用中' : available ? '可使用' : required == null ? '璀璨宝箱掉落' : '指挥等级 ' + required;
       return `<button class="equip-slot ${p.skin === id ? 'current' : ''}" style="--rarity:${color}" data-action="skin" data-id="${id}" ${available ? '' : 'disabled'}>
         <span class="skin-art">${inventoryArt(`skin-${id}`)}${available ? '' : icon('lock')}</span><strong>${label}</strong><small>${hint}</small></button>`;
@@ -184,46 +239,11 @@ export function archiveView(p, tab) {
 }
 
 export function modal(title, body, options = {}) {
-  return `<dialog class="modal ${options.className ?? ''}" aria-labelledby="modal-title">
-    <div class="modal-content"><div class="modal-header"><h2 id="modal-title">${title}</h2>
+  const titleId = options.titleId ?? 'modal-title';
+  return `<dialog class="modal ${options.className ?? ''}" aria-labelledby="${titleId}">
+    <div class="modal-content"><div class="modal-header"><h2 id="${titleId}">${title}</h2>
       ${options.fixed ? '' : `<button class="icon-button" data-action="close" aria-label="关闭">${icon('x')}</button>`}</div>
     ${body}</div></dialog>`;
-}
-
-function socketControl(p, item) {
-  const sockets = socketIds(item);
-  const limit = socketLimit(item);
-  const inUse = sockets.filter(Boolean).length;
-  const rows = sockets.map((id, index) => {
-    const socket = p.gems.find((gem) => gem.id === id);
-    return socket ? `<div class="socket-installed"><span style="${rarityStyle(socket)}"><span class="item-art">${itemArt(socket)}</span>
-      ${index + 1} · ${itemName(socket)}</span><button class="secondary" data-action="unsocket" data-id="${item.id}" data-index="${index}">拆卸</button></div>` : '';
-  }).join('');
-  const installed = new Set(p.gear.flatMap(socketIds));
-  const available = p.gems.filter((gem) => (!gem.slot || gem.slot === item.slot) && !installed.has(gem.id));
-  const canAdd = inUse < limit && available.length > 0;
-  return `<div class="socket-heading"><strong>${icon('gem')} 宝石孔位 ${inUse} / ${limit}</strong>
-    ${canAdd ? `<button class="secondary" data-action="socket" data-id="${item.id}">镶嵌</button>` : ''}</div>
-    ${rows}${inUse < limit && !available.length ? '<small>暂无可镶嵌的宝石</small>' : ''}
-    ${limit < 5 ? '<small>升品和每 4 级强化可解锁更多孔位。</small>' : ''}
-    ${canAdd ? `<div class="gem-options" role="group" aria-label="选择宝石">${available.map((gem, index) => `
-      <button class="gem-option" data-action="gem-pick" data-id="${gem.id}" style="${rarityStyle(gem)}" aria-pressed="${index === 0}">
-        <span class="item-art">${itemArt(gem)}</span><span><strong>${itemName(gem)}</strong><small>${affixList(gem)}</small></span>
-        ${icon('check')}
-      </button>`).join('')}</div>` : ''}`;
-}
-
-export function itemView(p, item) {
-  const slot = progression.slots.find(([key]) => key === item.slot);
-  const equipped = p.equipped[item.slot] === item.id;
-  return modal(itemLabel(item), `<div class="item-head" style="${rarityStyle(item)}"><span class="item-art">${itemArt(item)}</span>
-    <div><strong>${slot ? slot[1] : '通用部位'}${equipped ? ' · 已装备' : ''}</strong><small>${affixList(item)}</small></div></div>
-    <div class="socket-row">${socketControl(p, item)}</div>
-    <div class="modal-actions">
-    <button class="primary" data-action="equip" data-id="${item.id}">${equipped ? '卸下' : '装备'}</button>
-    <button class="armory-gold" data-action="workbench-open" data-id="${item.id}">${icon('wrench')} 锻造</button>
-    <button class="secondary" data-action="confirm-salvage" data-id="${item.id}">分解</button>
-    <button class="secondary" data-action="single-fusion" data-id="${item.id}">三合一</button></div>`, { className: 'item-modal' });
 }
 
 export const clock = (value) => `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
@@ -240,20 +260,22 @@ export function battlefield(stage, p) {
     <section class="battlefield" aria-label="战斗">
       <div id="arena"></div><div class="arena-edge"></div>
       <div class="battle-top">
-        <button class="icon-button" data-action="pause" aria-label="暂停" title="暂停 (Esc)">${icon('pause')}</button>
+        <div class="battle-clock"><button class="icon-button" data-action="pause" aria-label="暂停" title="暂停 (Esc)">${icon('pause')}</button><span id="timer">00:00</span></div>
         <div class="battle-status">
-          <div class="battle-heading"><span id="timer">00:00</span><strong>${stage.id}. ${stage.name}</strong>
-            <div><span id="wave">波次 1 / ${stage.waves.length}</span><progress aria-label="波次进度" id="wave-bar" value="0" max="1"></progress></div>
+          <div class="battle-heading"><strong>${stage.id}. ${stage.name}</strong>
+            <div><span id="wave">波次 1 / ${stage.waves.length}</span><progress aria-label="当前波刷怪进度" title="当前波刷怪进度" id="wave-bar" value="0" max="1"></progress></div>
           </div>
           <div class="battle-xp"><strong id="lv-value">Lv. 1</strong><progress id="xp-bar" aria-label="战斗经验" value="0" max="1"></progress><span id="xp-value"></span></div>
         </div>
       </div>
       <div class="battle-tools" role="group" aria-label="战斗工具">
+        <span class="battle-fps" id="battle-fps">FPS</span>
         <button class="icon-button" data-action="speed" id="speed-button" aria-label="切换战斗速度" title="切换战斗速度">${p.speed}×</button>
         <button class="icon-button" data-action="damage-panel" id="damage-button" aria-label="伤害统计" title="伤害统计" aria-controls="damage-panel" aria-expanded="false">${icon('chart')}</button>
         <button class="icon-button" data-action="overview" data-id="enemies" aria-label="丧尸情报" title="丧尸情报">${icon('book')}</button>
       </div>
       <div class="battle-loadout" id="run-skills" role="group" aria-label="本局技能"></div>
+      <span class="battle-chat" role="img" aria-label="聊天入口">${icon('chat')}</span>
       <div class="range-preview" id="range-preview" hidden>
         <strong id="range-name" role="status"></strong><button class="secondary" data-action="range-details">技能详情</button>
       </div>
@@ -281,15 +303,17 @@ export function loadoutView(run) {
     const [id, weapon] = entry;
     const { name, element } = skillById[id];
     const label = `${name} Lv.${weapon.level}`;
-    return `<button class="skill-slot" data-action="skill-detail" data-id="${id}"
+    return `<button class="skill-slot ${id === 'rifle' ? 'rifle-slot' : ''}" data-action="skill-detail" data-id="${id}"
       style="--rarity:${elements[element].color}" title="${label}" aria-label="${label}">
       ${skillArt(id)}<b>${name}</b><small class="skill-level">Lv.${weapon.level}</small>
+      ${id === 'rifle' ? `<span class="battle-ammo" role="img" aria-label="弹量指示"><em></em><em></em><em></em></span>` : ''}
       <span class="skill-standby" title="待目标" aria-hidden="true"></span><i aria-hidden="true"></i></button>`;
   }).join('');
 }
 
 export function damageView(run, filter) {
-  const rows = Object.keys(run.loadout).map((id) => {
+  const ids = new Set([...Object.keys(run.loadout), ...Object.keys(run.damageBySkill)]);
+  const rows = [...ids].map((id) => {
     const { boss = 0, other = 0 } = run.damageBySkill[id] ?? {};
     return { spec: skillById[id], damage: filter === 'boss' ? boss : filter === 'other' ? other : boss + other };
   }).sort((a, b) => b.damage - a.damage);
@@ -324,10 +348,11 @@ export function overviewView(run, tab, selectedSkill) {
       <div><h3>${enemy.name} <small>${enemyLayer(enemy)} · ${enemyPace(enemy)} · ${enemyRanks[enemy.rank]} · ${enemy.trait}</small></h3>
       <p>${notes.length ? notes.join(' · ') : `基础攻击 ${enemy.damage}`}</p></div></article>`;
   }) : Object.entries(run.loadout).map(([id, weapon]) => {
-    const spec = skillById[id];
+    const spec = run.weaponSpec(id);
     const cooldown = Math.round(run.cooldownFor(spec, weapon) * 100) / 100;
-    const depth = Math.round(spec.triggerDepth * 1000) / 10;
-    const range = spec.triggerDepth === 1 / 3 ? '画面下方 1/3' : `画面下方 ${depth}%`;
+    const depth = Math.min(100, Math.round(spec.triggerDepth * 1000) / 10);
+    const range = spec.triggerDepth >= 1 ? '从画面上沿开始'
+      : spec.triggerDepth === 1 / 3 ? '画面下方 1/3' : `画面下方 ${depth}%`;
     const effect = spec.stunTime ? `电击命中停顿 ${spec.stunTime} 秒 · 首领受控时间较短`
       : spec.burnTime ? `点燃 ${spec.burnTime} 秒 · 每 0.5 秒造成灼烧伤害` : '';
     return `<article class="overview-card ${selectedSkill === id ? 'inspected' : ''}" data-skill="${id}" style="--rarity:${elements[spec.element].color}">
@@ -350,14 +375,18 @@ export function choicesView(run) {
       <span class="little-icon">${image ? icon(image) : skillArt(spec.id)}</span><span><small>${typeLabel[type]}${spec?.groundOnly ? ' · 仅对地' : ''}</small><strong>${name}</strong><span>${text}</span></span><kbd>${i + 1}</kbd></button>`).join('')}</div>`, { fixed: true, className: 'battle-modal' });
 }
 
-export function resultView(run, reward, stars) {
+export function resultView(run, reward, p) {
   const won = run.state === 'won';
+  const { stars } = reward;
   return modal(won ? '防线守住了' : '防线失守', `<div class="result-emblem">${icon(won ? 'flag' : 'warning')}</div>
       <div class="result-stars" aria-label="${stars} 星">${won ? Array.from({length: 3}, (_, i) => `<span class="${i < stars ? 'lit' : ''}">${icon('star')}</span>`).join('') : ''}</div>
       <p class="result-note">${run.stage.name} · ${clock(run.time)} · 击败 ${run.kills} 名敌人</p>
       <div class="result-rewards"><span>${icon('coins')} +${reward.scrap} 合金</span><span>${icon('gem')} +${reward.intel} 情报</span><span>${icon('zap')} +${reward.xp} 经验</span></div>
       ${won ? `<div class="result-rewards"><span>${icon('wrench')} +${reward.parts} 强化零件</span><span>${icon('cpu')} +${reward.chips} 核心芯片</span>${reward.diamonds ? `<span>${icon('gem')} +${reward.diamonds} 钻石</span>` : ''}</div>` : ''}
+      ${won ? `<div class="result-rewards"><span>${icon('book')} +${reward.blueprints} 枪械图纸</span><span>${icon('coins')} +${reward.coins} 金币</span>
+        ${reward.recruit ? `<span>${icon('ticket')} +${reward.recruit} 招募令</span>` : ''}</div>` : ''}
       ${reward.loot.length ? `<div class="result-loot">${reward.loot.map((item) => `<div style="${rarityStyle(item)}"><span class="item-art">${itemArt(item)}</span><strong>${itemName(item)}</strong></div>`).join('')}</div>` : ''}
+      ${staminaStatus(p, won ? `本次消耗 ${reward.staminaSpent} 点` : '本次未消耗')}
       <div class="modal-actions"><button class="secondary" data-action="return">返回指挥部</button>
       <button class="primary" data-action="${won && run.stage.id < stages.length ? 'next' : 'retry'}">${icon('play')} ${won && run.stage.id < stages.length ? '下一关' : '再试一次'}</button></div>`, { fixed: true, className: `battle-modal result-modal ${won ? 'victory' : 'defeat'}` });
 }

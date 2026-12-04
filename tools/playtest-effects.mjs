@@ -97,6 +97,16 @@ try {
   assert.ok(inside.firstBeamY >= inside.triggerY);
   await page.locator('#arena').screenshot({ path: join(directory, 'arc-inside.png') });
   log.arcRange = { outside, inside, viewport };
+  const calibration = await page.evaluate(() => window.showCombatCalibration());
+  assert.equal(calibration.renderer, 'webgl');
+  assert.match(calibration.lance, /从画面上沿开始/);
+  assert.match(calibration.crawler, /点燃 1\.5 秒/);
+  assert.ok(calibration.support.damage > 0);
+  assert.deepEqual(calibration.support.rows, ['破门履带', '哨戒步枪']);
+  assert.equal(Number(calibration.support.dps), Math.round(calibration.support.damage / calibration.support.time));
+  const rangeFile = 'calibrated-lance-range.png';
+  await page.locator('#arena').screenshot({ path: join(directory, rangeFile) });
+  log.calibration = { ...calibration, viewport, file: rangeFile };
   const roster = await page.evaluate(() => window.showRoster());
   assert.equal(roster.renderer, 'webgl');
   assert.deepEqual(roster.enemies, enemies.map(({ id }) => id));

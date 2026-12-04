@@ -1,10 +1,14 @@
 import { DEFENSE, ENEMY_ENTRY_Y, HEIGHT, WIDTH, SCOUT, WEAPON_SLOTS, clamp, enemyById, flightHeight, seededRandom, skills, skillById, skillCooldown, skillTriggerLine, tactics } from './config.js';
 import { emberCore, emberPressure } from './core-perks.js';
-import { rifleBonuses, riflePerkEffects } from './rifle-tree.js';
+import { fireRiflePerk, rifleBonuses, riflePerkEffects } from './rifle-tree.js';
 
 const xpTarget = (level) => 9 + (level - 1) * 5;
 const projectileOrigin = { x: SCOUT.x, y: SCOUT.y - 24 };
-const electricRifle = { ...skillById.rifle, element: 'shock', stunTime: riflePerkEffects.stunTime };
+const elementalRifles = {
+  shock: { ...skillById.rifle, element: 'shock', stunTime: riflePerkEffects.stunTime },
+  ice: { ...skillById.rifle, element: 'ice' },
+  fire: { ...skillById.rifle, element: 'fire', burnTime: riflePerkEffects.burnTime },
+};
 const canHit = (skill, enemy) => enemy.hp > 0 && !(skill.groundOnly && enemy.spec.airborne);
 const aimY = (enemy) => enemy.y - flightHeight(enemy);
 const targetPoint = (enemy) => ({ x: enemy.x, y: aimY(enemy) });
@@ -76,7 +80,9 @@ export class Battle {
     this.stage = stage;
     this.stats = stats;
     this.rifle = stats.rifle ?? rifleBonuses(0);
+    this.riflePassives = new Set(this.rifle.passives);
     this.riflePerks = new Set();
+    this.rifleElement = '';
     this.rifleAmmo = 0;
     this.random = seededRandom(seed);
     this.seed = seed;
@@ -111,6 +117,46 @@ export class Battle {
     this.offer = [];
     this.angle = -Math.PI / 2;
     this.nextId = 1;
+  }
+
+  snapshot() {
+    const { stage, rifle, riflePassives, riflePerks, random, gemTraits, events, seen, enemies, projectiles, ...state } = this;
+    return {
+      ...state, randomState: random.state(), seen: [...seen], riflePerks: [...riflePerks],
+      enemies: enemies.map(({ spec, ...enemy }) => ({ ...enemy, type: spec.id })),
+      projectiles: projectiles.map(({ hit, ...projectile }) => ({ ...projectile, hit: [...hit] })),
+    };
+  }
+
+  static fromSnapshot(stage, snapshot) {
+    if (!snapshot || !Number.isInteger(snapshot.seed) || !Number.isInteger(snapshot.randomState)
+      || !['playing', 'paused', 'selecting', 'won', 'lost'].includes(snapshot.state)
+      || !Number.isInteger(snapshot.wave) || !stage.waves[snapshot.wave]
+      || !snapshot.stats?.skillBonus || !snapshot.loadout?.rifle) return;
+    const rifle = snapshot.stats.rifle;
+    if (rifle && (!Array.isArray(rifle.passives) || !Array.isArray(rifle.perks))) return;
+    snapshot = structuredClone(snapshot);
+    const run = new Battle(stage, snapshot.stats, snapshot.seed);
+    const defaults = run.snapshot();
+    const keys = Object.keys(defaults);
+    for (const key of keys) {
+      const example = defaults[key];
+      const value = snapshot[key];
+      if (Array.isArray(example) ? !Array.isArray(value)
+        : typeof example === 'number' ? !Number.isFinite(value)
+        : typeof value !== typeof example || value === null) return;
+    }
+    if (snapshot.enemies.some((enemy) => !enemy || !Object.hasOwn(enemyById, enemy.type))
+      || snapshot.projectiles.some((p) => !p?.shot?.skill || !Array.isArray(p.hit))
+      || snapshot.zones.some((zone) => !zone?.shot?.skill)
+      || (snapshot.state === 'selecting' && (snapshot.offer.length !== 3 || snapshot.offer.some((choice) => !choice?.type)))) return;
+    const { randomState, seen, riflePerks, enemies, projectiles, ...state } = Object.fromEntries(keys.map((key) => [key, snapshot[key]]));
+    Object.assign(run, state, {
+      random: seededRandom(randomState), seen: new Set(seen), riflePerks: new Set(riflePerks),
+      enemies: enemies.map(({ type, ...enemy }) => ({ ...enemy, spec: enemyById[type] })),
+      projectiles: projectiles.map(({ hit, ...projectile }) => ({ ...projectile, hit: new Set(hit) })),
+    });
+    return run;
   }
 
   get currentWave() { return this.stage.waves[this.wave]; }
@@ -258,7 +304,7 @@ export class Battle {
 
   weaponSpec(id) {
     const skill = skillById[id];
-    if (id === 'rifle' && this.riflePerks.has('electric')) return electricRifle;
+    if (id === 'rifle' && this.rifleElement) return elementalRifles[this.rifleElement];
     if (id === 'lance' && this.calibrated(id, 10)) return { ...skill, range: skill.range + 200, triggerDepth: skill.triggerDepth + 200 / HEIGHT };
     if (id === 'crawler' && this.calibrated(id, 2)) return { ...skill, size: (skill.size ?? 1) * 1.25, burnTime: this.calibrated(id, 10) ? 1.5 : skill.burnTime };
     return skill;
@@ -267,8 +313,9 @@ export class Battle {
   hasTarget(skill) { return this.enemies.some((enemy) => inTriggerRange(skill, enemy)); }
 
   cooldownFor(skill, weapon) {
+    const rifleFireRate = this.riflePerks.has('rapid') ? 1 + riflePerkEffects.rapidFire : 1;
     return skillCooldown(skill, weapon, this.stats.cooldown)
-      / (skill.id === 'rifle' ? 1 + this.rifle.reload : 1)
+      / (skill.id === 'rifle' ? (1 + this.rifle.reload) * rifleFireRate : 1)
       * (skill.id === 'beam' ? Math.max(.5, 1 - .05 * this.trait('beam-cycle')) : 1)
       * (skill.id === 'crawler' ? 1 - this.crawlerReduction() : 1);
   }
@@ -302,7 +349,7 @@ export class Battle {
       + (id === 'shear' ? 3 * this.trait('shear-pierce') : 0) + (id === 'needle' && this.calibrated(id, 6) ? 2 : 0);
     const duration = (skill.duration + (doctrine === 'wide' ? wide.duration : 0) + (evolved ? evolution.duration : 0))
       * (id === 'pitch' ? 1 + .16 * this.trait('pitch-time') : 1);
-    return { skill, damage, directDamage, radius, count, duration, level, evolved };
+    return { skill, damage, directDamage, radius, count, duration, level, evolved, doctrine };
   }
 
   projectilePierce({ skill, count, evolved }) {
@@ -370,14 +417,20 @@ export class Battle {
       const firingAngle = interceptAngle(target, skill.speed, this.time, dt);
       const angles = new Map([[target, firingAngle]]);
       const pierce = this.projectilePierce(shot);
-      const bounces = skill.id === 'ember' ? this.trait('ember-bounce') : 0;
+      const rifle = skill.id === 'rifle';
+      const bounces = rifle && this.riflePerks.has('bounce') ? riflePerkEffects.bounces
+        : skill.id === 'ember' ? this.trait('ember-bounce') : 0;
+      const roundScales = [1];
+      if (rifle && shot.doctrine === 'wide') roundScales.push(this.riflePassives.has('salvo-plus') ? 1 : riflePerkEffects.extraRoundDamage);
+      if (rifle && shot.evolved) roundScales.push(this.riflePassives.has('burst-plus') ? 1 : riflePerkEffects.extraRoundDamage);
       for (let i = 0; i < salvo; i++) {
         const aim = targets[i % targets.length];
         if (!angles.has(aim)) angles.set(aim, interceptAngle(aim, skill.speed, this.time, dt));
         const angle = angles.get(aim);
+        const scale = roundScales[i] ?? 1;
         this.projectiles.push({
           ...projectileOrigin, vx: Math.cos(angle) * skill.speed, vy: Math.sin(angle) * skill.speed,
-          shot, hit: new Set(), pierce, bounces,
+          shot: scale === 1 ? shot : { ...shot, damage: shot.damage * scale }, hit: new Set(), pierce, bounces,
           index: i, salvo, age: 0, distanceLeft: skill.range,
         });
       }
@@ -424,7 +477,8 @@ export class Battle {
             for (const spread of [-.38, .38]) {
               const speed = shot.skill.speed * .8;
               fragments.push({ x: x + dx * t, y: y + dy * t, vx: Math.cos(angle + spread) * speed,
-                vy: Math.sin(angle + spread) * speed, shot, hit: new Set([enemy.id]), pierce: 1, age: 0, distanceLeft: 215 });
+                vy: Math.sin(angle + spread) * speed, shot, hit: new Set([enemy.id]), pierce: 1, age: 0, distanceLeft: 215,
+                bounces: this.riflePerks.has('bounce') ? riflePerkEffects.bounces : 0 });
             }
           }
         }
@@ -513,9 +567,9 @@ export class Battle {
       }
     }
     if (skill.element === 'ice') {
-      enemy.slow = 1.35 * control * status;
+      enemy.slow = Math.max(enemy.slow, 1.35 * control * status);
       const iceFloor = skill.id === 'rime' && this.calibrated('rime', 2) ? .5 : skill.id === 'hail' && this.calibrated('hail', 6) ? .6 : 0;
-      if (enemy.spec.power !== 'freeze') enemy.freeze = Math.max(.25 + .07 * level, iceFloor, shot.freeze ?? 0) * control * status;
+      if (enemy.spec.power !== 'freeze') enemy.freeze = Math.max(enemy.freeze, Math.max(.25 + .07 * level, iceFloor, shot.freeze ?? 0) * control * status);
     }
     if (skill.element === 'wind' || skill.id === 'crawler') {
       this.knockback(enemy, 33 * control);
@@ -624,11 +678,13 @@ export class Battle {
     this.level++;
     this.xpTarget = xpTarget(this.level);
     const choices = [];
-    for (const node of this.rifle.perks) {
-      if (!this.riflePerks.has(node.id)) {
-        const spec = node.id === 'electric' ? electricRifle : skillById.rifle;
-        choices.push({ type: 'rifle-perk', perk: node.id, spec, icon: node.icon, name: node.name, text: node.text });
-      }
+    const rifle = this.loadout.rifle;
+    const rifleCards = rifle ? [...this.rifle.perks, fireRiflePerk] : [];
+    for (const node of rifleCards) {
+      if (this.riflePerks.has(node.id) || (node.element && this.rifleElement)) continue;
+      if (node.prerequisite && !rifle.evolved && !this.riflePassives.has(node.prerequisite)) continue;
+      const spec = elementalRifles[node.element] ?? skillById.rifle;
+      choices.push({ type: 'rifle-perk', perk: node.id, spec, icon: node.icon, name: node.name, text: node.text });
     }
     for (const spec of skills) {
       const weapon = this.loadout[spec.id];
@@ -640,7 +696,10 @@ export class Battle {
         const faster = this.cooldownFor(spec, next) < this.cooldownFor(spec, weapon);
         choices.push({ type: 'level', spec, name: spec.name, text: `升至 Lv.${next.level} · 提高伤害${faster ? '与攻速' : ''}` });
       } else if (weapon && !weapon.evolved) {
-        choices.push({ type: 'evolve', spec, name: spec.name, text: spec.upgrade });
+        const text = spec.id === 'rifle'
+          ? `增加穿透与连发。连发额外子弹造成 ${this.riflePassives.has('burst-plus') ? 100 : riflePerkEffects.extraRoundDamage * 100}% 伤害。`
+          : spec.upgrade;
+        choices.push({ type: 'evolve', spec, name: spec.name, text });
       }
       const freePressure = spec.id === 'ember' && this.calibrated(spec.id, emberCore.freePressure);
       const canModify = weapon && !weapon.doctrine && (!weapon.overcharged || freePressure);
@@ -652,8 +711,11 @@ export class Battle {
         const { focused, wide } = tactics;
         choices.push({ type: 'focused', spec, name: spec.name + ' · ' + focused.label, text: focused.description });
         if (spec.id !== 'lance') {
-          const text = spec.id === 'rifle' || spec.mode === 'salvo' ? wide.salvoDescription : wide.description;
-          choices.push({ type: 'wide', spec, name: spec.name + ' · ' + wide.label, text });
+          const rifle = spec.id === 'rifle';
+          const text = rifle
+            ? `每次齐射额外发射一枚子弹，造成 ${this.riflePassives.has('salvo-plus') ? 100 : riflePerkEffects.extraRoundDamage * 100}% 伤害。`
+            : spec.mode === 'salvo' ? wide.salvoDescription : wide.description;
+          choices.push({ type: 'wide', spec, name: spec.name + ' · ' + (rifle ? '齐射' : wide.label), text });
         }
       }
     }
@@ -671,7 +733,10 @@ export class Battle {
     const choice = this.offer[index];
     if (this.state !== 'selecting' || !choice) return;
     const { type, spec } = choice;
-    if (type === 'rifle-perk') this.riflePerks.add(choice.perk);
+    if (type === 'rifle-perk') {
+      this.riflePerks.add(choice.perk);
+      if (spec.element !== 'kinetic') this.rifleElement = spec.element;
+    }
     if (type === 'learn') this.loadout[spec.id] = { level: 1, cooldown: .16, doctrine: '', evolved: false };
     if (type === 'level') this.loadout[spec.id].level++;
     if (type === 'evolve') {

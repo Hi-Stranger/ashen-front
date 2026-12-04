@@ -19,7 +19,7 @@ function scoutMuzzle(pose) {
 function drawRange(g, skill) {
   g.clear();
   if (!skill) return;
-  const top = Math.max(skillTriggerLine(skill), SCOUT.y - skill.range);
+  const top = Math.max(0, skillTriggerLine(skill), SCOUT.y - skill.range);
   const left = [];
   const right = [];
   for (let i = 0; i <= 32; i++) {
@@ -255,14 +255,14 @@ export async function createArena(host, run, skin, onFrame, onSound) {
   app.render();
   app.ticker.add((ticker) => {
     const dt = Math.min(ticker.deltaMS / 1000, .065);
-    onFrame(dt, frame++ % 6 === 0);
+    onFrame(dt, frame++ % 6 === 0, ticker.FPS);
     present(run.state === 'paused' || run.state === 'selecting' ? 0 : dt);
     run.events.length = 0;
   });
   app.start();
   return {
     renderer: app.renderer.name,
-    previewRange(id) { drawRange(range, skillById[id]); },
+    previewRange(skill) { drawRange(range, skill); },
     resetEffects() {
       bursts = [];
       pose = scoutPose(run.angle);

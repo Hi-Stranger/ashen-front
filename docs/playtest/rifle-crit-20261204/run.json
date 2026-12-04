@@ -1,0 +1,48 @@
+{
+  "build": "Vite production build",
+  "browser": "158.0.8127.109",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "input": "touch",
+  "actions": [
+    "rifle-info",
+    "rifle-overview",
+    "close",
+    "rifle-node 7",
+    "rifle-activate 7",
+    "rifle-overview",
+    "launch",
+    "pause",
+    "abandon",
+    "confirm-exit"
+  ],
+  "research": {
+    "before": {
+      "level": 7,
+      "blueprints": 135,
+      "coins": 880,
+      "critDamage": 0.02
+    },
+    "after": {
+      "level": 8,
+      "blueprints": 0,
+      "coins": 0,
+      "critDamage": 0.04
+    },
+    "beforeReload": "4.0%",
+    "renderer": "webgl",
+    "stage": 1
+  },
+  "frameSample": {
+    "median": 6.099999999999909,
+    "p95": 6.2000000000000455
+  },
+  "screenshots": [
+    "rifle-crit-node.jpg",
+    "rifle-crit-overview.jpg"
+  ],
+  "errors": [],
+  "resources": []
+}

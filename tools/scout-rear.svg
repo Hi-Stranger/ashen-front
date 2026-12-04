@@ -131,5 +131,10 @@
       <path stroke="#b38b62" opacity=".68" stroke-width=".75" d="M45 33q1.3-2.6 3.5-3.7m8.5 3.8 2.4-1.6"/>
       <path stroke="#28252a" opacity=".47" stroke-width="1.15" d="M47.4 36.1q1 2.9 2.8 3.7m4 .5q3.8-2.6 4.6-4.8"/>
     </g>
+    <g style="display: var(--helmet-display, none)" stroke-linejoin="round">
+      <path fill="url(#shell)" stroke="var(--edge)" stroke-width="1" d="M42 34l1-7 4-4 6-2 6 1 4 4 2 7-2 7-4 4-6 1-6-2-4-4z"/>
+      <path fill="var(--sun)" d="M44 31l2-5 7-3 6 1 3 3-8-1-5 2-3 5z"/>
+      <path fill="none" stroke="var(--accent)" stroke-width=".8" stroke-linecap="round" d="M46 37l5 3 6 .4 5-3"/>
+    </g>
   </g>
 </svg>

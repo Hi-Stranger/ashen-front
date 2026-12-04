@@ -6,9 +6,10 @@ import { Battle } from '../src/battle.js';
 import { skillById, stages } from '../src/config.js';
 import { coreLevelCap } from '../src/core-perks.js';
 import { fuseItems, gemAction, tuneCore } from '../src/armory.js';
-import { gemAffixKey, gemAffixOptions, gemAffixes } from '../src/gems.js';
-import { openProfile, recordBattle, rollItem, stats } from '../src/profile.js';
-import { chests, claimLevelPack, claimShopOffer, drawChest, drawsToGuarantee, levelPacks, levelPackStatus, nextLevelPack,
+import { gemAffixKey, gemAffixOptions, gemAffixes, gemAffixText } from '../src/gems.js';
+import { advanceOutfit, openProfile, outfitCopies, outfitStars, recordBattle, rollItem, stats } from '../src/profile.js';
+import { outfitList } from '../src/appearances.js';
+import { chestGuaranteeHint, chests, claimLevelPack, claimShopOffer, drawChest, drawRewardedChest, drawsToGuarantee, levelPacks, levelPackStatus, nextLevelPack,
   shopDay, shopQuantity } from '../src/shop.js';
 
 const key = 'ashen-front-profile-v1';
@@ -18,28 +19,31 @@ const today = new Date(2026, 11, 3, 23, 59);
 const tomorrow = new Date(2026, 11, 4);
 const lowRoll = () => .01;
 const model = fresh();
-Object.assign(model.shop, { diamonds: 0, standardKeys: 0, brilliantKeys: 0 });
-for (const [id, required] of [['standard', 2], ['brilliant', 3]]) {
+for (const [id, item, required, diamondCost] of [['standard', 'standardKeys', 2, 500], ['brilliant', 'brilliantKeys', 3, 2500]]) {
   assert.equal(chests[id].odds.reduce((total, drop) => total + drop.weight, 0), 10000);
-  assert.equal(drawChest(model, id, 'ten', lowRoll, today).length, 10);
+  model.shop.diamonds = diamondCost - 1;
+  const before = structuredClone(model);
+  assert.equal(drawChest(model, id, 'free', lowRoll), '抽奖方式无效');
+  assert.match(drawChest(model, id, 'single', lowRoll), /钥匙不足/);
+  assert.equal(drawChest(model, id, 'ten', lowRoll), '钻石不足');
+  assert.deepEqual(model, before);
+  model.shop.diamonds += 1;
+  assert.equal(drawChest(model, id, 'ten', lowRoll).length, 10);
+  assert.equal(model.shop.diamonds, 0);
   assert.equal(model.gems.at(-1).quality, required);
   assert.ok(model.gems.slice(-10, -1).every((gem) => gem.quality < required));
   assert.equal(drawsToGuarantee(model, id), 10);
-  assert.equal(drawChest(model, id, 'free', lowRoll, today).length, 1);
-  assert.equal(drawChest(model, id, 'free', lowRoll, today), '今日额外抽奖次数已用完');
+  model.shop[item] = 11;
+  model.shop.diamonds = diamondCost;
+  assert.equal(drawChest(model, id, 'ten', lowRoll).length, 10);
+  assert.deepEqual([model.shop[item], model.shop.diamonds], [1, diamondCost]);
+  assert.equal(drawChest(model, id, 'single', lowRoll).length, 1);
+  assert.equal(model.shop[item], 0);
   assert.equal(drawsToGuarantee(model, id), 9);
 }
-for (const id of ['standard', 'brilliant']) {
-  assert.equal(drawChest(model, id, 'free', lowRoll, tomorrow).length, 1);
-  assert.equal(drawsToGuarantee(model, id), 8);
-}
-assert.equal(drawChest(model, 'brilliant', 'single', () => .99, tomorrow).length, 1);
-assert.deepEqual([model.gems.at(-1).quality, drawsToGuarantee(model, 'brilliant')], [4, 10]);
-assert.equal(drawsToGuarantee(model, 'standard'), 8);
-assert.deepEqual([model.shop.diamonds, model.shop.standardKeys, model.shop.brilliantKeys], [0, 0, 0]);
-for (let i = 0; i < 10; i += 1) assert.equal(claimShopOffer(model, 'manual', tomorrow), 100);
+for (let i = 0; i < 99; i += 1) assert.equal(claimShopOffer(model, 'manual', tomorrow), 100);
 assert.equal(claimShopOffer(model, 'manual', tomorrow), '今日领取次数已用完');
-assert.equal(model.shop.materials.manual, 1000);
+assert.equal(model.shop.materials.manual, 9900);
 assert.equal(shopDay(model.shop, new Date(2026, 11, 5)).purchases.manual, undefined);
 const battleResult = { kills: 10, seen: [], state: 'won', hp: 100, maxHP: 100, random: lowRoll };
 assert.equal(recordBattle(model, stages[0], battleResult).diamonds, 100);
@@ -47,13 +51,52 @@ assert.equal(recordBattle(model, stages[0], battleResult).diamonds, 0);
 
 const free = fresh();
 Object.assign(free.shop, { diamonds: 0, coins: 0, standardKeys: 0, brilliantKeys: 0 });
-const dailyOffers = [['defense', 1, 20], ['weapon', 10, 2], ['coins-500', 500, 1],
-  ['daily-stamina-6', 6, 1], ['daily-brilliantKeys-5', 5, 5], ['daily-forge-30', 30, 10]];
-for (const [id, quantity, limit] of dailyOffers) {
+const materialClaims = [['defense', 1, 99], ['weapon', 10, 99], ['regularReagent', 10, 99]];
+for (const [id, quantity, limit] of materialClaims) {
   for (let i = 0; i < limit; i += 1) assert.equal(claimShopOffer(free, id, today), quantity);
   assert.equal(claimShopOffer(free, id, today), '今日领取次数已用完');
 }
-for (const [id, quantity] of dailyOffers) assert.equal(claimShopOffer(free, id, tomorrow), quantity);
+for (const [id, quantity] of materialClaims) assert.equal(claimShopOffer(free, id, tomorrow), quantity);
+const dailyPacks = [
+  ['stamina', 6, 1], ['coins', 200, 1], ['stamina', 30, 1], ['reagent', 6, 2],
+  ['brilliantKeys', 2, 5], ['brilliantKeys', 5, 5], ['forge', 30, 10], ['construction', 50, 2],
+  ['supplement', 50, 2], ['blueprint', 50, 2], ['manual', 600, 2], ['coins', 12000, 5],
+];
+const daily = fresh();
+for (const [item, quantity, limit] of dailyPacks) {
+  const id = `daily-${item}-${quantity}`;
+  const adCompleted = id === 'daily-stamina-6';
+  const before = shopQuantity(daily, item);
+  assert.equal(daily.shop.daily.purchases[id], undefined);
+  for (let i = 0; i < limit; i += 1) assert.equal(claimShopOffer(daily, id, today, adCompleted), quantity);
+  assert.equal(claimShopOffer(daily, id, today, adCompleted), '今日领取次数已用完');
+  assert.equal(daily.shop.daily.purchases[id], limit);
+  assert.equal(shopQuantity(daily, item), before + limit * quantity);
+}
+assert.equal(daily.shop.diamonds, 0);
+for (const [item, quantity] of dailyPacks) {
+  const id = `daily-${item}-${quantity}`;
+  assert.equal(claimShopOffer(daily, id, tomorrow, id === 'daily-stamina-6'), quantity);
+  assert.equal(daily.shop.daily.purchases[id], 1);
+}
+const rewarded = fresh();
+for (const [id, quantity] of [['coins-500', 500], ['daily-stamina-6', 6]]) {
+  const before = structuredClone(rewarded);
+  assert.match(claimShopOffer(rewarded, id, today), /请完整观看/);
+  assert.deepEqual(rewarded, before);
+  assert.equal(claimShopOffer(rewarded, id, today, true), quantity);
+  assert.equal(claimShopOffer(rewarded, id, today, true), '今日领取次数已用完');
+}
+for (const id of ['standard', 'brilliant']) {
+  assert.equal(drawRewardedChest(rewarded, id, today, lowRoll).length, 1);
+  assert.equal(drawsToGuarantee(rewarded, id), 9);
+  assert.equal(drawRewardedChest(rewarded, id, today, lowRoll), '今日视频抽取次数已用完');
+}
+for (const [id, quantity] of [['coins-500', 500], ['daily-stamina-6', 6]]) {
+  assert.equal(claimShopOffer(rewarded, id, tomorrow, true), quantity);
+}
+assert.equal(drawRewardedChest(rewarded, 'standard', tomorrow, lowRoll).length, 1);
+assert.deepEqual([rewarded.shop.standardKeys, rewarded.shop.brilliantKeys, rewarded.shop.diamonds], [0, 0, 0]);
 assert.equal(claimShopOffer(free, 'diamonds-60', tomorrow), 120);
 assert.equal(claimShopOffer(free, 'diamonds-60', tomorrow), 60);
 assert.equal(claimShopOffer(free, 'diamonds-330', tomorrow), 600);
@@ -79,17 +122,50 @@ for (const stage of [1, 5, 10]) assert.equal(claimLevelPack(legacyPack, stage), 
 assert.equal(nextLevelPack(legacyPack), '20');
 
 const drops = fresh();
-for (const [roll, quality] of [[.9932, 5], [.99385, 6]]) {
-  assert.equal(drawChest(drops, 'brilliant', 'single', () => roll, today)[0].item.quality, quality);
+drops.shop.brilliantKeys = 6 + outfitList.length;
+for (const [roll, quality] of [[.99, 4], [.9932, 5], [.99385, 6]]) {
+  assert.equal(drawChest(drops, 'brilliant', 'single', () => roll)[0].item.quality, quality);
 }
-for (const [roll, id] of [[.995, 'astral'], [.9982, 'crimson'], [.999, 'dusk']]) {
-  assert.deepEqual(drawChest(drops, 'brilliant', 'single', () => roll, today), [{ type: 'look', id, duplicate: 0 }]);
+for (const [roll, id] of [[.995, 'astral'], [.9982, 'crimson']]) {
+  assert.deepEqual(drawChest(drops, 'brilliant', 'single', () => roll), [{ type: 'look', id, duplicate: 0 }]);
   assert.ok(drops.shop.looks[id]);
 }
 drops.shop.streaks.brilliant = 9;
-const guaranteed = drawChest(drops, 'brilliant', 'single', () => .9982, today);
+const guaranteed = drawChest(drops, 'brilliant', 'single', () => .9982);
 assert.equal(guaranteed[0].duplicate, 1000);
 assert.equal(guaranteed[1].item.quality, 3);
+
+for (const [index, [id]] of outfitList.entries()) {
+  const rolls = [.999, (index + .5) / outfitList.length];
+  assert.deepEqual(drawChest(drops, 'brilliant', 'single', () => rolls.shift() ?? lowRoll())[0], { type: 'outfit', id });
+  assert.equal(outfitCopies(drops, id), 1);
+}
+const oldOutfit = openProfile({ getItem: () => JSON.stringify({ skin: 'dusk', shop: { looks: { dusk: true } } }) }).data;
+assert.equal(outfitStars(oldOutfit, 'dusk'), 1);
+assert.equal(outfitCopies(oldOutfit, 'dusk'), 0);
+const upgrade = fresh();
+assert.equal(advanceOutfit(upgrade, 'arc', true), '材料不足');
+upgrade.shop.brilliantKeys = 6;
+for (let i = 0; i < 6; i += 1) drawChest(upgrade, 'brilliant', 'single', () => .999);
+assert.equal(upgrade.shop.coins, 0);
+assert.equal(outfitStars(upgrade, 'arc'), 0);
+assert.equal(advanceOutfit(upgrade, 'arc', true), undefined);
+for (let i = 1; i < 5; i += 1) assert.equal(advanceOutfit(upgrade, 'arc', false), undefined);
+assert.equal(advanceOutfit(upgrade, 'arc', false), '时装已满星');
+assert.deepEqual(upgrade.outfits.arc, { copies: 1, stars: 5 });
+
+const gemPity = fresh();
+gemPity.shop.brilliantKeys = 200;
+delete gemPity.shop.brilliantGemStreaks;
+for (let draw = 10; draw <= 200; draw += 10) {
+  const due = draw === 200 ? 6 : draw === 100 ? 5 : [40, 80, 140, 180].includes(draw) ? 4 : 3;
+  assert.deepEqual(chestGuaranteeHint(gemPity, 'brilliant'), { quality: due, remaining: 10 });
+  const rewards = drawChest(gemPity, 'brilliant', 'ten', lowRoll);
+  assert.equal(rewards.at(-1).item.quality, due);
+  assert.ok(rewards.slice(0, -1).every(({ item }) => item.quality < 3));
+}
+assert.deepEqual(gemPity.shop.brilliantGemStreaks, { 4: 0, 5: 0, 6: 0 });
+assert.deepEqual(chestGuaranteeHint(gemPity, 'brilliant'), { quality: 3, remaining: 10 });
 
 const effects = [];
 for (const quality of [0, 1, 2, 3, 4, 5, 6]) {
@@ -125,17 +201,47 @@ for (const quality of [0, 1, 2, 3, 4, 5, 6]) {
 assert.deepEqual(effects.map(({ damage }) => damage), [4, 8, 12, 16, 20, 24, 28]);
 assert.ok(effects.every(({ range }) => range === 0));
 const fusion = fresh();
-for (let i = 0; i < 3; i += 1) fusion.gems.push(rollItem(lowRoll, true, 3, 'head', skill));
+for (let i = 0; i < 4; i += 1) fusion.gems.push(rollItem(lowRoll, true, 3, 'head', skill));
+const beforeFusion = structuredClone(fusion.gems);
+assert.match(fuseItems(fusion, true, fusion.gems[0].id), /需要五颗/);
+assert.deepEqual(fusion.gems, beforeFusion);
+fusion.gems.push(rollItem(lowRoll, true, 3, 'head', skill));
 assert.equal(fuseItems(fusion, true, fusion.gems[0].id), undefined);
+assert.equal(fusion.gems.length, 1);
+assert.deepEqual([fusion.gems[0].quality, fusion.gems[0].slot], [4, 'head']);
 assert.deepEqual(fusion.gems[0].affixes, gemAffixes(4, skill));
 const supreme = fresh();
-for (let i = 0; i < 3; i += 1) supreme.gems.push(rollItem(lowRoll, true, 5, 'head', skill));
+for (let i = 0; i < 5; i += 1) supreme.gems.push(rollItem(lowRoll, true, 5, 'head', skill));
 assert.equal(fuseItems(supreme, true, supreme.gems[0].id), undefined);
 assert.deepEqual(supreme.gems[0].affixes, gemAffixes(6, skill));
 fusion.shop.materials.reagent = 1;
 assert.equal(gemAction(fusion, 'gem-refresh', fusion.gems[0].id), undefined);
 assert.notEqual(gemAffixKey(fusion.gems[0].affixes[0]), gemAffixKey(skill));
 assert.equal(fusion.shop.materials.reagent, 0);
+const universalGem = fusion.gems[0];
+const chosenAffix = gemAffixOptions(universalGem.quality).find(({ trait }) => trait === 'wall-guard');
+fusion.shop.materials.regularReagent = 10;
+assert.equal(gemAction(fusion, 'gem-reroll-universal', universalGem.id, 'wall-guard'), '万能焕新试剂不足');
+fusion.shop.materials.reagent = 1;
+universalGem.locked = true;
+assert.equal(gemAction(fusion, 'gem-reroll-universal', universalGem.id, 'wall-guard'), '请先解锁宝石');
+universalGem.locked = false;
+assert.equal(gemAction(fusion, 'gem-reroll-universal', universalGem.id, 'unknown'), '请选择要替换成的词条');
+assert.equal(fusion.shop.materials.reagent, 1);
+assert.equal(gemAction(fusion, 'gem-reroll-universal', universalGem.id, 'wall-guard'), undefined);
+assert.deepEqual(universalGem.affixes, [chosenAffix]);
+assert.equal(fusion.shop.materials.reagent, 0);
+assert.equal(fusion.shop.materials.regularReagent, 10);
+const regular = fresh();
+const regularGem = rollItem(lowRoll, true, 4, 'head', skill);
+regular.gems.push(regularGem);
+regular.intel = 100;
+regular.shop.materials.reagent = 2;
+assert.equal(gemAction(regular, 'gem-reroll', regularGem.id), '焕新试剂不足');
+assert.deepEqual(regularGem.affixes, gemAffixes(4, skill));
+assert.equal(claimShopOffer(regular, 'regularReagent', today), 10);
+assert.equal(gemAction(regular, 'gem-reroll', regularGem.id), undefined);
+assert.deepEqual([regular.shop.materials.regularReagent, regular.shop.materials.reagent, regular.intel], [5, 2, 100]);
 fusion.shop.coins = 100;
 fusion.scrap = 5;
 fusion.chips = 1;
@@ -143,7 +249,7 @@ assert.equal(tuneCore(fusion, 'ember'), undefined);
 assert.deepEqual([fusion.shop.coins, fusion.scrap, fusion.chips], [50, 0, 0]);
 
 const testBattle = (traits = {}, core = {}) => {
-  const state = stats(fresh());
+  const state = stats({ ...fresh(), equipped: {} });
   return new Battle(stages[0], { ...state, crit: 0, gemTraits: traits, coreLevels: core }, 1729);
 };
 
@@ -268,9 +374,11 @@ const watch = (tab) => {
   });
 };
 watch(page);
+const waitForSave = (tab) => tab.evaluate((key) => navigator.locks?.request(key, () => {}), key);
 const button = (action, id, method) => page.locator(`[data-action="${action}"]${id === undefined ? '' : `[data-id="${id}"]`}${method ? `[data-method="${method}"]` : ''}`).filter({ visible: true });
 const tap = async (action, id, method) => {
   await button(action, id, method).first().tap();
+  await waitForSave(page);
   log.actions.push([action, id, method].filter(Boolean).join(' '));
 };
 const save = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
@@ -284,9 +392,87 @@ const shot = async (tab, name) => {
   log.screenshots.push({ name, viewport: tab.viewportSize() });
 };
 
+async function checkChestOpening(tab) {
+  const room = tab.locator('.chest-room');
+  const cards = room.locator('.shop-results button');
+  const draw = (method) => tab.locator(`[data-action="shop-draw"][data-id="brilliant"][data-method="${method}"]`);
+  const balances = () => tab.evaluate((key) => {
+    const { shop, gems } = JSON.parse(localStorage.getItem(key));
+    return [shop.brilliantKeys, shop.diamonds, gems.length];
+  }, key);
+  const opacity = (element) => element.evaluate((node) => Number(getComputedStyle(node).opacity));
+  const seek = (ms) => room.evaluate((node, ms) => {
+    for (const animation of node.getAnimations({ subtree: true })) {
+      animation.pause();
+      animation.currentTime = ms;
+    }
+  }, ms);
+  await tab.evaluate((key) => {
+    const data = JSON.parse(localStorage.getItem(key));
+    Object.assign(data.shop, { brilliantKeys: 12, diamonds: 2500 });
+    localStorage.setItem(key, JSON.stringify(data));
+  }, key);
+  await tab.reload();
+  await tab.locator('.navigation [data-action="store"]').tap();
+  await tab.evaluate(() => {
+    let seed = 412;
+    Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+  });
+  assert.match(await draw('ten').getAttribute('aria-label'), /消耗 10 璀璨宝箱钥匙/);
+  await draw('ten').tap();
+  assert.match(await room.getAttribute('class'), /is-opening/);
+  assert.deepEqual(await balances(), [2, 2500, 10]);
+  assert.match(await draw('ten').getAttribute('aria-label'), /消耗 2,500 钻石/);
+  await draw('ten').dispatchEvent('click');
+  assert.deepEqual(await balances(), [2, 2500, 10]);
+  await seek(260);
+  assert.equal(await opacity(room.locator('.chest-closed')), 1);
+  assert.equal(await opacity(cards.first()), 0);
+  await shot(tab, 'opening-charge-320');
+  await seek(1030);
+  assert.equal(await opacity(room.locator('.chest-opened')), 1);
+  assert.ok(await opacity(room.locator('.chest-beam')) > .5);
+  await shot(tab, 'opening-burst-320');
+  await seek(2070);
+  assert.equal(await opacity(cards.first()), 1);
+  assert.equal(await opacity(cards.last()), 0);
+  await shot(tab, 'opening-reveal-320');
+  await room.evaluate((node) => node.getAnimations({ subtree: true }).forEach((animation) => animation.play()));
+  await tab.locator('.chest-room.is-opening').waitFor({ state: 'detached' });
+  assert.equal(await opacity(cards.last()), 1);
+  assert.deepEqual(await balances(), [2, 2500, 10]);
+  await shot(tab, 'ten-draw-320');
+  await draw('single').tap();
+  await room.getByRole('button', { name: '跳过开箱动画' }).tap();
+  assert.equal(await opacity(cards.first()), 1);
+  assert.deepEqual(await balances(), [1, 2500, 11]);
+  const started = performance.now();
+  await draw('single').tap();
+  const opening = tab.locator('.chest-room.is-opening');
+  await opening.waitFor();
+  await opening.waitFor({ state: 'detached' });
+  log.singleOpeningMs = Math.round(performance.now() - started);
+  assert.equal(await opacity(cards.first()), 1);
+  assert.deepEqual(await balances(), [0, 2500, 12]);
+  await tab.locator('[data-action="shop-back"]').tap();
+  log.actions.push('十连闭箱、光柱、逐张揭晓及重复点击；单抽跳过与自然结束');
+}
+
 async function checkShopNavigation(tab) {
+  assert.equal(await tab.locator('.topbar').count(), 0);
+  assert.equal((await tab.locator('.shop-hero').boundingBox()).y, 0);
+  const wallet = tab.locator('.shop-wallet-bar');
+  assert.equal(await wallet.locator('button').count(), 4);
+  assert.equal((await wallet.boundingBox()).y, 0);
   assert.equal(await tab.locator('.page-store nav').count(), 1);
-  assert.equal(await tab.locator('.shop-tabs button').count(), 3);
+  assert.equal(await tab.locator('.shop-tabs button').count(), 4);
+  await tab.locator('[data-action="shop-tab"][data-id="daily-deals"]').click();
+  assert.equal(await tab.locator('.shop-deal').count(), 4);
+  assert.equal(await tab.locator('.shop-deal .shop-video').getAttribute('aria-disabled'), 'true');
+  const deals = tab.locator('.shop-deals');
+  assert.doesNotMatch(await deals.textContent(), /[¥￥]|\d+\s*元/);
+  assert.equal(await deals.locator('button, a, [data-action]').count(), 0);
+  await tab.locator('[data-action="shop-tab"][data-id="resources"]').click();
   assert.equal(await tab.locator('.shop-hero + .shop-catalog').count(), 1);
   assert.equal(await tab.locator('#shop-pack select').count(), 0);
   const shopTabs = tab.locator('.shop-tabs');
@@ -294,14 +480,110 @@ async function checkShopNavigation(tab) {
   assert.ok(Math.abs(shopDock.y + shopDock.height - mainDock.y) <= 1);
   assert.equal(shopDock.width, mainDock.width);
   await tab.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  assert.ok(await tab.evaluate(() => window.scrollY > 0));
+  assert.equal((await wallet.boundingBox()).y, 0);
   assert.equal((await shopTabs.boundingBox()).y, shopDock.y);
   const lastOffer = await tab.locator('#shop-alloy [data-action="buy-supply"]').last().boundingBox();
   assert.ok(lastOffer.y + lastOffer.height <= shopDock.y);
   await tab.evaluate(() => window.scrollTo(0, 0));
 }
 
+async function checkFreeClaimPersistence() {
+  const tab = await browser.newPage({ viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  watch(tab);
+  await tab.clock.setFixedTime(today);
+  await tab.goto(url);
+  await tab.locator('.navigation').waitFor();
+  const openStore = () => tab.locator('.navigation [data-action="store"]').tap();
+  const selectTab = (id) => tab.locator(`[data-action="shop-tab"][data-id="${id}"]`).tap();
+  const offer = (id) => tab.locator(`[data-action="shop-offer"][data-id="${id}"]`);
+  const readSave = async () => {
+    await waitForSave(tab);
+    return tab.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
+  };
+  const oldId = 'daily-forge-30';
+  await tab.evaluate(({ key, oldId }) => {
+    const data = JSON.parse(localStorage.getItem(key));
+    data.shop.daily = { day: '2026-12-03', draws: {}, purchases: { [oldId]: 42 } };
+    data.shop.materials.forge = 1260;
+    localStorage.setItem(key, JSON.stringify(data));
+  }, { key, oldId });
+  await tab.reload();
+  await openStore();
+  await selectTab('special');
+  assert.ok(await offer(oldId).isDisabled());
+  assert.match(await offer(oldId).locator('..').textContent(), /每日限领 10\/10/);
+  assert.equal((await readSave()).shop.daily.purchases[oldId], 42);
+
+  const coinId = 'daily-coins-200';
+  const beforeFailure = await readSave();
+  await tab.evaluate((key) => {
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (this === localStorage && name === key) throw new DOMException('Test write failure', 'QuotaExceededError');
+      return setItem.call(this, name, value);
+    };
+    window.restoreShopStorage = () => { Storage.prototype.setItem = setItem; };
+  }, key);
+  await offer(coinId).tap();
+  await tab.getByText('无法写入存档，请恢复存储权限后重试。', { exact: true }).waitFor();
+  assert.deepEqual(await readSave(), beforeFailure);
+  assert.ok(await offer(coinId).isEnabled());
+  await tab.evaluate(() => window.restoreShopStorage());
+  await offer(coinId).tap();
+  const afterRetry = await readSave();
+  assert.equal(afterRetry.shop.coins, beforeFailure.shop.coins + 200);
+  assert.deepEqual(afterRetry.shop.daily.purchases, { [oldId]: 42, [coinId]: 1 });
+  assert.ok(await offer(coinId).isDisabled());
+
+  const diamondTiers = [[60, 60], [330, 270], [750, 610], [1480, 1080], [3780, 2780], [7780, 5180]];
+  await selectTab('diamonds');
+  let diamonds = afterRetry.shop.diamonds;
+  for (const [base, bonus] of diamondTiers) {
+    await offer(`diamonds-${base}`).tap();
+    diamonds += base + bonus;
+    assert.equal((await readSave()).shop.diamonds, diamonds);
+  }
+  assert.deepEqual((await readSave()).shop.diamondBonuses,
+    Object.fromEntries(diamondTiers.map(([base]) => [`diamonds-${base}`, true])));
+  await tab.reload();
+  await openStore();
+  await selectTab('diamonds');
+  for (const [base] of diamondTiers) {
+    await offer(`diamonds-${base}`).tap();
+    diamonds += base;
+    assert.equal((await readSave()).shop.diamonds, diamonds);
+  }
+
+  await selectTab('special');
+  await tab.clock.setFixedTime(tomorrow);
+  await tab.locator(`[data-action="shop-offer"][data-id="${oldId}"]:enabled`).waitFor();
+  assert.ok(await offer(oldId).isEnabled());
+  assert.ok(await offer(coinId).isEnabled());
+  assert.match(await offer(oldId).locator('..').textContent(), /每日限领 0\/10/);
+  assert.equal(await tab.locator('#shop-refresh').textContent(), '24:00:00');
+  assert.equal((await readSave()).shop.daily.purchases[oldId], 42);
+  await tab.getByRole('status').filter({ hasText: '已领取 钻石' }).waitFor({ state: 'hidden' });
+  await shot(tab, 'daily-reset-390');
+  await offer(oldId).tap();
+  const refreshed = await readSave();
+  assert.equal(refreshed.shop.materials.forge, 1290);
+  assert.deepEqual(refreshed.shop.daily, { day: '2026-12-04', draws: {}, purchases: { [oldId]: 1 } });
+
+  await selectTab('diamonds');
+  for (const [base] of diamondTiers) {
+    await offer(`diamonds-${base}`).tap();
+    diamonds += base;
+    assert.equal((await readSave()).shop.diamonds, diamonds);
+  }
+  log.actions.push('日礼包存档失败后重试、旧高计数保留至本地午夜并跨日刷新；六档钻石首领、重载及跨日复领');
+  await tab.close();
+}
+
 await mkdir(directory, { recursive: true });
 try {
+  await checkFreeClaimPersistence();
+  await page.clock.setFixedTime(today);
   await page.addInitScript((key) => {
     Math.random = () => window.shopTestRoll ?? .01;
     if (!localStorage.getItem(key)) {
@@ -314,32 +596,57 @@ try {
   log.shopVisibleMs = Math.round(performance.now() - entering);
   await checkShopNavigation(page);
   await shot(page, 'chests-390');
+  await scrollShop('materials');
+  await shot(page, 'wallet-scrolled-390');
+  await page.locator('.shop-wallet-bar button[data-id="coins"]').tap();
+  assert.match(await page.locator('dialog h2').textContent(), /金币/);
+  await close();
+  await page.evaluate(() => window.scrollTo(0, 0));
   assert.equal(await button('shop-pack', '1').textContent(), '通关第1关后解锁');
-  assert.ok(await button('shop-draw', 'brilliant', 'ten').isEnabled());
+  assert.equal(await button('shop-draw', undefined, 'free').count(), 0);
+  assert.match(await button('shop-draw', 'brilliant', 'ten').getAttribute('aria-label'), /消耗 2,500 钻石/);
   await tap('shop-odds', 'standard');
   assert.match(await page.locator('dialog').textContent(), /普通随机宝石 ×160%/);
   await page.locator('dialog [data-action="shop-odds"][data-id="brilliant"]').tap();
   assert.match(await page.locator('dialog').textContent(), /至尊随机宝石 ×10\.02%/);
   await shot(page, 'brilliant-odds-390');
   await close();
-  await tap('shop-draw', 'standard', 'free');
+  const emptySave = await save();
+  await tap('shop-draw', 'standard', 'single');
+  assert.equal(await page.locator('.toast').count(), 0);
+  await tap('shop-draw', 'brilliant', 'ten');
+  assert.equal(await page.locator('.toast').count(), 0);
+  assert.deepEqual(await save(), emptySave);
+  await page.evaluate((key) => {
+    const data = JSON.parse(localStorage.getItem(key));
+    Object.assign(data.shop, { standardKeys: 2, diamonds: 500 });
+    localStorage.setItem(key, JSON.stringify(data));
+  }, key);
+  await page.reload();
+  await nav('store');
+  await tap('shop-draw', 'standard', 'single');
   const firstDraw = await save();
   assert.equal(firstDraw.gems.length, 1);
+  assert.deepEqual([firstDraw.shop.standardKeys, firstDraw.shop.diamonds], [1, 500]);
   assert.equal(await page.locator('#app').getAttribute('data-page'), 'chest');
-  assert.equal(await page.locator('.chest-room-actions button').count(), 2);
+  assert.equal(await page.locator('.chest-room-actions button').count(), 3);
   assert.equal(await page.locator('dialog').count(), 0);
   await tap('shop-back');
-  assert.ok(await button('shop-draw', 'standard', 'free').isDisabled());
   await tap('shop-draw', 'standard', 'single');
-  assert.equal((await save()).shop.standardKeys, firstDraw.shop.standardKeys);
+  assert.equal((await save()).shop.standardKeys, 0);
   assert.equal(await page.locator('dialog').count(), 0);
   assert.equal(await button('shop-reward-gem').count(), 1);
   await tap('shop-draw', 'standard', 'ten');
-  assert.equal((await save()).shop.diamonds, firstDraw.shop.diamonds);
+  const paidDraw = await save();
+  assert.equal(paidDraw.shop.diamonds, 0);
   assert.equal(await button('shop-reward-gem').count(), 10);
-  assert.equal((await save()).gems[9].quality, 2);
+  assert.equal(paidDraw.gems[9].quality, 2);
   assert.equal(await page.locator('dialog').count(), 0);
   await shot(page, 'ten-draw-390');
+  await tap('shop-draw', 'standard', 'ten');
+  assert.equal(await page.locator('.toast').count(), 0);
+  assert.equal(await button('shop-reward-gem').count(), 10);
+  assert.deepEqual(await save(), paidDraw);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#app').getAttribute('data-page'), 'store');
   await nav('equipment');
@@ -359,18 +666,21 @@ try {
   }, { key, skill });
   await page.reload();
   await nav('store');
-  assert.ok(await button('shop-draw', 'standard', 'free').isDisabled());
+  assert.equal(await button('shop-draw', 'standard', 'free').count(), 0);
   await scrollShop('pack');
   for (const [stage, next] of [['1', '5'], ['5', '10'], ['10', '15']]) {
     assert.equal(await button('shop-pack').count(), 1);
     assert.ok(await button('shop-pack', stage).isEnabled());
+    assert.equal(await button('shop-pack', stage).textContent(), '免费领取');
+    assert.doesNotMatch(await page.locator('.shop-pack').textContent(), /返利/);
     assert.equal(await button('shop-pack', next).count(), 0);
     await tap('shop-pack', stage);
-    await tap('shop-pack-confirm', stage);
     assert.equal((await save()).shop.levelPacks[stage], true);
     assert.equal(await button('shop-pack', next).count(), 1);
   }
   assert.ok(await button('shop-pack', '15').isEnabled());
+  assert.equal(await button('shop-pack', '15').textContent(), '免费领取');
+  assert.doesNotMatch(await page.locator('.shop-pack').textContent(), /返利/);
   await shot(page, 'level-pack-390');
   await page.locator('[data-context="pack"][data-id="reagent"]').tap();
   assert.match(await page.locator('dialog').textContent(), /焕新试剂/);
@@ -378,23 +688,34 @@ try {
   await close();
   const beforeFifteen = (await save()).shop;
   await tap('shop-pack', '15');
-  await tap('shop-pack-confirm', '15');
   const pack = (await save()).shop;
   assert.deepEqual([pack.diamonds, pack.brilliantKeys, pack.coins, pack.materials.reagent],
     [beforeFifteen.diamonds, beforeFifteen.brilliantKeys + 10, beforeFifteen.coins + 5000, beforeFifteen.materials.reagent + 3]);
   assert.equal(await button('shop-pack', '15').count(), 0);
   assert.equal(await button('shop-pack', '20').textContent(), '通关第20关后解锁');
+  await page.reload();
+  await nav('store');
+  assert.equal((await save()).shop.levelPacks['15'], true);
+  assert.equal(await button('shop-pack', '15').count(), 0);
+  assert.ok(await button('shop-pack', '20').isDisabled());
+  assert.doesNotMatch(await page.locator('.shop-pack').textContent(), /返利/);
   await scrollShop('materials');
   await shot(page, 'materials-390');
-  for (const [id, amount] of [['blueprint', 10], ['manual', 100], ['recruit', 1], ['defense', 1], ['supplement', 1], ['construction', 10], ['powder', 1], ['weapon', 10]]) {
+  for (const [id, amount] of [['regularReagent', 10], ['blueprint', 10], ['manual', 100], ['recruit', 1], ['defense', 1], ['supplement', 1], ['construction', 10], ['powder', 1], ['weapon', 10]]) {
     await tap('shop-offer', id);
-    await tap('shop-offer-confirm', id);
     assert.equal((await save()).shop.materials[id], amount);
+    assert.match(await button('shop-offer', id).locator('..').textContent(), /每日限领 1\/99/);
   }
   const beforeCoins = (await save()).shop.coins;
   await scrollShop('coins');
   await tap('shop-offer', 'coins-500');
-  await tap('shop-offer-confirm', 'coins-500');
+  const promo = page.locator('dialog.rewarded-ad');
+  await promo.getByRole('button', { name: '关闭视频' }).tap();
+  await promo.waitFor({ state: 'detached' });
+  assert.equal((await save()).shop.coins, beforeCoins);
+  await tap('shop-offer', 'coins-500');
+  await promo.waitFor({ state: 'visible' });
+  await promo.waitFor({ state: 'detached', timeout: 45000 });
   assert.equal((await save()).shop.coins, beforeCoins + 500);
   assert.ok(await button('shop-offer', 'coins-500').isDisabled());
   await scrollShop('alloy');
@@ -403,11 +724,10 @@ try {
   assert.equal((await save()).parts, beforeParts + 5);
   assert.equal((await save()).scrap, 0);
   await tap('shop-tab', 'diamonds');
-  assert.equal(await page.locator('.shop-diamond-grid article').count(), 6);
+  assert.equal(await page.locator('.shop-diamond-grid article').count(), 7);
   await shot(page, 'diamonds-390');
   for (const lifetimeTotal of [120, 180]) {
     await tap('shop-offer', 'diamonds-60');
-    await tap('shop-offer-confirm', 'diamonds-60');
     assert.equal((await save()).shop.diamonds, lifetimeTotal);
   }
   await tap('shop-tab', 'special');
@@ -416,13 +736,31 @@ try {
   for (const [id, item, quantity] of [['daily-stamina-6', 'stamina', 6], ['daily-forge-30', 'forge', 30], ['daily-reagent-6', 'reagent', 6]]) {
     const before = (await save()).shop.materials[item] ?? 0;
     await tap('shop-offer', id);
-    await tap('shop-offer-confirm', id);
+    if (id === 'daily-stamina-6') {
+      await promo.waitFor({ state: 'visible' });
+      await page.clock.setFixedTime(tomorrow);
+      await page.waitForFunction(() => document.querySelector('#shop-refresh')?.textContent === '24:00:00');
+      assert.ok(await promo.isVisible());
+      await promo.waitFor({ state: 'detached', timeout: 45000 });
+      assert.deepEqual((await save()).shop.daily, { day: '2026-12-04', draws: {}, purchases: { [id]: 1 } });
+      assert.ok(await button('shop-offer', id).isDisabled());
+      log.actions.push('体力视频在本地午夜前开始，跨日继续播放，完整播放后计入新一天');
+    }
     assert.equal((await save()).shop.materials[item], before + quantity);
   }
+  await tap('shop-offer', 'daily-stamina-30');
+  assert.equal((await save()).shop.materials.stamina, 36);
+  assert.ok(await button('shop-offer', 'daily-stamina-30').isDisabled());
   assert.equal((await save()).shop.diamonds, 180);
   await nav('equipment');
   await tap('bag-tab', 'parts');
-  assert.equal(await page.locator('.bag-shop-materials button').count(), 14);
+  assert.equal(await page.locator('.bag-shop-materials button').count(), 15);
+  assert.match(await page.locator('.bag-shop-materials [data-id="regularReagent"]').textContent(), /焕新试剂 ×10/);
+  assert.match(await page.locator('.bag-shop-materials [data-id="reagent"]').textContent(), /万能焕新试剂/);
+  await tap('shop-item', 'stamina');
+  await tap('shop-use-stamina');
+  assert.deepEqual([(await save()).shop.materials.stamina, (await save()).stamina], [35, 31]);
+  log.actions.push('两档体力礼包共发 36 份材料，背包使用一份后体力为 31/30');
   await tap('bag-tab', 'gems');
   await tap('gem', 'legacy-legendary');
   assert.match(await page.locator('dialog .gem-effects').textContent(), /\+20%/);
@@ -431,6 +769,17 @@ try {
   await shot(page, 'legendary-390');
   await tap('gem-lock', 'legacy-legendary');
   await tap('reroll-preview', 'legacy-legendary');
+  await shot(page, 'reroll-regular-390');
+  await tap('reroll-material', 'regularReagent');
+  assert.equal(await page.locator('dialog.reroll-material h2').textContent(), '焕新试剂');
+  await close();
+  await tap('reroll-rules');
+  for (const [index, title] of ['常规洗练', '万能洗练', '词条提醒'].entries()) {
+    await tap('reroll-rule-page', String(index));
+    assert.equal(await page.locator('.reroll-rule:visible h3').textContent(), title);
+    await shot(page, `reroll-rules-${index + 1}-390`);
+  }
+  await close();
   await tap('gem-wishes', 'legacy-legendary');
   const wishes = page.locator('.gem-wish-list input');
   assert.equal(await wishes.count(), legendaryPool.length);
@@ -443,10 +792,100 @@ try {
   await shot(page, 'affix-settings-390');
   await tap('gem-wishes-confirm', 'legacy-legendary');
   assert.deepEqual((await save()).gemWishes, ['attack']);
+  const beforeRegular = await save();
+  await page.locator('[name="reroll-skip"]').check();
   await tap('gem-reroll', 'legacy-legendary');
-  assert.match(await page.locator('dialog .modal-toast').textContent(), /洗出关注词条/);
+  assert.match(await page.locator('.gem-replace-prompt').textContent(), /洗出关注词条/);
+  assert.equal(await page.locator('.reroll-reel.is-rolling').count(), 0);
   assert.equal((await save()).gems.find((gem) => gem.id === 'legacy-legendary').affixes[0].trait, 'attack');
+  const afterRegular = await save();
+  assert.equal(afterRegular.shop.materials.regularReagent, beforeRegular.shop.materials.regularReagent - 5);
+  assert.equal(afterRegular.shop.materials.reagent, beforeRegular.shop.materials.reagent);
+  assert.equal(beforeRegular.intel, 12);
+  assert.equal(afterRegular.intel, beforeRegular.intel);
+  await page.locator('[data-action="reroll-mode"][data-mode="universal"]').tap();
+  await tap('reroll-material', 'reagent');
+  assert.equal(await page.locator('dialog.reroll-material h2').textContent(), '万能焕新试剂');
+  await shot(page, 'reroll-reagent-390');
+  await page.touchscreen.tap(8, 190);
+  assert.equal(await page.locator('dialog.reroll-material[open]').count(), 0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.locator('[name="reroll-skip"]').uncheck();
+  await tap('reroll-choose', 'legacy-legendary');
+  const universal = button('gem-reroll-universal');
+  assert.ok(await universal.isDisabled());
+  const beforeUniversal = await save();
+  const choices = page.locator('.gem-wish-modal [name="reroll-affix"]');
+  assert.equal(await choices.count(), legendaryPool.length - 1);
+  await choices.first().check();
+  await page.locator('input[name="reroll-affix"][value="wall-guard"]').check();
+  assert.equal(await page.locator('input[name="reroll-affix"]:checked').count(), 1);
   await close();
+  assert.equal((await save()).shop.materials.reagent, beforeUniversal.shop.materials.reagent);
+  await tap('reroll-choose', 'legacy-legendary');
+  await page.locator('input[name="reroll-affix"][value="wall-guard"]').check();
+  await shot(page, 'reroll-universal-picker-390');
+  const rerollViewport = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.locator('input[name="reroll-affix"]:checked').scrollIntoViewIfNeeded();
+  await shot(page, 'reroll-universal-picker-320');
+  await page.setViewportSize(rerollViewport);
+  await tap('gem-reroll-universal', 'legacy-legendary');
+  const reel = page.locator('.reroll-reel.is-rolling');
+  const track = reel.locator('.reroll-track');
+  await reel.waitFor({ state: 'visible' });
+  assert.ok(await button('reroll-choose').isDisabled());
+  assert.equal(await reel.locator('.reroll-result').getAttribute('aria-hidden'), 'true');
+  const distance = await track.evaluate((strip) => {
+    const [animation] = strip.getAnimations();
+    animation.pause();
+    const duration = animation.effect.getTiming().duration;
+    animation.currentTime = 0;
+    const start = strip.getBoundingClientRect().top;
+    animation.currentTime = duration / 2;
+    return {
+      passed: (start - strip.getBoundingClientRect().top) / strip.firstElementChild.getBoundingClientRect().height,
+      rows: strip.children.length,
+    };
+  });
+  assert.ok(distance.rows >= 27 && distance.passed > 8);
+  await shot(page, 'reroll-universal-rolling-390');
+  for (const viewport of [rerollViewport, { width: 320, height: 568 }]) {
+    await page.setViewportSize(viewport);
+    const landingOffset = await track.evaluate((strip) => {
+      const [animation] = strip.getAnimations();
+      animation.currentTime = animation.effect.getTiming().duration - 1;
+      const marker = strip.closest('.reroll-window').getBoundingClientRect();
+      const result = strip.querySelector('.reroll-result').getBoundingClientRect();
+      return result.top + result.height / 2 - (marker.top + marker.height / 2);
+    });
+    assert.ok(Math.abs(landingOffset) < .5, `Animated landing off center by ${landingOffset}px`);
+  }
+  await track.evaluate((strip) => strip.getAnimations()[0].play());
+  await reel.waitFor({ state: 'detached' });
+  const result = page.locator('.reroll-result');
+  assert.equal(await result.textContent(), gemAffixText(chosenAffix));
+  assert.equal(await result.getAttribute('aria-hidden'), null);
+  const settledOffset = await result.evaluate((row) => {
+    const marker = row.closest('.reroll-window').getBoundingClientRect();
+    const text = document.createRange();
+    text.selectNodeContents(row);
+    const box = text.getBoundingClientRect();
+    return { x: box.x + box.width / 2 - (marker.x + marker.width / 2), y: box.y + box.height / 2 - (marker.y + marker.height / 2) };
+  });
+  assert.ok(Math.abs(settledOffset.x) < 1 && Math.abs(settledOffset.y) < 2, JSON.stringify(settledOffset));
+  await shot(page, 'reroll-universal-result-320');
+  await page.setViewportSize(rerollViewport);
+  await shot(page, 'reroll-universal-result-390');
+  const afterUniversal = await save();
+  assert.deepEqual(afterUniversal.gems.find(({ id }) => id === 'legacy-legendary').affixes, [chosenAffix]);
+  assert.equal(afterUniversal.shop.materials.reagent, beforeUniversal.shop.materials.reagent - 1);
+  assert.equal(afterUniversal.shop.materials.regularReagent, beforeUniversal.shop.materials.regularReagent);
+  assert.equal(afterUniversal.intel, beforeUniversal.intel);
+  assert.deepEqual(afterUniversal.gemWishes, beforeUniversal.gemWishes);
+  assert.ok(await button('reroll-choose').isEnabled());
+  await page.touchscreen.tap(8, 190);
+  assert.equal(await page.locator('dialog[open]').count(), 0);
   const lower = (await save()).gems.find((gem) => gem.id === 'legacy-excellent');
   assert.deepEqual(lower.affixes, gemAffixes(2, skill));
   await tap('gem', lower.id);
@@ -457,7 +896,7 @@ try {
   await nav('core');
   await tap('core-skill', 'arc');
   assert.equal(await page.locator('.core-skill-readout li').count(), 3);
-  assert.match(await page.locator('.core-skill-readout').textContent(), /100 手册/);
+  assert.match(await page.locator('.core-skill-readout').textContent(), /100 技能手册/);
   await tap('core-tune', 'arc');
   assert.equal((await save()).coreLevels.arc, 2);
   assert.equal((await save()).shop.materials.manual, 0);
@@ -491,7 +930,8 @@ try {
   await scrollShop('pack');
   assert.equal((await save()).shop.levelPacks[15], true);
   assert.equal(await button('shop-pack', '20').textContent(), '通关第20关后解锁');
-  assert.match(await page.locator('#shop-materials').textContent(), /每日限领 1\/10/);
+  assert.match(await button('shop-offer', 'blueprint').locator('..').textContent(), /每日限领 0\/99/);
+  assert.equal((await save()).shop.materials.blueprint, 10);
   await tap('shop-tab', 'diamonds');
   assert.equal(await page.locator('.shop-first-bonus').count(), 5);
   await tap('shop-tab', 'resources');
@@ -524,14 +964,30 @@ try {
   await nav('store');
   await page.evaluate(() => { window.shopTestRoll = .999; });
   await tap('shop-draw', 'brilliant', 'single');
-  await tap('shop-look', 'dusk');
-  await tap('skin', 'dusk');
+  assert.match(await button('shop-look', 'arc').innerText(), /同款材料 ×1/);
+  await tap('shop-look', 'arc');
+  await tap('outfit-activate', 'arc');
+  assert.deepEqual((await save()).outfits.arc, { copies: 0, stars: 1 });
+  await tap('outfit-upgrade', 'arc');
+  await page.getByRole('status').filter({ hasText: '材料不足' }).waitFor();
+  await tap('skin', 'arc');
   await close();
-  assert.match(await page.locator('.scout-hero').getAttribute('src'), /scout-dusk\.webp$/);
+  assert.match(await page.locator('.scout-hero').getAttribute('src'), /scout-arc\.webp$/);
+  await nav('store');
+  const coinsBeforeDuplicate = (await save()).shop.coins;
+  await tap('shop-draw', 'brilliant', 'single');
+  assert.equal((await save()).shop.coins, coinsBeforeDuplicate);
+  await tap('shop-look', 'arc');
+  assert.deepEqual((await save()).outfits.arc, { copies: 1, stars: 1 });
+  await tap('outfit-upgrade', 'arc');
+  assert.deepEqual((await save()).outfits.arc, { copies: 0, stars: 2 });
+  await shot(page, 'outfit-stars-390');
+  await close();
   await page.waitForLoadState('networkidle');
   await page.reload();
-  assert.equal((await save()).shop.looks.dusk, true);
-  const battleSkin = page.waitForResponse((response) => response.url().endsWith('/scout-battle-dusk.webp'));
+  assert.deepEqual((await save()).outfits.arc, { copies: 0, stars: 2 });
+  assert.equal((await save()).skin, 'arc');
+  const battleSkin = page.waitForResponse((response) => response.url().endsWith('/scout-battle-arc.webp'));
   await tap('launch');
   await page.locator('#arena[data-renderer]').waitFor();
   assert.ok((await battleSkin).ok());
@@ -545,16 +1001,65 @@ try {
     await checkShopNavigation(tab);
     await shot(tab, `chests-${viewport.width}`);
     if (viewport.width === 320) {
-      await tab.locator('[data-action="shop-draw"][data-id="brilliant"][data-method="ten"]').tap();
-      assert.equal(await tab.locator('#app').getAttribute('data-page'), 'chest');
-      await shot(tab, 'ten-draw-320');
-      await tab.locator('[data-action="shop-back"]').tap();
+      await checkChestOpening(tab);
+      for (const [quality, streak, label] of [[5, 90, '绝世或更高品质宝石'], [6, 190, '至尊宝石']]) {
+        await tab.evaluate(({ key, quality, streak }) => {
+          const stored = JSON.parse(localStorage.getItem(key));
+          stored.shop.brilliantGemStreaks = { 4: 39, 5: 90, [quality]: streak };
+          localStorage.setItem(key, JSON.stringify(stored));
+        }, { key, quality, streak });
+        await tab.reload();
+        await tab.locator('.navigation [data-action="store"]').tap();
+        const card = tab.locator('.shop-chest-brilliant');
+        assert.equal(await card.locator('.shop-chest-copy strong').textContent(), '10');
+        assert.equal(await card.locator('.shop-chest-copy em').textContent(), label);
+        await card.locator('[data-action="shop-odds"]').tap();
+        assert.match(await tab.locator('.shop-odds p').first().textContent(), new RegExp(`10 次内必得${label}`));
+        await tab.locator('dialog [data-action="close"]').tap();
+      }
     }
     await tab.close();
   }
+  const adPage = await browser.newPage({ viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  await adPage.goto(url);
+  const adSave = () => adPage.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
+  const adChest = (id) => adPage.locator(`[data-action="shop-draw"][data-id="${id}"][data-method="video"]`).filter({ visible: true });
+  const adDialog = adPage.locator('dialog.rewarded-ad');
+  const openStore = () => adPage.locator('.navigation [data-action="store"]').tap();
+  await openStore();
+  const beforeAd = await adSave();
+  const videoRequest = '**/art/ashen-front-promo.mp4';
+  await adPage.route(videoRequest, (route) => route.abort());
+  await adChest('standard').tap();
+  await adPage.getByText('视频暂不可播放，请稍后重试', { exact: true }).waitFor();
+  assert.deepEqual(await adSave(), beforeAd);
+  await adPage.unroute(videoRequest);
+  watch(adPage);
+  for (const id of ['standard', 'brilliant']) {
+    await adChest(id).tap();
+    await adDialog.waitFor({ state: 'visible' });
+    if (id === 'standard') await shot(adPage, 'rewarded-video-390');
+    await adDialog.waitFor({ state: 'detached', timeout: 45000 });
+    await adPage.locator('.chest-room').waitFor({ state: 'visible' });
+    assert.ok(await adChest(id).isDisabled());
+    await adPage.locator('[data-action="shop-back"]').tap();
+  }
+  const afterAd = await adSave();
+  assert.ok(afterAd.gems.length >= beforeAd.gems.length + 1);
+  assert.deepEqual(afterAd.shop.daily.draws, { standard: 1, brilliant: 1 });
+  assert.deepEqual([afterAd.shop.standardKeys, afterAd.shop.brilliantKeys, afterAd.shop.diamonds],
+    [beforeAd.shop.standardKeys, beforeAd.shop.brilliantKeys, beforeAd.shop.diamonds]);
+  await adPage.reload();
+  await openStore();
+  assert.ok(await adChest('standard').isDisabled());
+  assert.ok(await adChest('brilliant').isDisabled());
+  assert.deepEqual(await adSave(), afterAd);
+  log.actions.push('视频失效不扣次数；两个宝箱完整播放后独立记次、免费抽奖并重载保留');
+  await adPage.close();
   const resetPage = await browser.newPage({ viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   watch(resetPage);
   await resetPage.goto(url);
+  await resetPage.locator('.navigation').waitFor();
   await resetPage.evaluate((key) => {
     const stored = JSON.parse(localStorage.getItem(key));
     Object.assign(stored, { xp: 280, unlocked: 12, cleared: { 1: 3, 5: 2 }, muted: true, speed: 2,
@@ -582,7 +1087,7 @@ try {
   await resetPage.close();
   assert.deepEqual(log.errors, []);
   assert.deepEqual(log.resources, []);
-  console.log('免费商城、保底、关卡礼包、七档宝石、外观换装及旧存档通过验收。');
+  console.log('抽奖消耗、免费商品、保底、关卡礼包、七档宝石、外观换装及旧存档通过验收。');
 } finally {
   await writeFile(join(directory, 'run.json'), JSON.stringify(log, null, 2));
   await browser.close();

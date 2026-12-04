@@ -1,15 +1,24 @@
 import assert from 'node:assert/strict';
 import { Battle } from '../src/battle.js';
 import { BOSS_WAVES, DEFENSE, HEIGHT, enemyById, skillById, skillCooldown, skillTriggerLine, skills, stages } from '../src/config.js';
-import { coreSkills, equipmentAction, openProfile, recordBattle, research, socketLimit, stats } from '../src/profile.js';
+import { GEAR_SOCKET_COUNT, coreSkills, equipmentAction, openProfile, recordBattle, research, stats } from '../src/profile.js';
+import { STAMINA_BATTLE_COST, STAMINA_RECOVERY_MS } from '../src/stamina.js';
 import { tuneCore } from '../src/armory.js';
 import { coreLevelCap } from '../src/core-perks.js';
-import { drawChest } from '../src/shop.js';
+import { claimShopOffer, drawChest } from '../src/shop.js';
 
-const storage = { getItem: () => null, setItem() {} };
+function campaignStorage() {
+  let raw = null;
+  return {
+    getItem: () => raw,
+    setItem: (_key, value) => { raw = value; },
+  };
+}
 const priorities = { power: 30, cooldown: 45, evolve: 81, wide: 28, focused: 45, level: 56, learn: 60 };
+const representativeStages = new Set([1, 3, 13, 19, 25, 30]);
+const seconds = (time) => Number(time.toFixed(2));
 
-function simulate(stage, profile, seed, bossEncounters = []) {
+function simulate(stage, profile, seed, bossEncounters = [], timing) {
   const battle = new Battle(stage, stats(profile), seed);
   for (let frame = 0; frame < 21_600 && !['won', 'lost'].includes(battle.state); frame++) {
     if (battle.state === 'selecting') {
@@ -22,9 +31,13 @@ function simulate(stage, profile, seed, bossEncounters = []) {
       battle.choose(choice.index);
     }
     battle.step(1 / 60);
-    for (const { kind, name, wave } of battle.events) {
+    for (const { kind, name, wave, skill } of battle.events) {
       if (kind === 'boss') bossEncounters.push({ wave, level: battle.level, time: battle.time, name });
+      if (!timing) continue;
+      if (kind === 'fire' && skill === 'rifle') timing.firstShot ??= seconds(battle.time);
+      if (kind === 'hit') timing.firstHit ??= seconds(battle.time);
     }
+    if (timing && battle.state === 'selecting') timing.firstUpgrade ??= seconds(battle.time);
     battle.events.length = 0;
   }
   return battle;
@@ -59,7 +72,7 @@ for (const stage of stages) {
 }
 assert.ok(stages[2].waves[4].normal.includes('bulwark'), '断桥入口在第 5 波引入防暴丧尸');
 
-const fresh = openProfile(storage).data;
+const fresh = { ...openProfile(campaignStorage()).data, equipped: {} };
 
 function isolatedBattle() {
   const battle = new Battle(stages[0], { ...stats(fresh), crit: 0 }, 1729);
@@ -185,6 +198,24 @@ for (let i = 0; i < 58; i++) passives.step(1 / 60);
 assert.equal(stunned.y, 850);
 for (let i = 0; i < 3; i++) passives.step(1 / 60);
 assert.ok(stunned.y > 850);
+
+const iceControl = isolatedBattle();
+iceControl.loadout = {};
+const frozen = iceControl.spawn('drifter', 360, 700);
+frozen.hp = frozen.maxHP = 800;
+iceControl.impact(frozen, { skill: skillById.hail, damage: 1, level: 1, freeze: 1 });
+assert.equal(frozen.freeze, 1);
+for (let i = 0; i < 12; i++) iceControl.step(1 / 60);
+const remainingFreeze = frozen.freeze;
+iceControl.impact(frozen, { skill: skillById.rime, damage: 1, level: 1 });
+assert.equal(frozen.freeze, remainingFreeze, '较短冰冻不可截断已有冰冻');
+for (let i = 0; i < 40; i++) iceControl.step(1 / 60);
+assert.equal(frozen.y, 700, '原冰冻结束前不得移动');
+for (let i = 0; i < 10; i++) iceControl.step(1 / 60);
+assert.ok(frozen.y > 700, '冰冻结束后恢复移动');
+iceControl.impact(frozen, { skill: skillById.hail, damage: 1, level: 1, freeze: 1 });
+assert.equal(frozen.freeze, 1, '较长冰冻可延长状态');
+console.log('连续冰冻保留较长剩余时间并在结束后恢复移动');
 
 const burn = isolatedBattle();
 burn.loadout = {};
@@ -366,22 +397,39 @@ console.log(`首关胜利 ${opening}/60 · 零成长末关失败 ${finale}/60`);
 console.log(`首关首领登场等级 Lv.${Math.min(...openingLevels)}–${Math.max(...openingLevels)}`);
 
 for (const offset of [0, 130, 280]) {
-  const profile = openProfile(storage);
+  const campaignStart = 1_800_000_000_000;
+  const profile = openProfile(campaignStorage(), campaignStart);
   let retries = 0;
   for (const stage of stages) {
     const bosses = [];
-    const seed = stage.id + offset;
-    let result = simulate(stage, profile.data, seed, bosses);
+    const openingSeed = stage.id + offset;
+    let seed = openingSeed;
+    const representative = representativeStages.has(stage.id);
+    let timing = representative ? {} : undefined;
+    let result = simulate(stage, profile.data, seed, bosses, timing);
     if (result.state === 'lost') {
       retries += 1;
       bosses.length = 0;
-      result = simulate(stage, profile.data, seed + 997, bosses);
+      seed += 997;
+      timing = representative ? {} : undefined;
+      result = simulate(stage, profile.data, seed, bosses, timing);
     }
     assert.equal(result.state, 'won', `种子 ${stage.id + offset} · 第 ${stage.id} 关`);
     assert.deepEqual(bosses.map(({ wave }) => wave), BOSS_WAVES);
     assert.ok(bosses[0].level >= 5);
     profile.change((p) => {
-      const reward = recordBattle(p, stage, result);
+      const settledAt = campaignStart + (stage.id - 1) * STAMINA_BATTLE_COST * STAMINA_RECOVERY_MS;
+      const reward = recordBattle(p, stage, result, settledAt);
+      assert.equal(reward.staminaSpent, STAMINA_BATTLE_COST);
+      if (representative) {
+        assert.ok(timing.firstShot <= timing.firstHit && timing.firstHit <= timing.firstUpgrade);
+        const { loot, ...rewards } = reward;
+        console.log(JSON.stringify({ stage: stage.id, route: offset, openingSeed, seed, ...timing,
+          bosses: bosses.map(({ wave, level, time }) => ({ wave, level, time: seconds(time) })),
+          duration: seconds(result.time), kills: result.kills, hp: result.hp, maxHP: result.maxHP,
+          rewards: { ...rewards, loot: loot.map(({ slot, quality, gem }) => ({ slot, quality, gem })) },
+        }));
+      }
       if (stage.id % 2 === 0) research(p, 'firepower');
       if (stage.id % 3 === 0) research(p, 'barrier');
       if (stage.id % 4 === 0) research(p, 'arsenal');
@@ -390,6 +438,7 @@ for (const offset of [0, 130, 280]) {
       if (!worn || gear.quality > worn.quality) {
         assert.equal(equipmentAction(p, 'equip', gear.id), undefined);
       }
+      if (stage.id === 1) assert.equal(claimShopOffer(p, 'diamonds-330'), 600);
       if ([1, 8, 15].includes(stage.id)) assert.equal(drawChest(p, 'standard', 'ten', result.random).length, 10);
       if (stage.id % 3 === 1) {
         const mostUsed = Object.entries(result.damageBySkill).filter(([id]) => coreSkills.includes(id) && (p.coreLevels[id] ?? 0) < coreLevelCap(id))
@@ -400,7 +449,7 @@ for (const offset of [0, 130, 280]) {
       for (const equipped of p.gear.filter((item) => p.equipped[item.slot] === item.id)) {
         const options = p.gems.filter((gem) => !installed.has(gem.id) && (!gem.slot || gem.slot === equipped.slot))
           .sort((a, b) => b.quality - a.quality);
-        for (let index = 0; index < socketLimit(equipped); index += 1) {
+        for (let index = 0; index < GEAR_SOCKET_COUNT; index += 1) {
           const current = p.gems.find((gem) => gem.id === equipped.sockets[index]);
           if (!options.length || (current && current.quality >= options[0].quality)) continue;
           const gem = options.shift();

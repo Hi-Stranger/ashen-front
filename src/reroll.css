@@ -1,0 +1,431 @@
+#app[data-page] dialog.modal.reroll-modal,
+#app[data-page] dialog.modal.reroll-paper {
+  --reroll-ink: #473425;
+  --reroll-brass: #d29c53;
+  --reroll-paper: #f4e8ce;
+  color: var(--reroll-ink);
+  overflow: visible;
+}
+
+#app[data-page] dialog.modal.reroll-modal {
+  width: min(calc(100% - 32px), 450px);
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+#app[data-page] dialog.modal.reroll-modal::backdrop { background: #080607cc; }
+#app[data-page] dialog.modal.reroll-paper::backdrop { background: #09060591; }
+#app[data-page] dialog.modal.reroll-rules::backdrop { background: #080606db; }
+#app[data-page] dialog.modal.reroll-material { width: min(72%, 330px); }
+#app[data-page] dialog.modal.reroll-material::backdrop { background: #080606db; }
+
+#app[data-page] dialog.modal.reroll-modal .modal-content { padding-top: 34px; }
+.reroll-console {
+  position: relative;
+  padding: 6px 11px 12px;
+  border: 2px solid #534339;
+  border-radius: 14px 14px 10px 10px;
+  background:
+    repeating-linear-gradient(125deg, #ffe6ba08 0 5px, transparent 6px 15px),
+    linear-gradient(#474347, #2e2a29 64%, #433026);
+  box-shadow: inset 0 1px #b3a29972, inset 0 -3px #271f1b, 0 8px 15px #0008;
+}
+.reroll-gem.armory-tile {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -34px;
+  transform: translateX(-50%);
+  width: 57px;
+  height: 57px;
+  border: 2px solid var(--reroll-brass);
+  border-radius: 5px;
+  box-shadow: 0 0 0 2px #232020, 0 0 0 3px #a38d73;
+}
+.reroll-gem .tile-foot { right: auto; }
+.reroll-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 29px;
+  margin-bottom: 3px;
+}
+.reroll-controls button {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  color: #fff1cb;
+  font-size: 12px;
+  font-weight: 850;
+}
+.reroll-settings {
+  padding: 3px 6px;
+  border: 1px solid #af7544;
+  border-radius: 4px;
+  background: linear-gradient(#855025, #5a331d);
+}
+.reroll-help {
+  width: 27px;
+  padding: 0;
+  border: 1px solid #9f6943;
+  border-radius: 5px;
+  background: #633425;
+}
+.reroll-controls svg { width: 14px; height: 14px; }
+.reroll-help svg { color: #ffc67d; width: 17px; height: 17px; }
+.reroll-window {
+  position: relative;
+  padding: 4px;
+  border: 1px solid #ac947d;
+  border-radius: 4px;
+  background: linear-gradient(#9d836b, #4b3a32 25%, #635044 82%, #382a26);
+}
+.reroll-window::before, .reroll-window::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  width: 24px;
+  height: 22px;
+  background: linear-gradient(150deg, #ffedb1 21%, #eeb34e 51%, #ac6428 55%, #e39d42 80%);
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 17% 50%);
+  filter: drop-shadow(0 2px 1px #3e2516);
+  pointer-events: none;
+}
+.reroll-window::before { left: -4px; transform: translateY(-50%); }
+.reroll-window::after { right: -4px; transform: translateY(-50%) scaleX(-1); }
+.reroll-reel {
+  --reroll-row: max(56px, 3.85em);
+  position: relative;
+  overflow: hidden;
+  min-height: calc(var(--reroll-row) + 66px);
+  border: 1px solid #3b2a23;
+  border-radius: 2px;
+  background: linear-gradient(#49352a, #bfa98c 32%, #e9dac0 50%, #bfa98c 68%, #49352a);
+  font-size: clamp(12px, 3.7vw, 18px);
+}
+.reroll-reel::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: var(--reroll-row);
+  box-sizing: border-box;
+  transform: translateY(-50%);
+  border-block: 1px solid #f5d889;
+  background: linear-gradient(#edcb83, #f7e7bf 20%, #fff1d4 68%, #efd089);
+  box-shadow: 0 0 8px #ffdc82a0;
+  pointer-events: none;
+}
+.reroll-reel.is-rolling::before {
+  background: linear-gradient(#e1c08a, #f1e0b9 30%, #f6e7c7 70%, #e0c08a);
+  box-shadow: none;
+}
+.reroll-reel.is-settled::before { animation: reroll-land 420ms ease-out; }
+.reroll-reel-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+.reroll-reel-row {
+  display: grid;
+  place-items: center;
+  padding-inline: 22px;
+  text-align: center;
+  line-height: 1.24;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+.reroll-track {
+  /* Row 1 starts at the marker. The same stop offset applies after the animation. */
+  --reroll-travel: calc((var(--reroll-stop) - 1) * var(--reroll-row));
+  --reroll-start: calc(-1.5 * var(--reroll-row));
+  --reroll-end: calc(var(--reroll-start) - var(--reroll-travel));
+  position: absolute;
+  inset: 50% 0 auto;
+  display: grid;
+  grid-auto-rows: var(--reroll-row);
+  color: #39271b;
+  transform: translateY(var(--reroll-end));
+}
+.reroll-reel:not(.is-rolling) .reroll-candidate { opacity: .68; }
+.reroll-reel.is-rolling .reroll-track { animation: reroll-turn 2.35s both; }
+@keyframes reroll-turn {
+  0% {
+    transform: translateY(var(--reroll-start));
+    animation-timing-function: cubic-bezier(.52, 0, .77, .58);
+  }
+  17% {
+    transform: translateY(calc(var(--reroll-start) - .14 * var(--reroll-travel)));
+    animation-timing-function: linear;
+  }
+  57% {
+    transform: translateY(calc(var(--reroll-start) - .78 * var(--reroll-travel)));
+    animation-timing-function: cubic-bezier(.12, .35, .38, 1);
+  }
+  100% { transform: translateY(var(--reroll-end)); }
+}
+@keyframes reroll-land {
+  0% { box-shadow: inset 0 0 14px #fff4b1, 0 0 12px #f7cd75d0; }
+  100% { box-shadow: 0 0 8px #ffdc82a0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reroll-reel.is-rolling .reroll-track, .reroll-reel.is-settled::before { animation: none; }
+}
+
+.reroll-modes {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 4px;
+  align-items: center;
+  margin-top: 13px;
+}
+.reroll-skip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 3px;
+  color: #fff0d6;
+  white-space: nowrap;
+  font-size: clamp(10px, 2.7vw, 13px);
+  font-weight: 750;
+}
+.reroll-skip input, .gem-wish-list input { accent-color: #739a31; }
+.reroll-skip input { width: 14px; height: 14px; margin: 0; }
+.reroll-modes button {
+  position: relative;
+  min-height: 30px;
+  padding: 3px 2px;
+  border: 1px solid #a28d7b;
+  border-radius: 4px;
+  background: #d8cbb5;
+  color: #4b3828;
+  font-size: clamp(11px, 3.1vw, 15px);
+  font-weight: 850;
+}
+.reroll-modes button[aria-pressed="true"] {
+  border-color: #e99a4c;
+  color: #fff3d4;
+  background: linear-gradient(120deg, #b95e25, #dc8d3e);
+  text-shadow: 0 1px #663714;
+}
+.reroll-modes button[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 5px;
+  top: -5px;
+  left: calc(50% - 10px);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: #df9248;
+}
+.reroll-submit { display: grid; justify-items: center; gap: 4px; margin-top: clamp(14px, 4dvh, 38px); }
+.reroll-cost {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 24px;
+  padding: 1px 5px;
+  color: #fff5db;
+  font-size: 14px;
+  font-weight: 850;
+  text-shadow: 0 1px 3px black;
+}
+.reroll-cost svg, .reroll-cost img { margin-right: 3px; width: 17px; height: 17px; color: #ffc178; }
+.reroll-cost b:first-of-type { color: #b1edb1; }
+.reroll-cost b.insufficient { color: #ff6560; }
+.reroll-gold {
+  min-height: 40px;
+  padding: 5px 10px;
+  border: 1px solid #9a5d2b;
+  border-radius: 7px;
+  background: repeating-linear-gradient(133deg, #fff6c226 0 11px, transparent 11px 24px),
+    linear-gradient(115deg, #ffc353, #ffd66d 52%, #f09b31);
+  color: #4d2d12;
+  box-shadow: inset 0 0 0 2px #fff3bb81, 0 2px 0 #67462b;
+  font-size: 16px;
+  font-weight: 900;
+}
+.reroll-gold:disabled { opacity: .8; cursor: default; }
+.reroll-submit .reroll-gold {
+  width: 37%;
+  min-width: 110px;
+  min-height: 48px;
+  outline: 2px solid #d9b58a;
+  outline-offset: 1px;
+  font-size: 21px;
+}
+.reroll-submit .reroll-gold:focus-visible { outline-color: white; }
+.reroll-dismiss-hint {
+  position: fixed;
+  inset: auto 0 10dvh;
+  margin: 0;
+  color: #dccdb6;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 750;
+  text-shadow: 0 1px 2px #100b09;
+  pointer-events: none;
+}
+#dialog-host:has(.reroll-overlay[open]) .reroll-modal .reroll-dismiss-hint { visibility: hidden; }
+
+#app[data-page] dialog.modal.reroll-paper {
+  width: min(calc(100% - 58px), 420px);
+  border: 4px solid #ebdcc0;
+  background: repeating-linear-gradient(120deg, #84543806 0 1px, transparent 2px 5px), var(--reroll-paper);
+  box-shadow: inset 0 0 0 1px #bda688, 0 0 0 1px #705744, 2px 4px 0 #b4a28a, 0 9px 28px #0008;
+}
+#app[data-page] dialog.modal.gem-wish-modal { inset-block-start: min(8dvh, 68px); }
+.reroll-paper .modal-header {
+  position: relative;
+  justify-content: center;
+  min-height: 33px;
+  padding: 3px 28px;
+  border: 1px solid #b68a5d;
+  background: repeating-linear-gradient(135deg, #ffdc9810 0 1px, transparent 2px 4px),
+    linear-gradient(110deg, #895027, #513326 82%, #775134);
+}
+.reroll-paper .modal-header h2 { font-size: 16px; }
+.reroll-paper .modal-header h2::before { display: none; }
+.reroll-paper .modal-header .icon-button {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  border: 2px solid #f5dfba;
+  background: #7a4a30;
+  color: #fff1cd;
+  box-shadow: 0 2px 3px #422b26a0;
+  transform: rotate(10deg);
+}
+.reroll-paper .modal-header .icon-button svg { stroke-width: 3; }
+.gem-wish-intro {
+  min-height: 34px;
+  padding: 9px 6px 6px;
+  text-align: center;
+  font-size: clamp(11px, 3vw, 15px);
+  font-weight: 800;
+}
+.gem-wish-intro strong { color: #88481e; white-space: nowrap; }
+.gem-wish-list {
+  height: min(42dvh, 425px);
+  margin-inline: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a4906c transparent;
+}
+.gem-wish-list label {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: center;
+  min-height: max(40px, min(6dvh, 62px));
+  padding: 6px 12px 6px 14px;
+  background: #e9dec8;
+  color: #534838;
+  font-size: clamp(12px, 3.2vw, 16px);
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+.gem-wish-list label:nth-child(even) { background: #ddd1b8; }
+.gem-wish-list label:has(:checked) { background: #f8e8bb; }
+.gem-wish-list label:nth-child(even):has(:checked) { background: #f5dea7; }
+.gem-wish-list input { margin: 0; width: 19px; height: 19px; }
+.reroll-wish-actions { display: flex; justify-content: center; gap: 8%; padding: 14px 8px; }
+.reroll-wish-actions button { width: 38%; }
+
+.reroll-rules-pages { margin: 12px 13px 0; }
+.reroll-rule { background: #dec8ae; }
+.reroll-rule-art {
+  position: relative;
+  display: grid;
+  grid-template: minmax(48px, 1fr) minmax(50px, 1.1fr) / 1fr 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+  height: min(26dvh, 250px);
+  padding: 9px;
+  background: radial-gradient(ellipse, #f7e9c9 19%, #e3d5b8 36%, #f5e6c859 39%, transparent 70%),
+    repeating-linear-gradient(122deg, #faf0d91f 0 9px, transparent 10px 20px), #e6d5b7;
+}
+.reroll-rule-tool, .reroll-rule-gem {
+  display: grid;
+  place-items: center;
+  position: relative;
+  border: 1px solid #a36545;
+  border-radius: 4px;
+  background: linear-gradient(140deg, #804039, #3a272a 67%);
+}
+.reroll-rule-tool {
+  grid-column: 2;
+  width: clamp(39px, 14vw, 63px);
+  aspect-ratio: 1;
+  border: 2px solid #e2a763;
+  background: linear-gradient(135deg, #6c4982, #2d232c);
+  color: #ffe29c;
+  box-shadow: 0 0 0 2px #c18357, 0 0 11px #ee9a64;
+}
+.reroll-rule-tool svg { width: 62%; height: 62%; }
+.reroll-rule-tool img, .reroll-rule-gem img { width: 94%; height: auto; }
+.reroll-rule-gem { width: min(13vw, 58px); aspect-ratio: 1; }
+.reroll-rule-art > .reroll-rule-gem { grid-area: 2 / 1; }
+.reroll-rule-arrow {
+  grid-area: 2 / 2;
+  transform: rotate(180deg);
+  color: #a96722;
+  filter: drop-shadow(0 1px 1px #edb353);
+}
+.reroll-rule-arrow svg { width: 30px; height: 30px; stroke-width: 3; }
+.reroll-rule-outcomes { grid-area: 2 / 3; display: flex; gap: 3px; }
+.reroll-rule-outcomes .reroll-rule-gem { width: min(9vw, 44px); }
+.reroll-rule-outcomes b {
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  padding-inline: 2px;
+  border-radius: 3px;
+  color: #ffe9a6;
+  background: #5c3928;
+  font-size: 11px;
+}
+.reroll-rule h3 {
+  padding: 4px;
+  text-align: center;
+  color: #ffeed0;
+  background: repeating-linear-gradient(136deg,#fff1d710 0 9px,transparent 10px 18px), #81563f;
+  font-size: clamp(13px, 3.5vw, 17px);
+}
+.reroll-rule ul {
+  min-height: min(16dvh, 142px);
+  margin: 0;
+  padding: 8px 10px 9px 25px;
+  font-size: clamp(12px, 3.3vw, 15px);
+  font-weight: 750;
+  line-height: 1.5;
+}
+.reroll-rule-pages { display: flex; justify-content: center; gap: 3px; padding: 12px 0 18px; }
+.reroll-rule-pages button {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 25px;
+  padding: 0;
+}
+.reroll-rule-pages button::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: #a79b82;
+  border: 1px solid #8d8067;
+}
+.reroll-rule-pages button[aria-pressed="true"]::before {
+  background: linear-gradient(#add050, #78a425);
+  border-color: #69882f;
+}
+
+@media (max-height: 550px) {
+  .reroll-submit { margin-top: 12px; }
+  .reroll-dismiss-hint { bottom: 3dvh; }
+}

@@ -1,0 +1,115 @@
+{
+  "url": "http://127.0.0.1:4179/",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "input": "touch",
+  "browser": "158.0.8127.107",
+  "fixture": "synthetic historical format",
+  "states": {
+    "loaded": {
+      "coins": 640,
+      "diamonds": 125,
+      "standardKeys": 3,
+      "brilliantKeys": 7,
+      "stamina": 36,
+      "equipped": {
+        "head": "old-helmet"
+      },
+      "sockets": [
+        "old-gem"
+      ],
+      "claimed": [
+        "first-win"
+      ],
+      "supplyClaimed": true,
+      "levelPacks": {
+        "1": true
+      },
+      "levelPackBought": true,
+      "diamondBonuses": {
+        "diamonds-60": true
+      },
+      "daily": {
+        "day": "2026-12-04",
+        "purchases": {
+          "daily-stamina-6": 2
+        },
+        "draws": {}
+      },
+      "muted": false
+    },
+    "savedViaSoundToggle": {
+      "coins": 640,
+      "diamonds": 125,
+      "standardKeys": 3,
+      "brilliantKeys": 7,
+      "stamina": 36,
+      "equipped": {
+        "head": "old-helmet"
+      },
+      "sockets": [
+        "old-gem"
+      ],
+      "claimed": [
+        "first-win"
+      ],
+      "supplyClaimed": true,
+      "levelPacks": {
+        "1": true
+      },
+      "levelPackBought": true,
+      "diamondBonuses": {
+        "diamonds-60": true
+      },
+      "daily": {
+        "day": "2026-12-04",
+        "purchases": {
+          "daily-stamina-6": 2
+        },
+        "draws": {}
+      },
+      "muted": true
+    },
+    "reloaded": {
+      "coins": 640,
+      "diamonds": 125,
+      "standardKeys": 3,
+      "brilliantKeys": 7,
+      "stamina": 36,
+      "equipped": {
+        "head": "old-helmet"
+      },
+      "sockets": [
+        "old-gem"
+      ],
+      "claimed": [
+        "first-win"
+      ],
+      "supplyClaimed": true,
+      "levelPacks": {
+        "1": true
+      },
+      "levelPackBought": true,
+      "diamondBonuses": {
+        "diamonds-60": true
+      },
+      "daily": {
+        "day": "2026-12-04",
+        "purchases": {
+          "daily-stamina-6": 2
+        },
+        "draws": {}
+      },
+      "muted": true
+    }
+  },
+  "screenshots": [
+    "before-reload.png",
+    "after-reload.png",
+    "stamina-after-reload.png"
+  ],
+  "errors": [],
+  "resources": []
+}

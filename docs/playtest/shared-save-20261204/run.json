@@ -1,0 +1,78 @@
+{
+  "build": "Vite production build",
+  "pass": true,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "inputs": [
+    "A 免费领取 60 钻石档",
+    "B 免费领取日礼包 200 金币",
+    "A 和 B 尝试同时领取每日限一次的体力补给 ×30",
+    "A 和 B 在各自已打开的方案面板选择方案 2",
+    "A 出战并暂停",
+    "B 保持在商城并免费领取 330 钻石档",
+    "B 重载后继续原对局并暂停",
+    "B 确认退出",
+    "新开同源标签页",
+    "A 重载",
+    "在禁用 Web Locks API 的独立浏览器环境依次重复领取",
+    "A 免费领取 60 钻石档",
+    "B 免费领取日礼包 200 金币"
+  ],
+  "checks": [
+    "两个已打开的标签页分别领取钻石和金币，两笔奖励和限领记录均写入存档",
+    "同一份日礼包只发放一次，重新打开后显示已领完",
+    "两个标签页选择同一装备方案后仍在该方案",
+    "对局进行期间，另一标签页可领取商品，原检查点完整保留",
+    "继续挑战保持对局 ID，原标签页失去更新和放弃该检查点的资格",
+    "当前标签页退出后检查点清除，其他标签页重开无续战且余额和领取记录保持",
+    "禁用 Web Locks 后，两个标签页顺序领取仍保留两笔奖励和限领记录"
+  ],
+  "results": {
+    "balanceAfterIndependentClaims": {
+      "diamonds": 120,
+      "coins": 200
+    },
+    "concurrentClaim": {
+      "staminaItems": 30,
+      "claims": 1
+    },
+    "recovery": {
+      "stage": 1,
+      "wave": 1,
+      "ownerChanged": true,
+      "restoreMs": 695
+    },
+    "balanceAfterSequentialClaimsWithoutLocks": {
+      "diamonds": 120,
+      "coins": 200
+    }
+  },
+  "screenshots": [
+    {
+      "file": "daily-claim.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "previous-owner-lobby.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "new-owner-paused.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    }
+  ],
+  "errors": [],
+  "resources": [],
+  "browser": "158.0.8127.109"
+}

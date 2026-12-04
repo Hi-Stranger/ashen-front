@@ -43,56 +43,38 @@
     }
   ],
   "actions": [
+    "close",
     "shop-odds standard",
     "close",
-    "shop-draw standard free",
-    "close",
     "shop-draw standard single",
-    "close",
+    "shop-draw brilliant ten",
+    "shop-draw standard single",
+    "shop-back",
+    "shop-draw standard single",
     "shop-draw standard ten",
-    "close",
     "shop-draw standard ten",
-    "shop-draw-confirm standard",
-    "shop-bag",
-    "shop-jump pack",
-    "shop-pack-preview 15",
+    "shop-pack 1",
+    "shop-pack 5",
+    "shop-pack 10",
     "close",
     "shop-pack 15",
-    "shop-pack-confirm 15",
-    "shop-jump materials",
     "shop-offer blueprint",
-    "shop-offer-confirm blueprint",
     "shop-offer manual",
-    "shop-offer-confirm manual",
     "shop-offer recruit",
-    "shop-offer-confirm recruit",
     "shop-offer defense",
-    "shop-offer-confirm defense",
     "shop-offer supplement",
-    "shop-offer-confirm supplement",
     "shop-offer construction",
-    "shop-offer-confirm construction",
     "shop-offer powder",
-    "shop-offer-confirm powder",
     "shop-offer weapon",
-    "shop-offer-confirm weapon",
-    "shop-jump coins",
     "shop-offer coins-500",
-    "shop-offer-confirm coins-500",
-    "shop-jump alloy",
     "buy-supply parts",
     "shop-tab diamonds",
     "shop-offer diamonds-60",
-    "shop-offer-confirm diamonds-60",
     "shop-offer diamonds-60",
-    "shop-offer-confirm diamonds-60",
     "shop-tab special",
     "shop-offer daily-stamina-6",
-    "shop-offer-confirm daily-stamina-6",
     "shop-offer daily-forge-30",
-    "shop-offer-confirm daily-forge-30",
     "shop-offer daily-reagent-6",
-    "shop-offer-confirm daily-reagent-6",
     "bag-tab parts",
     "bag-tab gems",
     "gem legacy-legendary",
@@ -101,34 +83,18 @@
     "gem-wishes legacy-legendary",
     "gem-wishes-reset legacy-legendary",
     "gem-wishes-confirm legacy-legendary",
-    "gem-reroll legacy-legendary",
-    "close",
-    "gem legacy-excellent",
-    "close",
-    "core-skill arc",
-    "core-tune arc",
-    "close",
-    "core-skill ember",
-    "core-tune ember",
-    "close",
-    "shop-pack-preview 15",
-    "shop-tab diamonds",
-    "shop-tab resources",
-    "shop-draw brilliant single",
-    "close",
-    "shop-draw brilliant single",
-    "shop-look astral",
-    "core-skin astral",
-    "close",
-    "shop-draw brilliant single",
-    "shop-look dusk",
-    "skin dusk",
-    "close",
-    "launch"
+    "gem-reroll legacy-legendary"
   ],
   "screenshots": [
     {
       "name": "chests-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "wallet-scrolled-390",
       "viewport": {
         "width": 390,
         "height": 844
@@ -196,45 +162,9 @@
         "width": 390,
         "height": 844
       }
-    },
-    {
-      "name": "excellent-390",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "name": "core-arc-390",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "name": "core-ember-390",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "name": "chests-320",
-      "viewport": {
-        "width": 320,
-        "height": 720
-      }
-    },
-    {
-      "name": "chests-1440",
-      "viewport": {
-        "width": 1440,
-        "height": 900
-      }
     }
   ],
   "errors": [],
   "resources": [],
-  "shopVisibleMs": 295,
-  "battleOutfit": "webgl"
+  "shopVisibleMs": 392
 }

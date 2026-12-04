@@ -100,6 +100,8 @@ svg { width: 19px; height: 19px; display: inline-block; flex-shrink: 0; vertical
 .resources span { display: inline-flex; min-width: 60px; align-items: center; justify-content: center; gap: 7px; padding: 7px 8px; background: #10191a; border-block: 1px solid #455149; font: 750 14px var(--mono); }
 .resources svg { width: 15px; height: 15px; color: var(--amber); }
 .resources span + span svg { color: var(--teal); }
+.stamina-status { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 4px 0 8px; color: #f4deaa; font-size: 12px; }
+.stamina-status span { color: #daccbe; }
 .icon-button {
   display: inline-grid;
   place-items: center;
@@ -338,8 +340,7 @@ progress::-moz-progress-bar { background: var(--progress-color, var(--amber)); }
 .item-head .item-art { width: 94px; height: 94px; }
 .socket-row .item-art { width: 42px; height: 42px; }
 .socket-row small { color: var(--dim); }
-.toast, .modal-toast { padding: 10px 13px; color: #ffdbad; background: #3c2d21; border: 1px solid #a7794f; font-size: 13px; }
-.toast { position: fixed; z-index: 5; bottom: 18px; right: 20px; }
+.modal-toast { padding: 10px 13px; color: #ffdbad; background: #3c2d21; border: 1px solid #a7794f; font-size: 13px; }
 .modal-toast { margin-top: 9px; }
 
 .combat-main { flex: 1; display: grid; min-height: 100dvh; padding: 9px 12px; place-items: center; }
@@ -631,7 +632,6 @@ button.skill-slot .skill-portrait { width: 78%; height: 25px; }
   .combat-side { display: none; }
   .battlefield { --hud-top: max(8px, env(safe-area-inset-top)); --hud-edge: 7px; width: min(100vw, calc(100dvh * 9 / 16)); min-width: 0; border: 0; box-shadow: none; }
   .battle-bottom { bottom: max(8px, env(safe-area-inset-bottom)); }
-  .toast { bottom: calc(68px + env(safe-area-inset-bottom)); right: 9px; }
 }
 @media (max-width: 430px) {
   .mission-footer { display: grid; justify-content: stretch; gap: 9px; }

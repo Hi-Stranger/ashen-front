@@ -1,0 +1,230 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "input": "touch",
+  "renderer": "webgl",
+  "stage": 19,
+  "routeOffset": 280,
+  "seed": 299,
+  "speed": 2,
+  "historicalStars": 3,
+  "lobbyStarsAfterReload": 3,
+  "staminaSpent": 5,
+  "fixtureNotes": "Synthetic history marks stage 19 as previously cleared with three stars. The campaign simulation uses a future clock, so the recovery countdown shown in the screenshot is a fixture artifact.",
+  "expected": {
+    "hp": 476,
+    "maxHP": 1124,
+    "kills": 1246,
+    "seconds": 200.80000000005194
+  },
+  "result": {
+    "title": "防线守住了",
+    "hp": "476 / 1124",
+    "timer": "03:20",
+    "stars": 1,
+    "note": "孤峰中继 · 03:20 · 击败 1246 名敌人",
+    "elapsedSeconds": 113
+  },
+  "choices": [
+    {
+      "index": 2,
+      "timer": "00:09",
+      "label": "新技能 · 仅对地 烈焰地带 生成火区，持续灼伤踏入的地面敌人。"
+    },
+    {
+      "index": 2,
+      "timer": "00:14",
+      "label": "等级强化 · 仅对地 烈焰地带 升至 Lv.2 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "00:18",
+      "label": "新技能 电弧跳跃 电弧在相邻感染者之间多次跳跃。"
+    },
+    {
+      "index": 0,
+      "timer": "00:21",
+      "label": "新技能 余烬榴弹 榴弹直击时击退并点燃目标，爆炸波及周围感染者。"
+    },
+    {
+      "index": 1,
+      "timer": "00:25",
+      "label": "新技能 蜂鸟机群 无人机向多个目标发射小型弹丸。"
+    },
+    {
+      "index": 1,
+      "timer": "00:29",
+      "label": "新技能 风切轮 投出风轮切割并击退一列敌人。"
+    },
+    {
+      "index": 0,
+      "timer": "00:34",
+      "label": "等级强化 电弧跳跃 升至 Lv.2 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "00:39",
+      "label": "互斥词条 电弧跳跃 · 高载 本局该技能额外获得 27% 伤害。"
+    },
+    {
+      "index": 1,
+      "timer": "00:48",
+      "label": "等级强化 · 仅对地 烈焰地带 升至 Lv.3 · 提高伤害与攻速"
+    },
+    {
+      "index": 1,
+      "timer": "00:52",
+      "label": "等级强化 · 仅对地 烈焰地带 升至 Lv.4 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "00:54",
+      "label": "等级强化 · 仅对地 烈焰地带 升至 Lv.5 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "00:57",
+      "label": "技能进阶 · 仅对地 烈焰地带 升至 Lv.5 后获得额外的伤害、范围与频率。"
+    },
+    {
+      "index": 2,
+      "timer": "01:01",
+      "label": "互斥词条 · 仅对地 烈焰地带 · 高载 本局该技能额外获得 27% 伤害。"
+    },
+    {
+      "index": 0,
+      "timer": "01:04",
+      "label": "等级强化 余烬榴弹 升至 Lv.2 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "01:10",
+      "label": "等级强化 蜂鸟机群 升至 Lv.2 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "01:13",
+      "label": "等级强化 哨戒步枪 升至 Lv.2 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "01:19",
+      "label": "互斥词条 蜂鸟机群 · 高载 本局该技能额外获得 27% 伤害。"
+    },
+    {
+      "index": 0,
+      "timer": "01:24",
+      "label": "等级强化 风切轮 升至 Lv.2 · 提高伤害与攻速"
+    },
+    {
+      "index": 2,
+      "timer": "01:29",
+      "label": "等级强化 电弧跳跃 升至 Lv.3 · 提高伤害与攻速"
+    },
+    {
+      "index": 1,
+      "timer": "01:33",
+      "label": "等级强化 哨戒步枪 升至 Lv.3 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "01:42",
+      "label": "等级强化 风切轮 升至 Lv.3 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "01:45",
+      "label": "等级强化 蜂鸟机群 升至 Lv.3 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "01:50",
+      "label": "等级强化 哨戒步枪 升至 Lv.4 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "01:55",
+      "label": "等级强化 电弧跳跃 升至 Lv.4 · 提高伤害与攻速"
+    },
+    {
+      "index": 1,
+      "timer": "02:01",
+      "label": "等级强化 蜂鸟机群 升至 Lv.4 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "02:05",
+      "label": "互斥词条 余烬榴弹 · 高载 本局该技能额外获得 27% 伤害。"
+    },
+    {
+      "index": 0,
+      "timer": "02:11",
+      "label": "等级强化 余烬榴弹 升至 Lv.3 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "02:16",
+      "label": "等级强化 哨戒步枪 升至 Lv.5 · 提高伤害与攻速"
+    },
+    {
+      "index": 1,
+      "timer": "02:21",
+      "label": "技能进阶 哨戒步枪 增加穿透与连发。连发额外子弹造成 85% 伤害。"
+    },
+    {
+      "index": 1,
+      "timer": "02:25",
+      "label": "等级强化 风切轮 升至 Lv.4 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "02:29",
+      "label": "等级强化 蜂鸟机群 升至 Lv.5 · 提高伤害与攻速"
+    },
+    {
+      "index": 2,
+      "timer": "02:32",
+      "label": "技能进阶 蜂鸟机群 升至 Lv.5 后获得额外的伤害、范围与频率。"
+    },
+    {
+      "index": 0,
+      "timer": "02:37",
+      "label": "等级强化 余烬榴弹 升至 Lv.4 · 提高伤害与攻速"
+    },
+    {
+      "index": 1,
+      "timer": "02:42",
+      "label": "互斥词条 哨戒步枪 · 高载 本局该技能额外获得 27% 伤害。"
+    },
+    {
+      "index": 1,
+      "timer": "02:48",
+      "label": "等级强化 余烬榴弹 升至 Lv.5 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "02:55",
+      "label": "互斥词条 风切轮 · 高载 本局该技能额外获得 27% 伤害。"
+    },
+    {
+      "index": 1,
+      "timer": "02:57",
+      "label": "等级强化 风切轮 升至 Lv.5 · 提高伤害与攻速"
+    },
+    {
+      "index": 0,
+      "timer": "03:06",
+      "label": "技能进阶 余烬榴弹 升至 Lv.5 后获得额外的伤害、范围与频率。"
+    },
+    {
+      "index": 1,
+      "timer": "03:10",
+      "label": "技能进阶 风切轮 升至 Lv.5 后获得额外的伤害、范围与频率。"
+    }
+  ],
+  "errors": [],
+  "resources": [],
+  "screenshot": "stage19-replay-390.jpg"
+}
